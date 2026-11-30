@@ -300,6 +300,10 @@
               <option value="SEBAHAGIAN">Bayaran Sebahagian</option>
               <option value="TERTUNGGAK">Tertunggak</option>
             </select>
+            <button id="btn-open-class-statement-top" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
+              <i data-lucide="table-2" class="w-4 h-4"></i>
+              Detail Yuran Kelas
+            </button>
             <button id="btn-print-payments" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
               <i data-lucide="printer" class="w-4 h-4"></i>
               Cetak Senarai
@@ -3634,8 +3638,9 @@
       function populateStatementClassSelect(selectedCls) {
         const sel = document.getElementById('stmt-select-class');
         if (!sel) return;
-        const allCls = getAllClasses();
-        sel.innerHTML = allCls.map(c => `<option value="${c}">${c}</option>`).join('');
+        const groups = getClassesGrouped('ALL');
+        const allCls = groups.flatMap(g => g.classes);
+        sel.innerHTML = groups.map(g => `<optgroup label="Tahun ${g.year}">${g.classes.map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>`).join('');
         if (selectedCls && allCls.includes(selectedCls)) sel.value = selectedCls;
         else if (allCls.length > 0) sel.value = allCls[0];
       }
@@ -3909,6 +3914,10 @@
       document.getElementById('stmt-status-filter').addEventListener('change', renderClassStatementContent);
 
       document.getElementById('btn-open-class-statement').addEventListener('click', () => {
+        const cls = document.getElementById('pay-filter-class').value;
+        openClassStatementModal(cls && cls !== 'ALL' ? cls : '');
+      });
+      document.getElementById('btn-open-class-statement-top').addEventListener('click', () => {
         const cls = document.getElementById('pay-filter-class').value;
         openClassStatementModal(cls && cls !== 'ALL' ? cls : '');
       });
