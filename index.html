@@ -851,6 +851,11 @@
           </label>
           <p class="text-[11px] text-emerald-800">Apabila diaktifkan (berserta kunci ToyyibPay dalam <code class="bg-white/70 px-1 rounded">Code.gs</code>), bayaran ibu bapa direkod terus secara automatik selepas lulus di bank tanpa perlu kembali ke laman web.</p>
         </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-sky-900">Pautan Kongsi untuk Guru &amp; Ibu Bapa (Auto-Segerak)</p>
+          <p class="text-[11px] text-sky-800">Kongsi pautan ini supaya telefon ibu bapa dan guru lain terus bersambung ke data yang sama secara automatik:</p>
+          <button id="btn-copy-share-link" type="button" class="w-full py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Salin Pautan Kongsi (Auto-Segerak)</button>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-save-sync-url" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Simpan &amp; Segerak</button>
           <button id="btn-pull-sheets" type="button" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold cursor-pointer">Muat Turun dari Sheets</button>
@@ -1770,6 +1775,12 @@
 
       function getSyncUrl() {
         try {
+          const params = new URLSearchParams(window.location.search);
+          const dbParam = params.get('db');
+          if (dbParam && dbParam.startsWith('https://')) {
+            localStorage.setItem(SYNC_URL_KEY, dbParam.trim());
+            return dbParam.trim();
+          }
           return localStorage.getItem(SYNC_URL_KEY) || DEFAULT_APPS_SCRIPT_URL || '';
         } catch (e) {
           return DEFAULT_APPS_SCRIPT_URL || '';
@@ -1803,8 +1814,30 @@
         if (!Array.isArray(state.auditLog)) state.auditLog = [];
         const now = new Date();
         const ts = now.toISOString().replace('T', ' ').slice(0, 16);
-        state.auditLog.unshift({ time: ts, text: actionText });
+        const entry = { id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000), time: ts, text: actionText };
+        state.auditLog.unshift(entry);
         if (state.auditLog.length > 100) state.auditLog = state.auditLog.slice(0, 100);
+        sendAtomicOp('addAudit', entry);
+      }
+
+      function toList(val) {
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (val && typeof val === 'object') return Object.values(val).filter(Boolean);
+        return [];
+      }
+
+      function toMapById(arr) {
+        const out = {};
+        (arr || []).forEach(item => { if (item && item.id) out[item.id] = item; });
+        return out;
+      }
+
+      let syncTimer = null;
+      function startAutoSync() {
+        if (syncTimer) clearInterval(syncTimer);
+        if (getSyncUrl().startsWith('https://')) {
+          syncTimer = setInterval(() => { pullFromSheets(true); }, 15000);
+        }
       }
 
       async function pullFromSheets(silent) {
@@ -1816,29 +1849,74 @@
         try {
           const fetchUrl = isFirebaseUrl(url)
             ? url.replace(/\/+$/, '') + '/kafa_sk_sungai_soi.json'
-            : url + (url.includes('?') ? '&' : '?') + 'action=getAll';
+            : url + (url.includes('?') ? '&' : '?') + 'action=getAll&_t=' + Date.now();
           const res = await fetch(fetchUrl);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (data && Array.isArray(data.students) && data.students.length > 0) {
-            state.students = data.students;
-            if (Array.isArray(data.payments)) state.payments = data.payments;
-            if (Array.isArray(data.fees) && data.fees.length > 0) state.fees = data.fees;
+          if (data) {
+            const stuList = toList(data.students);
+            const payList = toList(data.payments);
+            const feeList = toList(data.fees);
+            const logList = toList(data.auditLog).sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
+            if (stuList.length > 0) state.students = stuList;
+            if (Array.isArray(data.payments) || (data.payments && typeof data.payments === 'object')) state.payments = payList;
+            if (feeList.length > 0) state.fees = feeList;
             if (data.teachers) state.teachers = data.teachers;
             if (data.teacherContacts) state.teacherContacts = data.teacherContacts;
             if (data.classesByYear) state.classesByYear = data.classesByYear;
             if (data.settings) state.settings = data.settings;
-            if (Array.isArray(data.auditLog)) state.auditLog = data.auditLog;
+            if (logList.length > 0) state.auditLog = logList.slice(0, 100);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             applySettingsToUI();
             renderAll();
           }
-          updateSyncBadge(isFirebaseUrl(url) ? 'Disambung ke Firebase Awan' : 'Disambung ke Google Sheets', true);
-          if (!silent) showToast('Data berjaya disegerakkan daripada pelayan awan.');
+          updateSyncBadge(isFirebaseUrl(url) ? 'Segerak Langsung (Firebase)' : 'Segerak Langsung (Sheets)', true);
+          if (!silent) showToast('Data terkini berjaya dimuat turun daripada pelayan awan.');
           return true;
         } catch (err) {
           updateSyncBadge('Ralat Sambungan (Mod Setempat)', false);
           if (!silent) showToast('Gagal menyegerak. Pastikan URL Firebase atau Apps Script sah & dibuka untuk awam.');
+          return false;
+        }
+      }
+
+      async function sendAtomicOp(action, payload) {
+        const url = getSyncUrl().trim();
+        if (!url || !url.startsWith('https://')) return false;
+        try {
+          if (isFirebaseUrl(url)) {
+            const base = url.replace(/\/+$/, '') + '/kafa_sk_sungai_soi';
+            if (action === 'addPayment' || action === 'updatePayment') {
+              await fetch(`${base}/payments/${payload.id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            } else if (action === 'deletePayment') {
+              await fetch(`${base}/payments/${payload.id}.json`, { method: 'DELETE' });
+            } else if (action === 'saveStudent') {
+              await fetch(`${base}/students/${payload.id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            } else if (action === 'deleteStudent') {
+              await fetch(`${base}/students/${payload.id}.json`, { method: 'DELETE' });
+            } else if (action === 'saveFee') {
+              await fetch(`${base}/fees/${payload.id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            } else if (action === 'deleteFee') {
+              await fetch(`${base}/fees/${payload.id}.json`, { method: 'DELETE' });
+            } else if (action === 'saveMeta') {
+              await fetch(`${base}/teachers.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.teachers) });
+              await fetch(`${base}/teacherContacts.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.teacherContacts) });
+              await fetch(`${base}/classesByYear.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.classesByYear) });
+              await fetch(`${base}/settings.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.settings) });
+            } else if (action === 'addAudit') {
+              await fetch(`${base}/auditLog/${payload.id}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            }
+          } else {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action, payload })
+            });
+          }
+          updateSyncBadge(isFirebaseUrl(url) ? 'Segerak Langsung (Firebase)' : 'Segerak Langsung (Sheets)', true);
+          return true;
+        } catch (err) {
           return false;
         }
       }
@@ -1849,10 +1927,20 @@
         try {
           if (isFirebaseUrl(url)) {
             const fbUrl = url.replace(/\/+$/, '') + '/kafa_sk_sungai_soi.json';
+            const fbPayload = {
+              students: toMapById(state.students),
+              payments: toMapById(state.payments),
+              fees: toMapById(state.fees),
+              teachers: state.teachers,
+              teacherContacts: state.teacherContacts,
+              classesByYear: state.classesByYear,
+              settings: state.settings,
+              auditLog: toMapById((state.auditLog || []).map((l, idx) => ({ id: l.id || ('log_' + Date.now() + '_' + idx), ...l })))
+            };
             const res = await fetch(fbUrl, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(state)
+              body: JSON.stringify(fbPayload)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
           } else {
@@ -1863,8 +1951,9 @@
               body: JSON.stringify({ action: 'syncAll', payload: state })
             });
           }
-          updateSyncBadge(isFirebaseUrl(url) ? 'Disambung ke Firebase Awan' : 'Disambung ke Google Sheets', true);
-          if (!silent) showToast('Semua data berjaya disimpan ke pelayan awan.');
+          updateSyncBadge(isFirebaseUrl(url) ? 'Segerak Langsung (Firebase)' : 'Segerak Langsung (Sheets)', true);
+          startAutoSync();
+          if (!silent) showToast('Semua data berjaya dimuat naik ke pelayan awan.');
           return true;
         } catch (err) {
           if (!silent) showToast('Gagal memuat naik ke pelayan awan.');
@@ -1872,11 +1961,14 @@
         }
       }
 
-      function saveState() {
+      function saveLocalOnly() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) { /* ignore storage errors */ }
-        pushToSheets(true);
+      }
+
+      function saveState() {
+        saveLocalOnly();
       }
 
       function formatRM(num) {
@@ -1903,7 +1995,7 @@
 
       function getStudentPaid(studentId) {
         return state.payments
-          .filter(p => p.studentId === studentId)
+          .filter(p => String(p.studentId) === String(studentId))
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
       }
 
@@ -1923,7 +2015,7 @@
         if (st.balance <= 0.01) {
           return { paidItems: feeItems, unpaidItems: [], st };
         }
-        const stuPayments = state.payments.filter(p => p.studentId === student.id);
+        const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id));
         const paidLabels = stuPayments.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x).toLowerCase());
 
         const paidItems = [];
@@ -2609,7 +2701,8 @@
         state.teacherContacts[cls].push({ name, phone });
         addAuditLog(`Guru kelas ditambah: ${name} (${cls})`);
         syncTeachersDisplayMap();
-        saveState();
+        sendAtomicOp('saveMeta', {});
+        saveLocalOnly();
         document.getElementById('mt-name').value = '';
         document.getElementById('mt-phone').value = '';
         renderManageTeachersList();
@@ -2655,7 +2748,8 @@
           });
           added++;
         });
-        saveState();
+        saveLocalOnly();
+        pushToSheets(true);
         closeModal('modal-bulk-import');
         renderAll();
         showToast(`${added} pelajar berjaya diimport ke kelas ${cls}.`);
@@ -2752,7 +2846,8 @@
             document.getElementById('mt-phone').value = t.phone;
             arr.splice(idx, 1);
             syncTeachersDisplayMap();
-            saveState();
+            sendAtomicOp('saveMeta', {});
+            saveLocalOnly();
             renderManageTeachersList();
             showToast('Maklumat guru dimuatkan ke borang atas untuk disunting. Tekan + Tambah Guru Kelas untuk simpan.');
           }
@@ -2797,7 +2892,8 @@
           if (removed) {
             arr.splice(idx, 1);
             syncTeachersDisplayMap();
-            saveState();
+            sendAtomicOp('saveMeta', {});
+            saveLocalOnly();
             renderManageTeachersList();
             renderAll();
             addAuditLog(`Guru kelas dikeluarkan: ${removed.name} (${cls})`);
@@ -2811,6 +2907,7 @@
           const s = state.students.find(x => x.id === delStuBtn.dataset.deleteStudent);
           if (!s) return;
           askConfirm('Padam Rekod Murid?', `Adakah anda pasti mahu memadam rekod ${s.name}? Rekod bayaran murid ini juga akan dikeluarkan.`, () => {
+            sendAtomicOp('deleteStudent', { id: s.id });
             addAuditLog(`Rekod murid dipadam: ${s.name} (${s.className})`);
             state.students = state.students.filter(x => x.id !== s.id);
             state.payments = state.payments.filter(p => p.studentId !== s.id);
@@ -2842,8 +2939,10 @@
           const f = state.fees.find(x => x.id === delFeeBtn.dataset.deleteFee);
           if (!f) return;
           askConfirm('Padam Item Yuran?', `Padam "${f.name}" daripada struktur yuran?`, () => {
+            sendAtomicOp('deleteFee', { id: f.id });
+            addAuditLog(`Item yuran dipadam: ${f.name}`);
             state.fees = state.fees.filter(x => x.id !== f.id);
-            saveState();
+            saveLocalOnly();
             renderAll();
             showToast('Item yuran berjaya dipadam.');
           });
@@ -2868,10 +2967,10 @@
 
         const checkedLabels = [...document.querySelectorAll('.pm-item-check:checked')].map(el => el.dataset.label);
         const note = document.getElementById('pm-ref').value.trim();
-        const nextNum = 100 + state.payments.length + 1;
+        const uniqCode = String(Date.now()).slice(-4) + Math.floor(10 + Math.random() * 89);
         const newPayment = {
-          id: 'p' + Date.now(),
-          receiptNo: `RES-2027-0${nextNum}`,
+          id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          receiptNo: `RES-${(state.settings || DEFAULT_SETTINGS).sessionYear}-${uniqCode}`,
           studentId,
           amount,
           method: document.getElementById('pm-method').value,
@@ -2881,8 +2980,9 @@
         };
 
         state.payments.push(newPayment);
+        sendAtomicOp('addPayment', newPayment);
         addAuditLog(`Bayaran ${formatRM(amount)} direkodkan (${newPayment.receiptNo})`);
-        saveState();
+        saveLocalOnly();
         closeModal('modal-payment');
         renderAll();
         showToast(`Bayaran ${formatRM(amount)} berjaya direkodkan.`);
@@ -2914,7 +3014,7 @@
         e.preventDefault();
         const id = document.getElementById('ms-id').value;
         const payload = {
-          id: id || ('s' + Date.now()),
+          id: id || ('s_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
           name: document.getElementById('ms-name').value.trim(),
           mykid: document.getElementById('ms-mykid').value.trim(),
           year: Number(document.getElementById('ms-year').value),
@@ -2928,14 +3028,16 @@
 
         if (id) {
           state.students = state.students.map(s => s.id === id ? payload : s);
+          sendAtomicOp('saveStudent', payload);
           addAuditLog(`Maklumat murid disunting: ${payload.name}`);
           showToast('Maklumat murid dikemas kini.');
         } else {
           state.students.push(payload);
+          sendAtomicOp('saveStudent', payload);
           addAuditLog(`Murid baharu didaftarkan: ${payload.name} (${payload.className})`);
           showToast('Murid baharu berjaya didaftarkan.');
         }
-        saveState();
+        saveLocalOnly();
         closeModal('modal-student');
         renderAll();
       });
@@ -2965,12 +3067,16 @@
 
         if (id) {
           state.fees = state.fees.map(f => f.id === id ? payload : f);
+          sendAtomicOp('saveFee', payload);
+          addAuditLog(`Item yuran disunting: ${payload.name}`);
           showToast('Item yuran dikemas kini.');
         } else {
           state.fees.push(payload);
+          sendAtomicOp('saveFee', payload);
+          addAuditLog(`Item yuran ditambah: ${payload.name}`);
           showToast('Item yuran baharu ditambah.');
         }
-        saveState();
+        saveLocalOnly();
         closeModal('modal-fee');
         renderAll();
       });
@@ -3307,8 +3413,11 @@
       });
 
       // Parent Self-Check Portal
-      document.getElementById('form-parent-lookup').addEventListener('submit', (e) => {
+      document.getElementById('form-parent-lookup').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (getSyncUrl().startsWith('https://')) {
+          await pullFromSheets(true);
+        }
         const raw = document.getElementById('parent-ic-input').value.replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
         const errEl = document.getElementById('parent-lookup-error');
         const resEl = document.getElementById('parent-result-card');
@@ -3331,7 +3440,7 @@
         errEl.classList.add('hidden');
         const { paidItems, unpaidItems, st } = getPaidAndUnpaidItems(student);
         const teacher = (state.teachers && state.teachers[student.className]) || 'Belum Ditetapkan';
-        const stuPayments = state.payments.filter(p => p.studentId === student.id).sort((a, b) => b.date.localeCompare(a.date));
+        const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id)).sort((a, b) => b.date.localeCompare(a.date));
 
         const statusBadge = st.status === 'LUNAS'
           ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SELESAI (LUNAS)</span>'
@@ -3639,10 +3748,10 @@
         }
 
         const checkedLabels = [...document.querySelectorAll('.pp-item-check:checked')].map(el => el.dataset.label);
-        const nextNum = 100 + state.payments.length + 1;
+        const uniqCode = String(Date.now()).slice(-4) + Math.floor(10 + Math.random() * 89);
         const newPayment = {
-          id: 'p' + Date.now(),
-          receiptNo: `RES-2027-0${nextNum}`,
+          id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          receiptNo: `RES-${(state.settings || DEFAULT_SETTINGS).sessionYear}-${uniqCode}`,
           studentId,
           amount,
           method: `${document.getElementById('pp-method').value} (Ref: ${ref})`,
@@ -3652,8 +3761,9 @@
         };
 
         state.payments.push(newPayment);
+        sendAtomicOp('addPayment', newPayment);
         addAuditLog(`Bayaran ${formatRM(amount)} direkodkan (${newPayment.receiptNo})`);
-        saveState();
+        saveLocalOnly();
         closeModal('modal-parent-pay');
         renderAll();
         // Refresh parent portal card automatically
@@ -3813,6 +3923,7 @@
         }
         try { localStorage.setItem(SYNC_URL_KEY, val); } catch (e) {}
         await pullFromSheets(false);
+        startAutoSync();
         closeModal('modal-sync');
       });
 
@@ -3826,6 +3937,24 @@
           try { localStorage.setItem(SYNC_URL_KEY, val); } catch (e) {}
         }
         await pushToSheets(false);
+      });
+
+            document.getElementById('btn-copy-share-link').addEventListener('click', async () => {
+        const url = (document.getElementById('msync-url').value || getSyncUrl() || '').trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Sila masukkan dan simpan URL Segerak terlebih dahulu.');
+          return;
+        }
+        const shareUrl = window.location.origin + window.location.pathname + '?db=' + encodeURIComponent(url);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(shareUrl);
+          else throw new Error('fallback');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        showToast('Pautan kongsi auto-segerak berjaya disalin!');
       });
 
       document.getElementById('btn-clear-sync-url').addEventListener('click', () => {
@@ -3865,6 +3994,7 @@
           bankAccountNo: document.getElementById('set-bank-acc-no').value.trim()
         };
         saveState();
+        sendAtomicOp('saveMeta', {});
         applySettingsToUI();
         closeModal('modal-settings');
         showToast('Tetapan sesi & sekolah berjaya dikemas kini.');
@@ -3941,14 +4071,21 @@
         const id = document.getElementById('ep-id').value;
         const amt = parseFloat(document.getElementById('ep-amount').value);
         if (!id || isNaN(amt) || amt <= 0) return;
-        state.payments = state.payments.map(p => p.id === id ? {
+        let updatedPay = null;
+        state.payments = state.payments.map(p => {
+          if (p.id !== id) return p;
+          updatedPay = {
           ...p,
           amount: amt,
           date: document.getElementById('ep-date').value,
           method: document.getElementById('ep-method').value.trim(),
           note: document.getElementById('ep-note').value.trim()
-        } : p);
-        saveState();
+          };
+          return updatedPay;
+        });
+        if (updatedPay) sendAtomicOp('updatePayment', updatedPay);
+        addAuditLog(`Bayaran disunting (${updatedPay ? updatedPay.receiptNo : id})`);
+        saveLocalOnly();
         closeModal('modal-edit-payment');
         renderAll();
         showToast('Rekod bayaran berjaya dikemas kini.');
@@ -3958,6 +4095,7 @@
         const p = state.payments.find(x => x.id === activeReceiptPaymentId);
         if (!p) return;
         askConfirm('Padam Rekod Bayaran?', `Adakah anda pasti mahu memadam resit ${p.receiptNo} (${formatRM(p.amount)})?`, () => {
+          sendAtomicOp('deletePayment', { id: p.id });
           addAuditLog(`Resit dipadam: ${p.receiptNo} (${formatRM(p.amount)})`);
           state.payments = state.payments.filter(x => x.id !== p.id);
           saveState();
@@ -4028,6 +4166,7 @@
       applyAuthMode();
       if (getSyncUrl()) {
         pullFromSheets(true);
+        startAutoSync();
       } else {
         updateSyncBadge('Mod Setempat (Offline)', false);
       }
