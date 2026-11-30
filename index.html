@@ -311,8 +311,7 @@
               <option value="7">Tagihan s/d: Ogos</option>
               <option value="8">Tagihan s/d: September</option>
               <option value="9">Tagihan s/d: Oktober</option>
-              <option value="10">Tagihan s/d: November</option>
-              <option value="11">Tagihan s/d: Disember (11 Bln)</option>
+              <option value="10">Tagihan s/d: November (10 Bln = RM150)</option>
             </select>
             <button id="btn-open-class-statement-top" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
               <i data-lucide="table-2" class="w-4 h-4"></i>
@@ -500,7 +499,7 @@
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Bayaran Bulanan</span>
-          <strong class="text-sm font-bold text-slate-800">RM 15.00 / bln (Feb–Dis • 11 bln)</strong>
+          <strong class="text-sm font-bold text-slate-800">RM 15.00 / bln (Feb–Nov • RM 150)</strong>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Akaun Rasmi BIMB</span>
@@ -551,7 +550,7 @@
         <input type="hidden" id="pm-student-id" />
         <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200/70">
           <div>
-            <span class="block text-[11px] text-slate-500">Jumlah Yuran</span>
+            <span class="block text-[11px] text-slate-500">Yuran Pendaftaran</span>
             <span id="pm-total-fee" class="text-sm font-bold text-slate-800">RM 0.00</span>
           </div>
           <div>
@@ -776,6 +775,10 @@
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
             <input id="ms-textbooks" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
             <span>Beli Set Buku Teks KAFA</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="ms-exercise-books" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Beli Buku Tulis KAFA (Pilihan Ibu Bapa)</span>
           </label>
           <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
             <input id="ms-deposit" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
@@ -1310,8 +1313,7 @@
               <option value="7">7 - Sehingga Ogos</option>
               <option value="8">8 - Sehingga September</option>
               <option value="9">9 - Sehingga Oktober</option>
-              <option value="10">10 - Sehingga November</option>
-              <option value="11">11 - Sehingga Disember (11 Bulan)</option>
+              <option value="10">10 - Sehingga November (RM 150)</option>
             </select>
           </div>
         </div>
@@ -1568,8 +1570,7 @@
         { id: 'bln_ogo', name: 'Yuran Bulanan Ogos 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
         { id: 'bln_sep', name: 'Yuran Bulanan September 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
         { id: 'bln_okt', name: 'Yuran Bulanan Oktober 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
-        { id: 'bln_nov', name: 'Yuran Bulanan November 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
-        { id: 'bln_dis', name: 'Yuran Bulanan Disember 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false }
+        { id: 'bln_nov', name: 'Yuran Bulanan November 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false }
       ];
 
       const DEFAULT_STUDENTS = [
@@ -1849,16 +1850,20 @@
       ];
 
       const DEFAULT_PAYMENTS = [
-        { id: 'p1', receiptNo: 'RES-2027-0101', studentId: 's1', amount: 313.00, method: 'Pindahan Online (BIMB)', date: '2027-01-10', note: 'Bayaran Penuh Tahun 1 (Dengan Buku Teks)', items: ['Jumlah Pendaftaran (RM159.00)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Dis 2027 (11 Bulan x RM15 = RM165.00)'] },
+        { id: 'p1', receiptNo: 'RES-2027-0101', studentId: 's1', amount: 313.00, method: 'Pindahan Online (BIMB)', date: '2027-01-10', note: 'Bayaran Penuh Tahun 1 (Dengan Buku Teks)', items: ['Jumlah Pendaftaran (RM159.00)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Nov 2027 (10 Bulan x RM15 = RM150.00)'] },
         { id: 'p2', receiptNo: 'RES-2027-0102', studentId: 's2', amount: 98.40, method: 'Tunai', date: '2027-01-12', note: 'Bayaran Pendaftaran Tanpa Buku Teks (-RM20 Depo)', items: ['Buku Aktiviti (RM38.50)', 'Buku Rekod Pembelajaran (RM10.00)', 'Pendaftaran & Peperiksaan (-RM20 Depo)', 'Yuran Jan & Dis 2027 (RM25.00)', 'Buku Transisi (RM5.90)', 'Buku Tulis 4 Buah (RM4.00)'] },
-        { id: 'p5', receiptNo: 'RES-2027-0105', studentId: 's7', amount: 322.90, method: 'Pindahan Online (BIMB)', date: '2027-02-05', note: 'Bayaran Penuh Tahun 4 Pelajar Lama', items: ['Pendaftaran Pelajar Lama Tahun 4 (RM168.90)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Dis 2027 (11 Bulan x RM15 = RM165.00)'] }
+        { id: 'p5', receiptNo: 'RES-2027-0105', studentId: 's7', amount: 322.90, method: 'Pindahan Online (BIMB)', date: '2027-02-05', note: 'Bayaran Penuh Tahun 4 Pelajar Lama', items: ['Pendaftaran Pelajar Lama Tahun 4 (RM168.90)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Nov 2027 (10 Bulan x RM15 = RM150.00)'] }
       ];
 
       let state = loadState();
       let monthlyChart = null;
       let yearChart = null;
       let confirmCallback = null;
+      const TEACHER_SESSION_KEY = 'kafa_sk_sungai_soi_teacher_session';
+      const ACTIVE_TAB_KEY = 'kafa_sk_sungai_soi_active_tab';
+      const LAST_PARENT_IC_KEY = 'kafa_sk_sungai_soi_last_parent_ic';
       let isTeacherLoggedIn = false;
+      try { isTeacherLoggedIn = localStorage.getItem(TEACHER_SESSION_KEY) === 'true'; } catch (e) {}
       const PIN_KEY = 'kafa_sk_sungai_soi_teacher_pin';
       let activeReceiptPaymentId = null;
 
@@ -2097,7 +2102,15 @@
           if (!matchYear) return false;
           if (f.isBukuTeks && !student.includeTextbooks) return false;
           if (f.isPelajarBaruOnly && !student.isNewStudent) return false;
+          if (f.category === 'Tambahan' && !student.includeExerciseBooks) return false;
           return true;
+        });
+      }
+
+      function getOptionalExerciseBooksForStudent(student) {
+        return state.fees.filter(f => {
+          const matchYear = f.years === 'ALL' || Number(f.years) === Number(student.year);
+          return matchYear && f.category === 'Tambahan' && !student.includeExerciseBooks;
         });
       }
 
@@ -2115,18 +2128,16 @@
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
       }
 
-      const MONTHLY_FEE_ORDER = ['bln_feb','bln_mac','bln_apr','bln_mei','bln_jun','bln_jul','bln_ogo','bln_sep','bln_okt','bln_nov','bln_dis'];
+      const MONTHLY_FEE_ORDER = ['bln_feb','bln_mac','bln_apr','bln_mei','bln_jun','bln_jul','bln_ogo','bln_sep','bln_okt','bln_nov'];
 
       function ensureElevenMonthlyFees() {
         if (!Array.isArray(state.fees)) state.fees = JSON.parse(JSON.stringify(DEFAULT_FEES));
-        if (!state.fees.some(f => f.id === 'bln_dis' || /disember/i.test(f.name || ''))) {
-          state.fees.push({ id: 'bln_dis', name: 'Yuran Bulanan Disember 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false });
-        }
+        state.fees = state.fees.filter(f => f.id !== 'bln_dis' && !/yuran bulanan disember/i.test(f.name || ''));
       }
 
       function getBillingMonthLimit() {
         const val = Number((state.settings && state.settings.currentBillingMonth !== undefined) ? state.settings.currentBillingMonth : 0);
-        return isNaN(val) ? 0 : Math.max(0, Math.min(11, val));
+        return isNaN(val) ? 0 : Math.max(0, Math.min(10, val));
       }
 
       function getMonthIndex(feeItem) {
@@ -2292,6 +2303,7 @@
       }
 
       function switchTab(tabName) {
+        try { localStorage.setItem(ACTIVE_TAB_KEY, tabName); } catch (e) {}
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + tabName).classList.remove('hidden');
 
@@ -2755,7 +2767,7 @@
               else reg += f.amount;
             });
             if (withDepo) reg = Math.max(0, reg - 20);
-            return { reg, monthly, bookWrite, total: reg + monthly + bookWrite };
+            return { reg, monthly, bookWrite, total: reg + monthly };
           };
 
           const pBaruBuku = calcSet(true, true, false);
@@ -2763,33 +2775,31 @@
           const pLamaBuku = calcSet(false, true, false);
           const pLamaTanpa = calcSet(false, false, false);
 
-          summaryEl.classList.remove('hidden');
-          summaryEl.innerHTML = `
-            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
-              <span class="text-[11px] font-bold uppercase text-emerald-700">Pelajar Baru (Dengan Buku Teks)</span>
-              <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pBaruBuku.total)}</p>
-              <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pBaruBuku.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pBaruBuku.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pBaruBuku.monthly)} &bull; Buku Tulis: ${formatRM(pBaruBuku.bookWrite)}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-              <span class="text-[11px] font-bold uppercase text-slate-600">Pelajar Baru (Tanpa Buku Teks)</span>
-              <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pBaruTanpa.total)}</p>
-              <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pBaruTanpa.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pBaruTanpa.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pBaruTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pBaruTanpa.bookWrite)}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-              <span class="text-[11px] font-bold uppercase text-amber-700">Pelajar Lama (Dengan Buku Teks)</span>
-              <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pLamaBuku.total)}</p>
-              <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pLamaBuku.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pLamaBuku.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pLamaBuku.monthly)} &bull; Buku Tulis: ${formatRM(pLamaBuku.bookWrite)}</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-              <span class="text-[11px] font-bold uppercase text-slate-600">Pelajar Lama (Tanpa Buku Teks)</span>
-              <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pLamaTanpa.total)}</p>
-              <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pLamaTanpa.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pLamaTanpa.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pLamaTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pLamaTanpa.bookWrite)}</p>
+          const renderFeeCard = (title, borderCls, titleCls, data) => `
+            <div class="bg-white rounded-2xl p-4 border ${borderCls} shadow-sm space-y-2">
+              <span class="text-[11px] font-bold uppercase ${titleCls} block">${title}</span>
+              <div class="pt-1 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500 block">Yuran Pendaftaran (Tidak Termasuk Buku Tulis)</span>
+                <p class="text-lg font-extrabold text-slate-900">${formatRM(data.reg)}</p>
+                <p class="text-[11px] text-slate-500">(-RM20 Depo: ${formatRM(Math.max(0, data.reg - 20))})</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500 block">Yuran Bulanan (Feb–Nov • 10 bln)</span>
+                <p class="text-base font-extrabold text-emerald-700">${formatRM(data.monthly)} <span class="text-[11px] font-medium text-slate-500">(RM 15.00 / bln)</span></p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100">
+                <span class="text-[11px] text-amber-700 font-semibold block">Buku Tulis (Pilihan Ibu Bapa): ${formatRM(data.bookWrite)}</span>
+              </div>
             </div>
           `;
+
+          summaryEl.classList.remove('hidden');
+          summaryEl.innerHTML = [
+            renderFeeCard('Pelajar Baru (Dengan Buku Teks)', 'border-emerald-200', 'text-emerald-700', pBaruBuku),
+            renderFeeCard('Pelajar Baru (Tanpa Buku Teks)', 'border-slate-200', 'text-slate-600', pBaruTanpa),
+            renderFeeCard('Pelajar Lama (Dengan Buku Teks)', 'border-amber-200', 'text-amber-700', pLamaBuku),
+            renderFeeCard('Pelajar Lama (Tanpa Buku Teks)', 'border-slate-200', 'text-slate-600', pLamaTanpa)
+          ].join('');
         } else {
           summaryEl.classList.add('hidden');
         }
@@ -2827,7 +2837,7 @@
 
         document.getElementById('pm-student-id').value = student.id;
         document.getElementById('pm-student-subtitle').textContent = `${student.name} (${student.className})`;
-        document.getElementById('pm-total-fee').textContent = formatRM(st.total);
+        document.getElementById('pm-total-fee').textContent = formatRM(st.regTotal);
         document.getElementById('pm-paid-fee').textContent = formatRM(st.paid);
         document.getElementById('pm-balance-fee').textContent = formatRM(st.balance);
         document.getElementById('pm-amount').value = st.balance > 0 ? st.balance.toFixed(2) : '0.00';
@@ -2881,6 +2891,20 @@
           `;
         }).join('');
 
+        const optBooks = getOptionalExerciseBooksForStudent(student);
+        const renderOptRows = optBooks.map(f => {
+          const isPaid = paidIds.has(f.id);
+          return `
+            <label class="flex items-center justify-between p-2 rounded-lg border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/30 hover:bg-amber-50'} cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check rounded text-amber-600 focus:ring-amber-500" data-label="${f.name}" data-cost="${f.amount}" />
+                <span class="font-medium ${isPaid ? 'text-emerald-800 line-through' : 'text-slate-700'}">${f.name} <span class="text-[10px] text-amber-700 font-semibold">(Pilihan)</span></span>
+              </span>
+              <span class="font-semibold text-slate-800">${formatRM(f.amount)}</span>
+            </label>
+          `;
+        }).join('');
+
         checklist.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
@@ -2891,11 +2915,18 @@
           </div>
           <div class="space-y-1.5 pt-2">
             <div class="flex items-center justify-between bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
-              <span class="text-[11px] font-bold text-sky-900">2. Yuran Bulanan RM 15 x 11 Bulan (Feb–Dis)</span>
+              <span class="text-[11px] font-bold text-sky-900">2. Yuran Bulanan RM 15 x 10 Bulan (Feb–Nov = RM 150)</span>
               ${breakdown.dueMonthlyItems.length > 0 ? '<button type="button" id="btn-pm-tick-due-months" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Pilih Tertunggak</button>' : ''}
             </div>
             ${renderMonthRows}
           </div>
+          ${optBooks.length > 0 ? `
+          <div class="space-y-1.5 pt-2">
+            <div class="bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+              <span class="text-[11px] font-bold text-amber-900">3. Pilihan Tambahan (Tidak Wajib)</span>
+            </div>
+            ${renderOptRows}
+          </div>` : ''}
         `;
 
         openModal('modal-payment');
@@ -3279,6 +3310,7 @@
           document.getElementById('ms-phone').value = s.phone;
           document.getElementById('ms-is-new').checked = !!s.isNewStudent;
           document.getElementById('ms-textbooks').checked = !!s.includeTextbooks;
+          document.getElementById('ms-exercise-books').checked = !!s.includeExerciseBooks;
           document.getElementById('ms-deposit').checked = !!s.depositPaid;
           openModal('modal-student');
           return;
@@ -3480,6 +3512,7 @@
         document.getElementById('ms-year').value = '1';
         populateStudentClassSelect(1, null);
         document.getElementById('ms-textbooks').checked = true;
+        document.getElementById('ms-exercise-books').checked = false;
         openModal('modal-student');
       });
 
@@ -3497,6 +3530,7 @@
           phone: document.getElementById('ms-phone').value.trim(),
           isNewStudent: document.getElementById('ms-is-new').checked,
           includeTextbooks: document.getElementById('ms-textbooks').checked,
+          includeExerciseBooks: document.getElementById('ms-exercise-books').checked,
           depositPaid: document.getElementById('ms-deposit').checked
         };
 
@@ -4189,6 +4223,7 @@
         }
 
         errEl.classList.add('hidden');
+        try { sessionStorage.setItem(LAST_PARENT_IC_KEY, raw); } catch (e) {}
         const breakdown = getPaidAndUnpaidItems(student);
         const { paidItems, unpaidItems, st, monthlyAll, dueUnpaidItems, futureMonthlyItems } = breakdown;
         const paidSetParent = new Set(paidItems.map(x => x.id));
@@ -4233,8 +4268,8 @@
 
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-slate-800">Status Yuran Bulanan (RM 15 x 11 Bulan: Feb–Dis)</span>
-                <span class="text-[11px] font-semibold text-slate-500">${breakdown.monthlyPaidItems.length}/11 bulan dibayar</span>
+                <span class="font-bold text-slate-800">Status Yuran Bulanan (Feb–Nov • RM 150)</span>
+                <span class="text-[11px] font-semibold text-slate-500">${breakdown.monthlyPaidItems.length}/10 bulan dibayar</span>
               </div>
               <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">${monthGridHtml}</div>
             </div>
@@ -4254,7 +4289,7 @@
                 </div>
                 <div id="parent-fee-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                   ${unpaidItems.length === 0
-                    ? '<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, kesemua yuran pendaftaran dan 11 bulan telah selesai dijelaskan!</div>'
+                    ? '<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, kesemua yuran pendaftaran dan yuran bulanan telah selesai dijelaskan!</div>'
                     : [
                         ...dueUnpaidItems.map(f => `
                           <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-rose-50/50 hover:bg-amber-50 border border-rose-200 cursor-pointer transition">
@@ -4272,6 +4307,15 @@
                               <span class="text-slate-600 font-medium truncate">${f.name} <span class="text-[10px] text-slate-400">(Awal)</span></span>
                             </span>
                             <strong class="text-slate-700 shrink-0">${formatRM(f.amount)}</strong>
+                          </label>
+                        `),
+                        ...getOptionalExerciseBooksForStudent(student).map(f => `
+                          <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-amber-50/50 hover:bg-amber-100/60 border border-amber-200 cursor-pointer transition">
+                            <span class="flex items-center gap-2 min-w-0 pr-2">
+                              <input type="checkbox" class="parent-fee-check rounded text-amber-600 focus:ring-amber-500" data-name="${f.name}" data-cost="${f.amount}" />
+                              <span class="text-amber-900 font-medium truncate">${f.name} <span class="text-[10px] text-amber-700 font-semibold">(Pilihan)</span></span>
+                            </span>
+                            <strong class="text-amber-800 shrink-0">${formatRM(f.amount)}</strong>
                           </label>
                         `)
                       ].join('')}
@@ -4909,7 +4953,12 @@
         });
         document.getElementById('btn-teacher-login').classList.toggle('hidden', isTeacherLoggedIn);
         if (isTeacherLoggedIn) {
-          switchTab('dashboard');
+          let savedTab = 'dashboard';
+          try {
+            const t = localStorage.getItem(ACTIVE_TAB_KEY);
+            if (t && ['dashboard', 'payments', 'students', 'fees', 'parent'].includes(t)) savedTab = t;
+          } catch (e) {}
+          switchTab(savedTab);
         } else {
           switchTab('parent');
         }
@@ -4928,6 +4977,10 @@
         const entered = document.getElementById('tl-pin').value.trim();
         if (entered === getTeacherPin()) {
           isTeacherLoggedIn = true;
+          try {
+            localStorage.setItem(TEACHER_SESSION_KEY, 'true');
+            localStorage.setItem(ACTIVE_TAB_KEY, 'dashboard');
+          } catch (e) {}
           closeModal('modal-teacher-login');
           applyAuthMode();
           showToast('Log masuk mod guru berjaya.');
@@ -4940,6 +4993,10 @@
 
       document.getElementById('btn-teacher-logout').addEventListener('click', () => {
         isTeacherLoggedIn = false;
+        try {
+          localStorage.removeItem(TEACHER_SESSION_KEY);
+          localStorage.setItem(ACTIVE_TAB_KEY, 'parent');
+        } catch (e) {}
         applyAuthMode();
         showToast('Mod Guru ditutup. Paparan kini dalam Mod Ibu Bapa.');
       });
@@ -4962,6 +5019,16 @@
       applySettingsToUI();
       renderAll();
       applyAuthMode();
+      try {
+        const lastIc = sessionStorage.getItem(LAST_PARENT_IC_KEY);
+        if (lastIc) {
+          const icInput = document.getElementById('parent-ic-input');
+          if (icInput) {
+            icInput.value = lastIc;
+            document.getElementById('form-parent-lookup').dispatchEvent(new Event('submit', { cancelable: true }));
+          }
+        }
+      } catch (e) {}
       if (getSyncUrl()) {
         pullFromSheets(true);
         startAutoSync();
