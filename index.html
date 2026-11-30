@@ -300,6 +300,20 @@
               <option value="SEBAHAGIAN">Bayaran Sebahagian</option>
               <option value="TERTUNGGAK">Tertunggak</option>
             </select>
+            <select id="pay-billing-month" title="Bulan Kutipan Bulanan Aktif (Tunggakan dikira sehingga bulan ini)" class="px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+              <option value="0">Tagihan: Pendaftaran Sahaja</option>
+              <option value="1">Tagihan s/d: Februari</option>
+              <option value="2">Tagihan s/d: Mac</option>
+              <option value="3">Tagihan s/d: April</option>
+              <option value="4">Tagihan s/d: Mei</option>
+              <option value="5">Tagihan s/d: Jun</option>
+              <option value="6">Tagihan s/d: Julai</option>
+              <option value="7">Tagihan s/d: Ogos</option>
+              <option value="8">Tagihan s/d: September</option>
+              <option value="9">Tagihan s/d: Oktober</option>
+              <option value="10">Tagihan s/d: November</option>
+              <option value="11">Tagihan s/d: Disember (11 Bln)</option>
+            </select>
             <button id="btn-open-class-statement-top" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
               <i data-lucide="table-2" class="w-4 h-4"></i>
               Detail Yuran Kelas
@@ -486,7 +500,7 @@
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Bayaran Bulanan</span>
-          <strong class="text-sm font-bold text-slate-800">RM 15.00 / bln (Feb–Nov)</strong>
+          <strong class="text-sm font-bold text-slate-800">RM 15.00 / bln (Feb–Dis • 11 bln)</strong>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Akaun Rasmi BIMB</span>
@@ -1278,9 +1292,28 @@
         </button>
       </div>
       <form id="form-settings" class="p-5 space-y-3.5">
-        <div>
-          <label for="set-session-year" class="block text-xs font-semibold text-slate-700 mb-1">Tahun Sesi Pengajian</label>
-          <input id="set-session-year" type="text" required placeholder="Cth: 2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="set-session-year" class="block text-xs font-semibold text-slate-700 mb-1">Tahun Sesi Pengajian</label>
+            <input id="set-session-year" type="text" required placeholder="Cth: 2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label for="set-billing-month" class="block text-xs font-semibold text-slate-700 mb-1">Bulan Kutipan Bulanan Semasa</label>
+            <select id="set-billing-month" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="0">0 - Pendaftaran Sahaja (Tiada Tunggakan Bulanan)</option>
+              <option value="1">1 - Sehingga Februari</option>
+              <option value="2">2 - Sehingga Mac</option>
+              <option value="3">3 - Sehingga April</option>
+              <option value="4">4 - Sehingga Mei</option>
+              <option value="5">5 - Sehingga Jun</option>
+              <option value="6">6 - Sehingga Julai</option>
+              <option value="7">7 - Sehingga Ogos</option>
+              <option value="8">8 - Sehingga September</option>
+              <option value="9">9 - Sehingga Oktober</option>
+              <option value="10">10 - Sehingga November</option>
+              <option value="11">11 - Sehingga Disember (11 Bulan)</option>
+            </select>
+          </div>
         </div>
         <div>
           <label for="set-bank-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Bank</label>
@@ -1427,6 +1460,7 @@
 
       const DEFAULT_SETTINGS = {
         sessionYear: '2027',
+        currentBillingMonth: 0,
         bankName: 'BANK ISLAM MALAYSIA BERHAD (BIMB)',
         bankAccountName: 'KAFA SEK KEB SG SOI',
         bankAccountNo: '06019010116001'
@@ -1534,7 +1568,8 @@
         { id: 'bln_ogo', name: 'Yuran Bulanan Ogos 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
         { id: 'bln_sep', name: 'Yuran Bulanan September 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
         { id: 'bln_okt', name: 'Yuran Bulanan Oktober 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
-        { id: 'bln_nov', name: 'Yuran Bulanan November 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false }
+        { id: 'bln_nov', name: 'Yuran Bulanan November 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false },
+        { id: 'bln_dis', name: 'Yuran Bulanan Disember 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false }
       ];
 
       const DEFAULT_STUDENTS = [
@@ -1814,9 +1849,9 @@
       ];
 
       const DEFAULT_PAYMENTS = [
-        { id: 'p1', receiptNo: 'RES-2027-0101', studentId: 's1', amount: 313.00, method: 'Pindahan Online (BIMB)', date: '2027-01-10', note: 'Bayaran Penuh Tahun 1 (Dengan Buku Teks)', items: ['Jumlah Pendaftaran (RM159.00)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Nov 2027 (10 Bulan x RM15 = RM150.00)'] },
+        { id: 'p1', receiptNo: 'RES-2027-0101', studentId: 's1', amount: 313.00, method: 'Pindahan Online (BIMB)', date: '2027-01-10', note: 'Bayaran Penuh Tahun 1 (Dengan Buku Teks)', items: ['Jumlah Pendaftaran (RM159.00)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Dis 2027 (11 Bulan x RM15 = RM165.00)'] },
         { id: 'p2', receiptNo: 'RES-2027-0102', studentId: 's2', amount: 98.40, method: 'Tunai', date: '2027-01-12', note: 'Bayaran Pendaftaran Tanpa Buku Teks (-RM20 Depo)', items: ['Buku Aktiviti (RM38.50)', 'Buku Rekod Pembelajaran (RM10.00)', 'Pendaftaran & Peperiksaan (-RM20 Depo)', 'Yuran Jan & Dis 2027 (RM25.00)', 'Buku Transisi (RM5.90)', 'Buku Tulis 4 Buah (RM4.00)'] },
-        { id: 'p5', receiptNo: 'RES-2027-0105', studentId: 's7', amount: 322.90, method: 'Pindahan Online (BIMB)', date: '2027-02-05', note: 'Bayaran Penuh Tahun 4 Pelajar Lama', items: ['Pendaftaran Pelajar Lama Tahun 4 (RM168.90)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Nov 2027 (10 Bulan x RM15 = RM150.00)'] }
+        { id: 'p5', receiptNo: 'RES-2027-0105', studentId: 's7', amount: 322.90, method: 'Pindahan Online (BIMB)', date: '2027-02-05', note: 'Bayaran Penuh Tahun 4 Pelajar Lama', items: ['Pendaftaran Pelajar Lama Tahun 4 (RM168.90)', 'Buku Tulis 4 Buah (RM4.00)', 'Yuran Bulanan Feb–Dis 2027 (11 Bulan x RM15 = RM165.00)'] }
       ];
 
       let state = loadState();
@@ -2080,34 +2115,147 @@
           .reduce((sum, p) => sum + Number(p.amount || 0), 0);
       }
 
-      function getStudentStatus(student) {
-        const total = getStudentTotalFee(student);
-        const paid = getStudentPaid(student.id);
-        const balance = Math.max(0, Math.round((total - paid) * 100) / 100);
-        let status = 'TERTUNGGAK';
-        if (total > 0 && balance <= 0.01) status = 'LUNAS';
-        else if (paid > 0) status = 'SEBAHAGIAN';
-        return { total, paid, balance, status };
+      const MONTHLY_FEE_ORDER = ['bln_feb','bln_mac','bln_apr','bln_mei','bln_jun','bln_jul','bln_ogo','bln_sep','bln_okt','bln_nov','bln_dis'];
+
+      function ensureElevenMonthlyFees() {
+        if (!Array.isArray(state.fees)) state.fees = JSON.parse(JSON.stringify(DEFAULT_FEES));
+        if (!state.fees.some(f => f.id === 'bln_dis' || /disember/i.test(f.name || ''))) {
+          state.fees.push({ id: 'bln_dis', name: 'Yuran Bulanan Disember 2027', category: 'Bulanan', amount: 15.00, years: 'ALL', isBukuTeks: false, isPelajarBaruOnly: false });
+        }
       }
 
-      function getPaidAndUnpaidItems(student) {
+      function getBillingMonthLimit() {
+        const val = Number((state.settings && state.settings.currentBillingMonth !== undefined) ? state.settings.currentBillingMonth : 0);
+        return isNaN(val) ? 0 : Math.max(0, Math.min(11, val));
+      }
+
+      function getMonthIndex(feeItem) {
+        const idx = MONTHLY_FEE_ORDER.indexOf(feeItem.id);
+        if (idx >= 0) return idx + 1;
+        const n = String(feeItem.name || '').toLowerCase();
+        if (n.includes('februari')) return 1;
+        if (n.includes('mac')) return 2;
+        if (n.includes('april')) return 3;
+        if (n.includes('mei')) return 4;
+        if (n.includes('jun')) return 5;
+        if (n.includes('julai')) return 6;
+        if (n.includes('ogos')) return 7;
+        if (n.includes('september')) return 8;
+        if (n.includes('oktober')) return 9;
+        if (n.includes('november')) return 10;
+        if (n.includes('disember')) return 11;
+        return 99;
+      }
+
+      function computeStudentFeeBreakdown(student) {
+        ensureElevenMonthlyFees();
         const feeItems = getApplicableFeesForStudent(student);
-        const st = getStudentStatus(student);
-        if (st.balance <= 0.01) {
-          return { paidItems: feeItems, unpaidItems: [], st };
-        }
+        const total = getStudentTotalFee(student);
+        const paid = getStudentPaid(student.id);
+        const activeMonth = getBillingMonthLimit();
         const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id));
         const paidLabels = stuPayments.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x).toLowerCase());
 
-        const paidItems = [];
-        const unpaidItems = [];
-        feeItems.forEach(f => {
-          const fname = f.name.toLowerCase();
-          const isMatched = paidLabels.some(lbl => lbl === fname || lbl.includes(fname) || (f.category === 'Buku' && f.isBukuTeks && lbl.includes('buku teks') && !lbl.includes('tanpa buku teks')));
-          if (isMatched) paidItems.push(f);
-          else unpaidItems.push(f);
-        });
-        return { paidItems, unpaidItems, st };
+        const regAll = feeItems.filter(f => f.category !== 'Bulanan');
+        const monthlyAll = feeItems.filter(f => f.category === 'Bulanan').sort((a, b) => getMonthIndex(a) - getMonthIndex(b));
+
+        let regTotalRaw = regAll.reduce((s, f) => s + Number(f.amount || 0), 0);
+        const regTotal = student.depositPaid ? Math.max(0, Math.round((regTotalRaw - 20) * 100) / 100) : Math.round(regTotalRaw * 100) / 100;
+        const monthlyTotal = Math.round(monthlyAll.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
+
+        const hasBulkReg = paidLabels.some(lbl => lbl.includes('jumlah pendaftaran') || lbl.includes('pendaftaran pelajar') || lbl.includes('bayaran penuh'));
+        const hasBulkMonthly = paidLabels.some(lbl => lbl.includes('feb–nov') || lbl.includes('feb–dis') || lbl.includes('10 bulan') || lbl.includes('11 bulan') || lbl.includes('bayaran penuh'));
+
+        let paidItems = [];
+        let unpaidItems = [];
+
+        if (total > 0 && paid >= total - 0.01) {
+          paidItems = [...feeItems];
+        } else {
+          // Track explicit label matches first
+          const matchedSet = new Set();
+          feeItems.forEach(f => {
+            const fname = f.name.toLowerCase();
+            const isBulkMatch = (f.category !== 'Bulanan' && hasBulkReg) || (f.category === 'Bulanan' && hasBulkMonthly);
+            const isExplicit = paidLabels.some(lbl => lbl === fname || lbl.includes(fname) || (f.category === 'Buku' && f.isBukuTeks && lbl.includes('buku teks') && !lbl.includes('tanpa buku teks')));
+            if (isBulkMatch || isExplicit) matchedSet.add(f.id);
+          });
+
+          // If paid > sum of matched items (e.g. lump-sum payment without item tags), allocate remaining paid to reg first, then monthly
+          let matchedSum = feeItems.filter(f => matchedSet.has(f.id)).reduce((s, f) => s + Number(f.amount || 0), 0);
+          if (student.depositPaid && regAll.some(f => matchedSet.has(f.id))) {
+            matchedSum = Math.max(0, matchedSum - 20);
+          }
+          let unallocated = Math.round((paid - matchedSum) * 100) / 100;
+
+          if (unallocated > 0.01) {
+            // Allocate to remaining registration items if paid covers registration
+            const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
+            let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
+            if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
+            if (unallocated >= remRegNeed - 0.01 && unmatchedReg.length > 0) {
+              unmatchedReg.forEach(f => matchedSet.add(f.id));
+              unallocated = Math.max(0, Math.round((unallocated - remRegNeed) * 100) / 100);
+            }
+            // Allocate leftover to unpaid monthly items in chronological order
+            if (unallocated >= 14.99) {
+              monthlyAll.forEach(f => {
+                if (!matchedSet.has(f.id) && unallocated >= Number(f.amount || 15) - 0.01) {
+                  matchedSet.add(f.id);
+                  unallocated = Math.max(0, Math.round((unallocated - Number(f.amount || 15)) * 100) / 100);
+                }
+              });
+            }
+          }
+
+          feeItems.forEach(f => {
+            if (matchedSet.has(f.id)) paidItems.push(f);
+            else unpaidItems.push(f);
+          });
+        }
+
+        const paidSet = new Set(paidItems.map(x => x.id));
+        const regPaidItems = regAll.filter(f => paidSet.has(f.id));
+        const regUnpaidItems = regAll.filter(f => !paidSet.has(f.id));
+        const monthlyPaidItems = monthlyAll.filter(f => paidSet.has(f.id));
+        const dueMonthlyItems = monthlyAll.filter(f => !paidSet.has(f.id) && getMonthIndex(f) <= activeMonth);
+        const futureMonthlyItems = monthlyAll.filter(f => !paidSet.has(f.id) && getMonthIndex(f) > activeMonth);
+
+        let regPaidRaw = regPaidItems.reduce((s, f) => s + Number(f.amount || 0), 0);
+        if (student.depositPaid && regPaidItems.length > 0) regPaidRaw = Math.max(0, regPaidRaw - 20);
+        const regPaid = Math.min(regTotal, Math.round(regPaidRaw * 100) / 100);
+        const regBalance = regUnpaidItems.length === 0 ? 0 : Math.max(0, Math.round((regTotal - regPaid) * 100) / 100);
+
+        const monthlyPaid = Math.round(monthlyPaidItems.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
+        const monthlyDueBalance = Math.round(dueMonthlyItems.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
+        const balance = Math.round((regBalance + monthlyDueBalance) * 100) / 100;
+        const annualBalance = Math.max(0, Math.round((total - paid) * 100) / 100);
+
+        let status = 'TERTUNGGAK';
+        if (balance <= 0.01) status = 'LUNAS';
+        else if (paid > 0) status = 'SEBAHAGIAN';
+
+        return {
+          st: { total, paid, balance, annualBalance, regTotal, regPaid, regBalance, monthlyTotal, monthlyPaid, monthlyDueBalance, activeMonth, status },
+          paidItems,
+          unpaidItems,
+          regAll,
+          regPaidItems,
+          regUnpaidItems,
+          monthlyAll,
+          monthlyPaidItems,
+          dueMonthlyItems,
+          futureMonthlyItems,
+          dueUnpaidItems: [...regUnpaidItems, ...dueMonthlyItems]
+        };
+      }
+
+      function getStudentStatus(student) {
+        return computeStudentFeeBreakdown(student).st;
+      }
+
+      function getPaidAndUnpaidItems(student) {
+        return computeStudentFeeBreakdown(student);
       }
 
       function showToast(msg) {
@@ -2621,25 +2769,25 @@
               <span class="text-[11px] font-bold uppercase text-emerald-700">Pelajar Baru (Dengan Buku Teks)</span>
               <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pBaruBuku.total)}</p>
               <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pBaruBuku.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pBaruBuku.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Nov): ${formatRM(pBaruBuku.monthly)} &bull; Buku Tulis: ${formatRM(pBaruBuku.bookWrite)}</p>
+              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pBaruBuku.monthly)} &bull; Buku Tulis: ${formatRM(pBaruBuku.bookWrite)}</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <span class="text-[11px] font-bold uppercase text-slate-600">Pelajar Baru (Tanpa Buku Teks)</span>
               <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pBaruTanpa.total)}</p>
               <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pBaruTanpa.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pBaruTanpa.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Nov): ${formatRM(pBaruTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pBaruTanpa.bookWrite)}</p>
+              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pBaruTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pBaruTanpa.bookWrite)}</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
               <span class="text-[11px] font-bold uppercase text-amber-700">Pelajar Lama (Dengan Buku Teks)</span>
               <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pLamaBuku.total)}</p>
               <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pLamaBuku.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pLamaBuku.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Nov): ${formatRM(pLamaBuku.monthly)} &bull; Buku Tulis: ${formatRM(pLamaBuku.bookWrite)}</p>
+              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pLamaBuku.monthly)} &bull; Buku Tulis: ${formatRM(pLamaBuku.bookWrite)}</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <span class="text-[11px] font-bold uppercase text-slate-600">Pelajar Lama (Tanpa Buku Teks)</span>
               <p class="mt-1 text-xl font-extrabold text-slate-900">${formatRM(pLamaTanpa.total)}</p>
               <p class="text-xs text-slate-500 mt-1">Pendaftaran: ${formatRM(pLamaTanpa.reg)} (-RM20 Depo: ${formatRM(Math.max(0, pLamaTanpa.reg - 20))})</p>
-              <p class="text-xs text-slate-500">Bulanan (Feb–Nov): ${formatRM(pLamaTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pLamaTanpa.bookWrite)}</p>
+              <p class="text-xs text-slate-500">Bulanan (Feb–Dis • 11 bln): ${formatRM(pLamaTanpa.monthly)} &bull; Buku Tulis: ${formatRM(pLamaTanpa.bookWrite)}</p>
             </div>
           `;
         } else {
@@ -2693,24 +2841,62 @@
           ${student.depositPaid ? '<span class="px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700">Potongan Deposit -RM20.00</span>' : ''}
         `;
 
-        const { paidItems } = getPaidAndUnpaidItems(student);
-        const paidIds = new Set(paidItems.map(x => x.id));
-        const items = getApplicableFeesForStudent(student);
+        const breakdown = getPaidAndUnpaidItems(student);
+        const paidIds = new Set(breakdown.paidItems.map(x => x.id));
+        const activeMonth = getBillingMonthLimit();
         const checklist = document.getElementById('pm-items-checklist');
-        checklist.innerHTML = items.map(f => {
-          const itemCost = f.amount;
+
+        const renderRegRows = breakdown.regAll.map(f => {
           const isPaid = paidIds.has(f.id);
           return `
             <label class="flex items-center justify-between p-2 rounded-lg border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer text-xs">
               <span class="flex items-center gap-2">
-                <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check rounded text-emerald-600 focus:ring-emerald-500" data-label="${f.name}" data-cost="${itemCost}" />
+                <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check pm-reg-check rounded text-emerald-600 focus:ring-emerald-500" data-label="${f.name}" data-cost="${f.amount}" />
                 <span class="font-medium ${isPaid ? 'text-emerald-800 line-through' : 'text-slate-700'}">${f.name}</span>
                 ${isPaid ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">&#10003; Dibayar</span>' : ''}
               </span>
-              <span class="font-semibold ${isPaid ? 'text-emerald-700' : 'text-slate-800'}">${formatRM(itemCost)}</span>
+              <span class="font-semibold ${isPaid ? 'text-emerald-700' : 'text-slate-800'}">${formatRM(f.amount)}</span>
             </label>
           `;
         }).join('');
+
+        const renderMonthRows = breakdown.monthlyAll.map(f => {
+          const isPaid = paidIds.has(f.id);
+          const mIdx = getMonthIndex(f);
+          const isDue = !isPaid && mIdx <= activeMonth;
+          const badge = isPaid
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">&#10003; Dibayar</span>'
+            : (isDue
+              ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Tertunggak</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium">Akan Datang</span>');
+          return `
+            <label class="flex items-center justify-between p-2 rounded-lg border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : (isDue ? 'border-rose-200 bg-rose-50/40 hover:bg-rose-50' : 'border-slate-200 hover:bg-slate-50')} cursor-pointer text-xs">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check pm-month-check ${isDue ? 'pm-due-month' : ''} rounded text-emerald-600 focus:ring-emerald-500" data-label="${f.name}" data-cost="${f.amount}" />
+                <span class="font-medium ${isPaid ? 'text-emerald-800 line-through' : 'text-slate-700'}">${f.name}</span>
+                ${badge}
+              </span>
+              <span class="font-semibold ${isPaid ? 'text-emerald-700' : 'text-slate-800'}">${formatRM(f.amount)}</span>
+            </label>
+          `;
+        }).join('');
+
+        checklist.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
+              <span class="text-[11px] font-bold text-emerald-900">1. Yuran Pendaftaran &amp; Buku (${st.regBalance <= 0.01 ? 'Lunas' : 'Baki ' + formatRM(st.regBalance)})</span>
+              <button type="button" id="btn-pm-tick-reg" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800 cursor-pointer">Pilih Pendaftaran</button>
+            </div>
+            ${renderRegRows}
+          </div>
+          <div class="space-y-1.5 pt-2">
+            <div class="flex items-center justify-between bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-[11px] font-bold text-sky-900">2. Yuran Bulanan RM 15 x 11 Bulan (Feb–Dis)</span>
+              ${breakdown.dueMonthlyItems.length > 0 ? '<button type="button" id="btn-pm-tick-due-months" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Pilih Tertunggak</button>' : ''}
+            </div>
+            ${renderMonthRows}
+          </div>
+        `;
 
         openModal('modal-payment');
       }
@@ -2790,6 +2976,14 @@
       });
       document.getElementById('pay-filter-class').addEventListener('change', renderPaymentsTable);
       document.getElementById('pay-filter-status').addEventListener('change', renderPaymentsTable);
+      document.getElementById('pay-billing-month').addEventListener('change', (e) => {
+        if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+        state.settings.currentBillingMonth = Number(e.target.value || 0);
+        saveState();
+        sendAtomicOp('saveMeta', {});
+        renderAll();
+        showToast('Bulan kutipan aktif dikemas kini.');
+      });
       document.getElementById('stu-filter-year').addEventListener('change', () => {
         document.getElementById('stu-filter-class').value = 'ALL';
         renderClassFilterOptions();
@@ -3220,11 +3414,21 @@
       });
 
       // Checklist sum calculation in payment modal
-      document.getElementById('pm-items-checklist').addEventListener('change', () => {
+      function recalcPmAmount() {
         const checked = [...document.querySelectorAll('.pm-item-check:checked')];
         if (checked.length > 0) {
           const sum = checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0);
           document.getElementById('pm-amount').value = sum.toFixed(2);
+        }
+      }
+      document.getElementById('pm-items-checklist').addEventListener('change', recalcPmAmount);
+      document.getElementById('pm-items-checklist').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-pm-tick-reg')) {
+          document.querySelectorAll('.pm-reg-check:not(:disabled)').forEach(cb => { cb.checked = true; });
+          recalcPmAmount();
+        } else if (e.target.closest('#btn-pm-tick-due-months')) {
+          document.querySelectorAll('.pm-due-month:not(:disabled)').forEach(cb => { cb.checked = true; });
+          recalcPmAmount();
         }
       });
 
@@ -3357,6 +3561,39 @@
         if (typeof confirmCallback === 'function') confirmCallback();
         confirmCallback = null;
       });
+
+      function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          }
+        } catch (e) {}
+      }
+
+      function openTelegramShare(text) {
+        copyTextSafe(text);
+        const pageUrl = (window.location && /^https?:\/\//.test(window.location.href))
+          ? window.location.href
+          : 'https://t.me/';
+        const tgWebUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`;
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isMobile) {
+          const tgAppUrl = `tg://msg_url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`;
+          window.location.href = tgAppUrl;
+          setTimeout(() => {
+            if (!document.hidden) {
+              window.open(tgWebUrl, '_blank', 'noopener,noreferrer');
+            }
+          }, 900);
+        } else {
+          window.open(tgWebUrl, '_blank', 'noopener,noreferrer');
+        }
+        showToast('Membuka Telegram... Mesej juga disalin ke papan klip sebagai sandaran.');
+      }
 
       function buildSlipText(paymentId) {
         const payment = state.payments.find(p => p.id === paymentId);
@@ -3527,7 +3764,7 @@
           const base = phoneNumber ? `https://wa.me/${phoneNumber}` : 'https://wa.me/';
           window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         } else {
-          window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+          openTelegramShare(text);
         }
       }
 
@@ -3617,7 +3854,7 @@
 
       document.getElementById('btn-rem-telegram').addEventListener('click', () => {
         const msg = document.getElementById('rem-message').value;
-        window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        openTelegramShare(msg);
       });
 
       document.getElementById('btn-rem-copy').addEventListener('click', async () => {
@@ -3952,15 +4189,31 @@
         }
 
         errEl.classList.add('hidden');
-        const { paidItems, unpaidItems, st } = getPaidAndUnpaidItems(student);
+        const breakdown = getPaidAndUnpaidItems(student);
+        const { paidItems, unpaidItems, st, monthlyAll, dueUnpaidItems, futureMonthlyItems } = breakdown;
+        const paidSetParent = new Set(paidItems.map(x => x.id));
+        const activeMonth = getBillingMonthLimit();
         const teacher = (state.teachers && state.teachers[student.className]) || 'Belum Ditetapkan';
         const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id)).sort((a, b) => b.date.localeCompare(a.date));
 
-        const statusBadge = st.status === 'LUNAS'
-          ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">SELESAI (LUNAS)</span>'
-          : (st.status === 'SEBAHAGIAN'
-            ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">BAYARAN SEBAHAGIAN</span>'
+        const statusBadge = st.balance <= 0.01
+          ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">TIADA TUNGGAKAN</span>'
+          : (st.paid > 0
+            ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">ADA TUNGGAKAN</span>'
             : '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">TERTUNGGAK</span>');
+
+        const monthGridHtml = monthlyAll.map(f => {
+          const isPaid = paidSetParent.has(f.id);
+          const mIdx = getMonthIndex(f);
+          const isDue = !isPaid && mIdx <= activeMonth;
+          const lbl = shortFeeLabel(f.name);
+          const clsStyle = isPaid
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            : (isDue ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-500');
+          const icon = isPaid ? '&#10003;' : (isDue ? '&#10007;' : '&bull;');
+          const txt = isPaid ? 'Dibayar' : (isDue ? 'Tertunggak' : 'Belum Ditagih');
+          return `<div class="p-1.5 rounded-lg border text-center ${clsStyle}"><div class="text-[11px] font-bold">${icon} ${lbl}</div><div class="text-[9px]">${txt}</div></div>`;
+        }).join('');
 
         resEl.innerHTML = `
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
@@ -3971,15 +4224,29 @@
               </div>
               ${statusBadge}
             </div>
-            <div class="grid grid-cols-3 gap-3 text-center bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-              <div><span class="block text-[11px] text-slate-500">Jumlah Yuran</span><strong class="text-sm sm:text-base text-slate-900">${formatRM(st.total)}</strong></div>
-              <div><span class="block text-[11px] text-slate-500">Sudah Dibayar</span><strong class="text-sm sm:text-base text-emerald-700">${formatRM(st.paid)}</strong></div>
-              <div><span class="block text-[11px] text-slate-500">Baki Perlu Dibayar</span><strong class="text-sm sm:text-base ${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+              <div><span class="block text-[10px] text-slate-500">Yuran Pendaftaran</span><strong class="text-xs sm:text-sm ${st.regBalance <= 0.01 ? 'text-emerald-700' : 'text-rose-600'}">${st.regBalance <= 0.01 ? 'Lunas (RM0)' : formatRM(st.regBalance)}</strong></div>
+              <div><span class="block text-[10px] text-slate-500">Tunggakan Bulanan</span><strong class="text-xs sm:text-sm ${st.monthlyDueBalance <= 0.01 ? 'text-emerald-700' : 'text-rose-600'}">${formatRM(st.monthlyDueBalance)}</strong></div>
+              <div><span class="block text-[10px] text-slate-500">Sudah Dibayar</span><strong class="text-xs sm:text-sm text-emerald-700">${formatRM(st.paid)}</strong></div>
+              <div><span class="block text-[10px] text-slate-500">Jumlah Tunggakan Semasa</span><strong class="text-xs sm:text-sm ${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></div>
             </div>
+
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-800">Status Yuran Bulanan (RM 15 x 11 Bulan: Feb–Dis)</span>
+                <span class="text-[11px] font-semibold text-slate-500">${breakdown.monthlyPaidItems.length}/11 bulan dibayar</span>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">${monthGridHtml}</div>
+            </div>
+
             <div class="space-y-4">
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p class="text-xs font-bold text-rose-700">Perkara Belum Dibayar / Perlu Dijelaskan (${unpaidItems.length} item &bull; Baki: ${formatRM(st.balance)})</p>
+                  <p class="text-xs font-bold ${dueUnpaidItems.length > 0 ? 'text-rose-700' : 'text-emerald-700'}">
+                    ${dueUnpaidItems.length > 0
+                      ? `Tunggakan Semasa Yang Perlu Dijelaskan (${dueUnpaidItems.length} item &bull; ${formatRM(st.balance)})`
+                      : `&#10003; Tiada Tunggakan Semasa (Pendaftaran &amp; Bulan Aktif Telah Dijelaskan)`}
+                  </p>
                   ${unpaidItems.length > 0 ? `<div class="no-print flex items-center gap-1.5 text-[11px]">
                     <button type="button" id="btn-parent-tick-all" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold cursor-pointer">Pilih Semua</button>
                     <button type="button" id="btn-parent-untick-all" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">Kosongkan</button>
@@ -3987,16 +4254,27 @@
                 </div>
                 <div id="parent-fee-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                   ${unpaidItems.length === 0
-                    ? '<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, semua yuran telah selesai dijelaskan!</div>'
-                    : unpaidItems.map(f => `
-                      <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-rose-50/40 hover:bg-amber-50 border border-rose-200/80 cursor-pointer transition">
-                        <span class="flex items-center gap-2 min-w-0 pr-2">
-                          <input type="checkbox" class="parent-fee-check rounded text-emerald-600 focus:ring-emerald-500" data-name="${f.name}" data-cost="${f.amount}" />
-                          <span class="text-slate-800 font-medium truncate">${f.name}</span>
-                        </span>
-                        <strong class="text-rose-700 shrink-0">${formatRM(f.amount)}</strong>
-                      </label>
-                    `).join('')}
+                    ? '<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, kesemua yuran pendaftaran dan 11 bulan telah selesai dijelaskan!</div>'
+                    : [
+                        ...dueUnpaidItems.map(f => `
+                          <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-rose-50/50 hover:bg-amber-50 border border-rose-200 cursor-pointer transition">
+                            <span class="flex items-center gap-2 min-w-0 pr-2">
+                              <input type="checkbox" class="parent-fee-check rounded text-emerald-600 focus:ring-emerald-500" data-name="${f.name}" data-cost="${f.amount}" />
+                              <span class="text-slate-800 font-medium truncate">${f.name}</span>
+                            </span>
+                            <strong class="text-rose-700 shrink-0">${formatRM(f.amount)}</strong>
+                          </label>
+                        `),
+                        ...futureMonthlyItems.map(f => `
+                          <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 cursor-pointer transition">
+                            <span class="flex items-center gap-2 min-w-0 pr-2">
+                              <input type="checkbox" class="parent-fee-check rounded text-emerald-600 focus:ring-emerald-500" data-name="${f.name}" data-cost="${f.amount}" />
+                              <span class="text-slate-600 font-medium truncate">${f.name} <span class="text-[10px] text-slate-400">(Awal)</span></span>
+                            </span>
+                            <strong class="text-slate-700 shrink-0">${formatRM(f.amount)}</strong>
+                          </label>
+                        `)
+                      ].join('')}
                 </div>
               </div>
 
@@ -4153,7 +4431,7 @@
         });
 
         document.getElementById('btn-parent-send-tg').addEventListener('click', () => {
-          window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(buildParentCheckMsg())}`, '_blank', 'noopener,noreferrer');
+          openTelegramShare(buildParentCheckMsg());
         });
         lucide.createIcons();
 
@@ -4488,11 +4766,15 @@
         const bkEl = document.getElementById('hdr-bank-no');
         if (yrEl) yrEl.textContent = 'Sesi ' + cfg.sessionYear;
         if (bkEl) bkEl.textContent = 'BIMB: ' + cfg.bankAccountNo;
+        const bmEl = document.getElementById('pay-billing-month');
+        if (bmEl) bmEl.value = String(getBillingMonthLimit());
       }
 
       document.getElementById('btn-edit-settings').addEventListener('click', () => {
         const cfg = state.settings || DEFAULT_SETTINGS;
         document.getElementById('set-session-year').value = cfg.sessionYear;
+        const setBm = document.getElementById('set-billing-month');
+        if (setBm) setBm.value = String(getBillingMonthLimit());
         document.getElementById('set-bank-name').value = cfg.bankName;
         document.getElementById('set-bank-acc-name').value = cfg.bankAccountName;
         document.getElementById('set-bank-acc-no').value = cfg.bankAccountNo;
@@ -4503,6 +4785,7 @@
         e.preventDefault();
         state.settings = {
           sessionYear: document.getElementById('set-session-year').value.trim() || '2027',
+          currentBillingMonth: Number((document.getElementById('set-billing-month') || {}).value || 0),
           bankName: document.getElementById('set-bank-name').value.trim(),
           bankAccountName: document.getElementById('set-bank-acc-name').value.trim(),
           bankAccountNo: document.getElementById('set-bank-acc-no').value.trim()
@@ -4510,6 +4793,7 @@
         saveState();
         sendAtomicOp('saveMeta', {});
         applySettingsToUI();
+        renderAll();
         closeModal('modal-settings');
         showToast('Tetapan sesi & sekolah berjaya dikemas kini.');
       });
