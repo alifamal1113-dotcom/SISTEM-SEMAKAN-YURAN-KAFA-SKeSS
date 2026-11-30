@@ -432,20 +432,30 @@
     <section id="tab-fees" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Struktur Bayaran Yuran KAFA Tahun 2027</h2>
-          <p class="text-xs text-slate-500">Berdasarkan jadual rasmi KAFA SK Sungai Soi (Tahun 1 hingga Tahun 5). Pilih tahun untuk menyemak pecahan tepat.</p>
+          <h2 class="text-base font-bold text-slate-900">Struktur Bayaran Yuran KAFA Tahun 2027 (Boleh Edit Terus)</h2>
+          <p class="text-xs text-slate-500">Ubah nama, kategori, tahun, syarat pelajar (Baru/Lama), atau harga secara terus di jadual bawah dan klik Simpan.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="fee-filter-year" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+          <select id="fee-filter-year" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="ALL">Semua Tahun (1–5)</option>
             <option value="1">Tahun 1</option>
             <option value="2">Tahun 2</option>
             <option value="3">Tahun 3</option>
             <option value="4">Tahun 4</option>
             <option value="5">Tahun 5</option>
             <option value="6">Tahun 6</option>
-            <option value="ALL">Semua Tahun</option>
           </select>
-          <button id="btn-add-fee-item" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          <select id="fee-filter-student-type" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="ALL">Semua Pelajar (Baru &amp; Lama)</option>
+            <option value="NEW_ONLY">Pelajar Baru Sahaja</option>
+            <option value="LAMA_ALL">Pelajar Lama (Termasuk Umum)</option>
+            <option value="TEXTBOOK">Buku Teks Sahaja</option>
+          </select>
+          <button id="btn-reset-default-fees" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Pulihkan senarai yuran rasmi asal 2027">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            Pulihkan Asal
+          </button>
+          <button id="btn-add-fee-item" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Tambah Item Yuran
           </button>
@@ -455,20 +465,23 @@
       <!-- Ringkasan Rasmi Mengikut Tahun -->
       <div id="fee-year-summary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
+      <!-- Ringkasan Semua Tahun (Apabila Semua Tahun dipilih) -->
+      <div id="fee-all-years-matrix" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"></div>
+
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <th class="py-3.5 px-4">Item Bayaran</th>
-                <th class="py-3.5 px-4">Kategori</th>
-                <th class="py-3.5 px-4">Tahun</th>
-                <th class="py-3.5 px-4 text-right">Dengan Buku Teks</th>
-                <th class="py-3.5 px-4 text-right">Tanpa Buku Teks</th>
-                <th class="py-3.5 px-4 text-right">Tindakan</th>
+                <th class="py-3 px-3 min-w-[200px]">Item Bayaran</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Tahun</th>
+                <th class="py-3 px-3">Pelajar / Syarat</th>
+                <th class="py-3 px-3 text-right w-28">Harga (RM)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Tindakan</th>
               </tr>
             </thead>
-            <tbody id="fee-structure-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tbody id="fee-structure-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -2804,24 +2817,125 @@
           summaryEl.classList.add('hidden');
         }
 
-        const filteredFees = state.fees.filter(f => yearFilter === 'ALL' || f.years === yearFilter || f.years === 'ALL');
+        const matrixEl = document.getElementById('fee-all-years-matrix');
+        const stuTypeFilter = (document.getElementById('fee-filter-student-type') || {}).value || 'ALL';
+        const calcYearSummary = (yrNum, isNew, withBooks) => {
+          const items = state.fees.filter(f => {
+            const mYr = f.years === 'ALL' || Number(f.years) === yrNum;
+            if (!mYr) return false;
+            if (f.isBukuTeks && !withBooks) return false;
+            if (f.isPelajarBaruOnly && !isNew) return false;
+            return true;
+          });
+          let reg = 0, monthly = 0, bookWrite = 0;
+          items.forEach(f => {
+            if (f.category === 'Bulanan') monthly += f.amount;
+            else if (f.category === 'Tambahan') bookWrite += f.amount;
+            else reg += f.amount;
+          });
+          return { reg, monthly, bookWrite };
+        };
+
+        if (yearFilter === 'ALL') {
+          matrixEl.classList.remove('hidden');
+          matrixEl.innerHTML = `
+            <div class="px-4 py-3 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Ringkasan Yuran Pendaftaran &amp; Bulanan Semua Tahun (Tahun 1–5)</span>
+              <span class="text-[11px] text-emerald-700">Klik Tahun untuk tapis item bawah</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <th class="py-2.5 px-3">Tahun</th>
+                    <th class="py-2.5 px-3 text-right">Baru (B.Teks)</th>
+                    <th class="py-2.5 px-3 text-right">Baru (Tanpa)</th>
+                    <th class="py-2.5 px-3 text-right">Lama (B.Teks)</th>
+                    <th class="py-2.5 px-3 text-right">Lama (Tanpa)</th>
+                    <th class="py-2.5 px-3 text-right">Bulanan (10 Bln)</th>
+                    <th class="py-2.5 px-3 text-right">Buku Tulis</th>
+                    <th class="py-2.5 px-3 text-right">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${[1, 2, 3, 4, 5].map(yrNum => {
+                    const nb = calcYearSummary(yrNum, true, true);
+                    const nt = calcYearSummary(yrNum, true, false);
+                    const lb = calcYearSummary(yrNum, false, true);
+                    const lt = calcYearSummary(yrNum, false, false);
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-bold text-slate-900">Tahun ${yrNum}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-emerald-800">${formatRM(nb.reg)}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-700">${formatRM(nt.reg)}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-amber-800">${formatRM(lb.reg)}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-700">${formatRM(lt.reg)}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-sky-700">${formatRM(nb.monthly)}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-600">${formatRM(nb.bookWrite)}</td>
+                        <td class="py-2.5 px-3 text-right">
+                          <button type="button" data-jump-fee-year="${yrNum}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold cursor-pointer">Edit Tahun ${yrNum}</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          matrixEl.classList.add('hidden');
+        }
+
+        const filteredFees = state.fees.filter(f => {
+          const matchYr = yearFilter === 'ALL' || String(f.years) === String(yearFilter) || f.years === 'ALL';
+          if (!matchYr) return false;
+          if (stuTypeFilter === 'NEW_ONLY') return !!f.isPelajarBaruOnly;
+          if (stuTypeFilter === 'LAMA_ALL') return !f.isPelajarBaruOnly;
+          if (stuTypeFilter === 'TEXTBOOK') return !!f.isBukuTeks;
+          return true;
+        });
+
         const tbody = document.getElementById('fee-structure-body');
         tbody.innerHTML = filteredFees.map(f => {
-          const yearLabel = f.years === 'ALL' ? 'Semua Tahun (1–5)' : `Tahun ${f.years}`;
-          const rateWithBooks = f.category === 'Bulanan' ? `${formatRM(f.amount)} / bulan` : formatRM(f.amount);
-          const rateNoBooks = f.isBukuTeks ? '<span class="text-slate-400">-</span>' : rateWithBooks;
+          const ruleVal = f.isPelajarBaruOnly ? 'NEW_ONLY' : (f.isBukuTeks ? 'TEXTBOOK' : 'ALL');
           return `
-            <tr class="hover:bg-slate-50/70">
-              <td class="py-3.5 px-4 font-semibold text-slate-900">${f.name}</td>
-              <td class="py-3.5 px-4 text-slate-600">${f.category}</td>
-              <td class="py-3.5 px-4 text-slate-600">${yearLabel}</td>
-              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">${rateWithBooks}</td>
-              <td class="py-3.5 px-4 text-right font-semibold text-slate-700">${rateNoBooks}</td>
-              <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                <button type="button" data-edit-fee="${f.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer" title="Ubah">
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
-                </button>
-                <button type="button" data-delete-fee="${f.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Padam">
+            <tr data-fee-row="${f.id}" class="hover:bg-slate-50/70">
+              <td class="py-2 px-3">
+                <input type="text" data-fee-field="name" value="${String(f.name || '').replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold text-slate-900 bg-white" />
+              </td>
+              <td class="py-2 px-3">
+                <select data-fee-field="category" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                  <option value="Pendaftaran" ${f.category === 'Pendaftaran' ? 'selected' : ''}>Pendaftaran</option>
+                  <option value="Buku" ${f.category === 'Buku' ? 'selected' : ''}>Buku</option>
+                  <option value="UPKK" ${f.category === 'UPKK' ? 'selected' : ''}>UPKK</option>
+                  <option value="Tambahan" ${f.category === 'Tambahan' ? 'selected' : ''}>Tambahan (Pilihan)</option>
+                  <option value="Bulanan" ${f.category === 'Bulanan' ? 'selected' : ''}>Bulanan</option>
+                </select>
+              </td>
+              <td class="py-2 px-3">
+                <select data-fee-field="years" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                  <option value="1" ${String(f.years) === '1' ? 'selected' : ''}>Tahun 1</option>
+                  <option value="2" ${String(f.years) === '2' ? 'selected' : ''}>Tahun 2</option>
+                  <option value="3" ${String(f.years) === '3' ? 'selected' : ''}>Tahun 3</option>
+                  <option value="4" ${String(f.years) === '4' ? 'selected' : ''}>Tahun 4</option>
+                  <option value="5" ${String(f.years) === '5' ? 'selected' : ''}>Tahun 5</option>
+                  <option value="6" ${String(f.years) === '6' ? 'selected' : ''}>Tahun 6</option>
+                  <option value="ALL" ${f.years === 'ALL' ? 'selected' : ''}>Semua Tahun (1–5)</option>
+                </select>
+              </td>
+              <td class="py-2 px-3">
+                <select data-fee-field="studentRule" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                  <option value="ALL" ${ruleVal === 'ALL' ? 'selected' : ''}>Semua (Lama &amp; Baru)</option>
+                  <option value="NEW_ONLY" ${ruleVal === 'NEW_ONLY' ? 'selected' : ''}>Pelajar Baru Sahaja</option>
+                  <option value="TEXTBOOK" ${ruleVal === 'TEXTBOOK' ? 'selected' : ''}>Dengan Buku Teks Sahaja</option>
+                </select>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <input type="number" step="0.01" min="0" data-fee-field="amount" value="${Number(f.amount || 0).toFixed(2)}" class="w-24 text-right px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-emerald-700 bg-white" />
+              </td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">
+                <button type="button" data-save-inline-fee="${f.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer mr-1" title="Simpan perubahan baris ini">Simpan</button>
+                <button type="button" data-delete-fee="${f.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer align-middle" title="Padam">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </td>
@@ -3246,7 +3360,24 @@
           lucide.createIcons();
         }
       });
-      document.getElementById('fee-filter-year').addEventListener('change', renderFeeStructure);
+      document.getElementById('fee-filter-year').addEventListener('change', () => {
+        renderFeeStructure();
+        lucide.createIcons();
+      });
+      document.getElementById('fee-filter-student-type').addEventListener('change', () => {
+        renderFeeStructure();
+        lucide.createIcons();
+      });
+      document.getElementById('btn-reset-default-fees').addEventListener('click', () => {
+        askConfirm('Pulihkan Struktur Yuran Rasmi 2027?', 'Ini akan memulihkan semua item yuran Tahun 1–5 dan Yuran Bulanan Feb–Nov (RM150) kepada jadual rasmi asal.', () => {
+          state.fees = JSON.parse(JSON.stringify(DEFAULT_FEES));
+          addAuditLog('Struktur yuran dipulihkan kepada jadual rasmi 2027');
+          saveState();
+          pushToSheets(true);
+          renderAll();
+          showToast('Struktur yuran rasmi 2027 berjaya dipulihkan.');
+        });
+      });
 
       // Event delegation for dynamic buttons
       document.addEventListener('click', (e) => {
@@ -3411,6 +3542,50 @@
             renderAll();
             showToast('Rekod murid berjaya dipadam.');
           });
+          return;
+        }
+
+        const jumpFeeBtn = e.target.closest('[data-jump-fee-year]');
+        if (jumpFeeBtn) {
+          document.getElementById('fee-filter-year').value = jumpFeeBtn.dataset.jumpFeeYear;
+          renderFeeStructure();
+          lucide.createIcons();
+          return;
+        }
+
+        const saveInlineFeeBtn = e.target.closest('[data-save-inline-fee]');
+        if (saveInlineFeeBtn) {
+          const feeId = saveInlineFeeBtn.dataset.saveInlineFee;
+          const row = saveInlineFeeBtn.closest('tr[data-fee-row]');
+          if (!row) return;
+          const nameVal = row.querySelector('[data-fee-field="name"]').value.trim();
+          const catVal = row.querySelector('[data-fee-field="category"]').value;
+          const yrVal = row.querySelector('[data-fee-field="years"]').value;
+          const ruleVal = row.querySelector('[data-fee-field="studentRule"]').value;
+          const amtVal = parseFloat(row.querySelector('[data-fee-field="amount"]').value);
+          if (!nameVal || isNaN(amtVal) || amtVal < 0) {
+            showToast('Sila masukkan nama item dan harga yang sah.');
+            return;
+          }
+          let updatedFee = null;
+          state.fees = state.fees.map(f => {
+            if (f.id !== feeId) return f;
+            updatedFee = {
+              ...f,
+              name: nameVal,
+              category: catVal,
+              years: yrVal,
+              amount: Math.round(amtVal * 100) / 100,
+              isPelajarBaruOnly: ruleVal === 'NEW_ONLY',
+              isBukuTeks: ruleVal === 'TEXTBOOK'
+            };
+            return updatedFee;
+          });
+          if (updatedFee) sendAtomicOp('saveFee', updatedFee);
+          addAuditLog(`Item yuran dikemas kini: ${nameVal} (${formatRM(amtVal)})`);
+          saveState();
+          renderAll();
+          showToast(`Item "${nameVal}" berjaya disimpan.`);
           return;
         }
 
