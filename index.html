@@ -67,6 +67,8 @@
       body:not(.printing-modal) [id^="modal-"],
       .no-print { display: none !important; }
       body:not(.printing-modal) header { background: #064e3b !important; }
+      #mobile-print-stage .overflow-x-auto { overflow: visible !important; }
+      .stmt-matrix-table th, .stmt-matrix-table td { padding: 3px 4px !important; font-size: 9px !important; }
     }
   </style>
 </head>
@@ -974,6 +976,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Laporan Kelas:</span>
           <select id="stmt-select-class" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold focus:outline-none"></select>
           <select id="stmt-view-mode" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/90 text-white border border-emerald-600 text-xs font-semibold focus:outline-none">
+            <option value="matrix">Jadual Butiran Item &amp; Bulan (Matriks)</option>
             <option value="detail">Paparan Terperinci (Item &amp; Resit)</option>
             <option value="summary">Paparan Ringkasan Sahaja</option>
           </select>
@@ -3637,10 +3640,36 @@
         else if (allCls.length > 0) sel.value = allCls[0];
       }
 
+      function shortFeeLabel(name) {
+        const n = String(name || '');
+        if (/februari/i.test(n)) return 'Feb';
+        if (/mac/i.test(n)) return 'Mac';
+        if (/april/i.test(n)) return 'Apr';
+        if (/mei/i.test(n)) return 'Mei';
+        if (/jun/i.test(n)) return 'Jun';
+        if (/julai/i.test(n)) return 'Jul';
+        if (/ogos/i.test(n)) return 'Ogs';
+        if (/september/i.test(n)) return 'Sep';
+        if (/oktober/i.test(n)) return 'Okt';
+        if (/november/i.test(n)) return 'Nov';
+        if (/disember/i.test(n) && /bulanan/i.test(n)) return 'Dis';
+        if (/buku teks/i.test(n)) return 'B.Teks';
+        if (/buku aktiviti/i.test(n)) return 'B.Akt';
+        if (/buku rekod/i.test(n)) return 'B.Rekod';
+        if (/pendaftaran/i.test(n)) return 'Daftar';
+        if (/jan.*dis/i.test(n)) return 'Jan&Dis';
+        if (/transisi/i.test(n)) return 'Transisi';
+        if (/buku tulis/i.test(n)) return 'B.Tulis';
+        if (/nota padat/i.test(n)) return 'Nota';
+        if (/kecemerlangan/i.test(n)) return 'Akt.UPKK';
+        if (/ramalan/i.test(n)) return 'Ramalan';
+        return n.length > 10 ? n.slice(0, 10) : n;
+      }
+
       function renderClassStatementContent() {
         const cls = document.getElementById('stmt-select-class').value;
         if (!cls) return;
-        const viewMode = document.getElementById('stmt-view-mode').value || 'detail';
+        const viewMode = document.getElementById('stmt-view-mode').value || 'matrix';
         const statusFilter = document.getElementById('stmt-status-filter').value || 'ALL';
         const allClsStudents = state.students.filter(s => s.className === cls);
         const teacher = (state.teachers && state.teachers[cls]) || 'Belum Ditetapkan';
@@ -3677,9 +3706,11 @@
         const outstanding = Math.max(0, expected - collected);
         const rate = expected > 0 ? Math.round((collected / expected) * 100) : 0;
 
-        document.getElementById('stmt-doc-subtitle').textContent = viewMode === 'detail'
-          ? 'Penyata & Rekod Terperinci Bayaran Yuran KAFA Mengikut Kelas — Sesi 2027'
-          : 'Penyata Ringkasan Kutipan Yuran KAFA Mengikut Kelas — Sesi 2027';
+        document.getElementById('stmt-doc-subtitle').textContent = viewMode === 'matrix'
+          ? 'Jadual Terperinci Setiap Butiran Bayaran Yuran Mengikut Kelas — Sesi 2027'
+          : (viewMode === 'detail'
+            ? 'Penyata & Rekod Terperinci Bayaran Yuran KAFA Mengikut Kelas — Sesi 2027'
+            : 'Penyata Ringkasan Kutipan Yuran KAFA Mengikut Kelas — Sesi 2027');
         document.getElementById('stmt-class').textContent = cls;
         document.getElementById('stmt-teacher').textContent = teacher;
         document.getElementById('stmt-sign-teacher').textContent = teacher !== 'Belum Ditetapkan' ? teacher : 'Guru Kelas';
@@ -3709,7 +3740,80 @@
         const theadEl = document.getElementById('stmt-table-head');
         const tbodyEl = document.getElementById('stmt-table-body');
 
-        if (viewMode === 'detail') {
+        if (viewMode === 'matrix') {
+          const clsYear = allClsStudents.length > 0
+            ? Number(allClsStudents[0].year)
+            : (Number((String(cls).match(/^\d+/) || [1])[0]) || 1);
+          const classFees = state.fees.filter(f => f.years === 'ALL' || Number(f.years) === clsYear);
+          const colPaidCounts = new Array(classFees.length).fill(0);
+          const colApplicableCounts = new Array(classFees.length).fill(0);
+          const colPaidRM = new Array(classFees.length).fill(0);
+
+          theadEl.innerHTML = `
+            <tr class="bg-slate-100 border-y border-slate-300 text-slate-700 font-bold text-[10px]">
+              <th class="py-2 px-1.5 border-r border-slate-200 w-7">Bil</th>
+              <th class="py-2 px-1.5 border-r border-slate-200 min-w-[140px]">Nama Pelajar</th>
+              ${classFees.map(f => `<th class="py-2 px-1 text-center border-r border-slate-200 whitespace-nowrap" title="${f.name} (RM ${Number(f.amount).toFixed(2)})">${shortFeeLabel(f.name)}<span class="block font-normal text-[9px] text-slate-400">RM${Number(f.amount).toFixed(0)}</span></th>`).join('')}
+              <th class="py-2 px-1.5 text-right border-r border-slate-200 whitespace-nowrap">Bayar (RM)</th>
+              <th class="py-2 px-1.5 text-right whitespace-nowrap">Baki (RM)</th>
+            </tr>
+          `;
+
+          if (filtered.length === 0) {
+            tbodyEl.innerHTML = `<tr><td colspan="${classFees.length + 4}" class="py-6 text-center text-slate-500">Tiada pelajar sepadan dengan penapis status ini.</td></tr>`;
+          } else {
+            const bodyRows = filtered.map((row, idx) => {
+              const { s, paidItems, unpaidItems, st } = row;
+              const paidSet = new Set(paidItems.map(it => it.id));
+              const unpaidSet = new Set(unpaidItems.map(it => it.id));
+              const cellsHtml = classFees.map((f, fIdx) => {
+                if (paidSet.has(f.id)) {
+                  colPaidCounts[fIdx]++;
+                  colApplicableCounts[fIdx]++;
+                  colPaidRM[fIdx] += Number(f.amount || 0);
+                  return `<td class="py-1.5 px-1 text-center border-r border-slate-100 bg-emerald-50/70 text-emerald-700 font-bold" title="${s.name}: ${f.name} — Sudah Dibayar">&#10003;</td>`;
+                }
+                if (unpaidSet.has(f.id)) {
+                  colApplicableCounts[fIdx]++;
+                  return `<td class="py-1.5 px-1 text-center border-r border-slate-100 bg-rose-50/50 text-rose-500 font-semibold" title="${s.name}: ${f.name} — Belum Dibayar">&#10007;</td>`;
+                }
+                return `<td class="py-1.5 px-1 text-center border-r border-slate-100 text-slate-300" title="Tidak berkenaan">&mdash;</td>`;
+              }).join('');
+              return `
+                <tr class="hover:bg-slate-50/80 text-[11px]">
+                  <td class="py-1.5 px-1.5 border-r border-slate-200 text-slate-500">${idx + 1}</td>
+                  <td class="py-1.5 px-1.5 border-r border-slate-200">
+                    <div class="font-semibold text-slate-900 leading-tight">${s.name}</div>
+                    <div class="text-[9px] text-slate-400">${s.mykid || '-'}</div>
+                  </td>
+                  ${cellsHtml}
+                  <td class="py-1.5 px-1.5 text-right border-r border-slate-200 font-semibold text-emerald-700 whitespace-nowrap">${st.paid.toFixed(2)}</td>
+                  <td class="py-1.5 px-1.5 text-right font-bold whitespace-nowrap ${st.balance > 0 ? 'text-rose-600' : 'text-slate-400'}">${st.balance.toFixed(2)}</td>
+                </tr>
+              `;
+            }).join('');
+
+            const totalPaidSum = filtered.reduce((acc, r) => acc + r.st.paid, 0);
+            const totalBalSum = filtered.reduce((acc, r) => acc + r.st.balance, 0);
+            const footerRow = `
+              <tr class="bg-emerald-50 border-t-2 border-emerald-300 font-bold text-[10px] text-emerald-950">
+                <td colspan="2" class="py-2 px-1.5 border-r border-emerald-200">JUMLAH BAYARAN (${filtered.length} PELAJAR)</td>
+                ${classFees.map((f, fIdx) => `<td class="py-2 px-1 text-center border-r border-emerald-200"><div>${colPaidCounts[fIdx]}/${colApplicableCounts[fIdx]}</div><div class="text-[9px] font-normal text-emerald-800">${colPaidRM[fIdx].toFixed(0)}</div></td>`).join('')}
+                <td class="py-2 px-1.5 text-right border-r border-emerald-200 text-emerald-800 whitespace-nowrap">${totalPaidSum.toFixed(2)}</td>
+                <td class="py-2 px-1.5 text-right text-rose-700 whitespace-nowrap">${totalBalSum.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td colspan="${classFees.length + 4}" class="py-2 px-2 text-[10px] text-slate-500 bg-slate-50">
+                  Petunjuk: <strong class="text-emerald-700">&#10003;</strong> Sudah Dibayar &bull; <strong class="text-rose-500">&#10007;</strong> Belum Dibayar &bull; <strong class="text-slate-400">&mdash;</strong> Tidak Berkenaan (cth: Tanpa Buku Teks / Pelajar Lama)
+                </td>
+              </tr>
+            `;
+            tbodyEl.innerHTML = bodyRows + footerRow;
+          }
+          // Apply matrix table class for compact print
+          tbodyEl.closest('table').classList.add('stmt-matrix-table');
+        } else if (viewMode === 'detail') {
+          tbodyEl.closest('table').classList.remove('stmt-matrix-table');
           theadEl.innerHTML = `
             <tr class="bg-slate-100 border-y border-slate-200 text-slate-600 font-semibold text-[11px]">
               <th class="py-2 px-2 w-8">Bil</th>
@@ -3791,7 +3895,7 @@
 
       function openClassStatementModal(cls) {
         populateStatementClassSelect(cls);
-        document.getElementById('stmt-view-mode').value = 'detail';
+        document.getElementById('stmt-view-mode').value = 'matrix';
         document.getElementById('stmt-status-filter').value = 'ALL';
         renderClassStatementContent();
         document.getElementById('receipt-printable').classList.remove('print-active');
