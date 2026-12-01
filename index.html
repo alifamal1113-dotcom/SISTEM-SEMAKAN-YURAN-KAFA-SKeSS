@@ -329,7 +329,6 @@
             </button>
           </div>
         </div>
-        <div id="pay-class-pills" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5"></div>
         <div id="pay-teacher-banner" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
           <div id="pay-teacher-info" class="flex flex-wrap items-center gap-3"></div>
           <button id="btn-open-class-statement" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
@@ -2633,16 +2632,7 @@
         const stuClassEl = document.getElementById('stu-filter-class');
         renderClassSelectWithGroups(stuClassEl, stuYear);
 
-        // Render quick class pills in Bayaran & Semakan
-        const pillsEl = document.getElementById('pay-class-pills');
-        const activeClass = payClassEl.value;
-        const groups = getClassesGrouped(payYear);
-        const pillsHtml = groups.map(g => g.classes.map(c => {
-          const cnt = state.students.filter(s => s.className === c).length;
-          const isAct = activeClass === c;
-          return `<button type="button" data-quick-class="${c}" data-quick-year="${g.year}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${isAct ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800'}">${c} <span class="opacity-75">(${cnt})</span></button>`;
-        }).join('')).join('');
-        pillsEl.innerHTML = `<button type="button" data-quick-class="ALL" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${activeClass === 'ALL' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'}">Semua (${state.students.length})</button>` + pillsHtml;
+
       }
 
       function populateStudentClassSelect(year, selectedClass) {
