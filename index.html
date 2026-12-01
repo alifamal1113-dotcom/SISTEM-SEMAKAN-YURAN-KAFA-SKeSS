@@ -4793,11 +4793,11 @@
                   <input id="parent-wa-phone" type="tel" value="${student.phone && student.phone !== '-' ? student.phone : ''}" placeholder="Masukkan No. WhatsApp Ibu Bapa (cth: 0199123456)" class="flex-1 px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
                   <button type="button" id="btn-parent-send-wa" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    Hantar WhatsApp
+                    Hantar PDF WhatsApp
                   </button>
                   <button type="button" id="btn-parent-send-tg" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0">
                     <i data-lucide="send" class="w-4 h-4"></i>
-                    Hantar Telegram
+                    Hantar PDF Telegram
                   </button>
                 </div>
               </div>
@@ -4892,39 +4892,165 @@
         document.getElementById('btn-parent-print').addEventListener('click', () => {
           triggerMobileSafePrint('parent-result-card');
         });
-        function buildParentCheckMsg() {
+        function getTickedParentItems() {
           const checked = [...document.querySelectorAll('.parent-fee-check:checked')];
           const btQty = getParentBtQty();
-          const chosenSum = checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0) + (btQty * 1.00);
-          const chosenArr = checked.map(el => `• ${el.dataset.name} (${formatRM(el.dataset.cost)})`);
-          if (btQty > 0) chosenArr.push(`• Buku Tulis KAFA (${btQty} biji x RM 1.00 = ${formatRM(btQty)})`);
-          const chosenLines = chosenArr.length ? chosenArr.join('\n') : '• Tiada item khusus ditandakan';
+          const items = checked.map(el => ({
+            name: el.dataset.name,
+            amount: Number(el.dataset.cost || 0)
+          }));
+          if (btQty > 0) {
+            items.push({
+              name: `Buku Tulis KAFA (${btQty} biji x RM 1.00)`,
+              amount: btQty * 1.00
+            });
+          }
+          const totalSum = items.reduce((acc, it) => acc + it.amount, 0);
+          return { items, totalSum };
+        }
+
+        function buildParentTickedPdf(items, totalSum) {
+          if (!window.jspdf || !window.jspdf.jsPDF) return null;
           const cfg = state.settings || DEFAULT_SETTINGS;
-          const unpaidListTxt = unpaidItems.length ? unpaidItems.map(u => `• ${u.name} (${formatRM(u.amount)})`).join('\n') : '• Tiada (Selesai)';
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
+
+          doc.setFillColor(6, 78, 59);
+          doc.rect(0, 0, 148, 30, 'F');
+          const logoEl = document.getElementById('hdr-school-logo');
+          if (logoEl && logoEl.src && logoEl.src.startsWith('data:image')) {
+            try { doc.addImage(logoEl.src, 'JPEG', 10, 5, 20, 20); } catch (e) {}
+          }
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10.5);
+          doc.text('SLIP SEMAKAN PILIHAN BAYARAN KAFA', 35, 12);
+          doc.setFontSize(9);
+          doc.text('SEKOLAH KEBANGSAAN SUNGAI SOI, KUANTAN', 35, 18);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.text(`Sesi ${cfg.sessionYear} | Akaun BIMB: ${cfg.bankAccountNo}`, 35, 24);
+
+          doc.setTextColor(30, 41, 59);
+          let y = 39;
+          const addRow = (lbl, val, boldVal) => {
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text(lbl, 12, y);
+            doc.setFont('helvetica', boldVal ? 'bold' : 'normal');
+            const lines = doc.splitTextToSize(String(val || '-'), 85);
+            doc.text(lines, 50, y);
+            y += Math.max(5.5, lines.length * 4.5);
+          };
+
+          const todayStr = new Date().toISOString().split('T')[0];
+          addRow('Tarikh Semakan:', todayStr, false);
+          addRow('Nama Pelajar:', student.name, true);
+          addRow('No. KP / MyKid:', student.mykid || '-', false);
+          addRow('Kelas KAFA:', student.className, true);
+          addRow('Guru Kelas:', teacher, false);
+
+          y += 2;
+          doc.setDrawColor(203, 213, 225);
+          doc.line(12, y, 136, y);
+          y += 7;
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text(`REKOD BAYARAN DIPILIH (${items.length} ITEM)`, 12, y);
+          y += 6;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          items.forEach((it, i) => {
+            if (y > 175) { doc.addPage(); y = 16; }
+            const wrapped = doc.splitTextToSize(`${i + 1}. ${it.name}`, 96);
+            doc.text(wrapped, 12, y);
+            doc.setFont('helvetica', 'bold');
+            doc.text(formatRM(it.amount), 136, y, { align: 'right' });
+            doc.setFont('helvetica', 'normal');
+            y += Math.max(5, wrapped.length * 4.3);
+          });
+
+          y += 3;
+          doc.setFillColor(236, 253, 245);
+          doc.roundedRect(12, y, 124, 14, 2, 2, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(6, 95, 70);
+          doc.text('JUMLAH PILIHAN:', 16, y + 8.5);
+          doc.setFontSize(12);
+          doc.text(formatRM(totalSum), 132, y + 8.5, { align: 'right' });
+
+          y += 22;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Akaun Rasmi: ${cfg.bankName} (${cfg.bankAccountNo}) - ${cfg.bankAccountName}`, 74, y, { align: 'center' });
+          doc.text('Sila simpan atau kongsi slip PDF ini untuk rujukan bayaran. Terima kasih.', 74, y + 4.5, { align: 'center' });
+
+          const safeName = String(student.name || 'Pelajar').replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24);
+          return { doc, filename: `Semakan_${safeName}_${todayStr}.pdf` };
+        }
+
+        function buildParentCheckMsg() {
+          const { items, totalSum } = getTickedParentItems();
+          const chosenLines = items.map(it => `• ${it.name} (${formatRM(it.amount)})`).join('\n');
+          const cfg = state.settings || DEFAULT_SETTINGS;
           return [
-            `*NOTIFIKASI SEMAKAN YURAN KAFA ${cfg.sessionYear}*`,
+            `*SEMAKAN PILIHAN BAYARAN KAFA ${cfg.sessionYear}*`,
             '*KAFA SEKOLAH KEBANGSAAN SUNGAI SOI, KUANTAN*',
             '--------------------------------',
             `Nama Pelajar: *${student.name}*`,
-            `No. KP / MyKid: ${student.mykid}`,
+            `No. KP / MyKid: ${student.mykid || '-'}`,
             `Kelas: *${student.className}* (Guru Kelas: ${teacher})`,
             '--------------------------------',
-            `Jumlah Yuran Keseluruhan: ${formatRM(st.total)}`,
-            `Sudah Dibayar: ${formatRM(st.paid)} (${paidItems.length} item)`,
-            `Baki Perlu Dijelaskan: *${formatRM(st.balance)}*`,
-            '',
-            `*Butiran Belum Dibayar (${unpaidItems.length} item):*`,
-            unpaidListTxt,
-            '',
-            `*Pilihan Bayaran Anda (${checked.length} item):*`,
+            `*Butiran Dipilih (${items.length} item):*`,
             chosenLines,
-            `Jumlah Pilihan untuk Dibayar: *${formatRM(chosenSum > 0 ? chosenSum : st.balance)}*`,
+            `Jumlah Pilihan: *${formatRM(totalSum)}*`,
             '--------------------------------',
             `Akaun Rasmi: *${cfg.bankName}*`,
             `Nama Akaun: *${cfg.bankAccountName}*`,
             `No. Akaun: *${cfg.bankAccountNo}*`,
             'Terima kasih.'
           ].join('\n');
+        }
+
+        async function shareParentTickedPdf(channel, waPhone) {
+          const { items, totalSum } = getTickedParentItems();
+          if (items.length === 0) {
+            showToast('Sila tanda (tick) sekurang-kurangnya satu item bayaran terlebih dahulu.');
+            return;
+          }
+          const msg = buildParentCheckMsg();
+          const pdfRes = buildParentTickedPdf(items, totalSum);
+
+          if (pdfRes && navigator.canShare && navigator.share) {
+            try {
+              const blob = pdfRes.doc.output('blob');
+              const file = new File([blob], pdfRes.filename, { type: 'application/pdf' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  files: [file],
+                  title: pdfRes.filename,
+                  text: msg
+                });
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+
+          if (pdfRes) {
+            pdfRes.doc.save(pdfRes.filename);
+            showToast(`Fail PDF (${pdfRes.filename}) dimuat turun. Sila lampirkan fail PDF tersebut.`);
+          }
+          if (channel === 'whatsapp') {
+            window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+          } else {
+            openTelegramShare(msg);
+          }
         }
 
         document.getElementById('btn-parent-send-wa').addEventListener('click', () => {
@@ -4937,11 +5063,11 @@
           const waPhone = digits.startsWith('0') ? '6' + digits : digits;
           state.students = state.students.map(x => x.id === student.id ? { ...x, phone: rawPhone } : x);
           saveState();
-          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(buildParentCheckMsg())}`, '_blank', 'noopener,noreferrer');
+          shareParentTickedPdf('whatsapp', waPhone);
         });
 
         document.getElementById('btn-parent-send-tg').addEventListener('click', () => {
-          openTelegramShare(buildParentCheckMsg());
+          shareParentTickedPdf('telegram', '');
         });
         lucide.createIcons();
 
