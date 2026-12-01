@@ -431,7 +431,7 @@
         </div>
       </div>
 
-      <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="students-grid" class="space-y-2"></div>
     </section>
 
     <!-- TAB 4: FEE STRUCTURE -->
@@ -2667,6 +2667,11 @@
           const st = getStudentStatus(s);
           const matchStatus = stFilter === 'ALL' || st.status === stFilter;
           return matchText && matchYear && matchClass && matchStatus;
+        }).sort((a, b) => {
+          const ya = Number(a.year || 99), yb = Number(b.year || 99);
+          if (ya !== yb) return ya - yb;
+          if ((a.className || '') !== (b.className || '')) return String(a.className || '').localeCompare(String(b.className || ''), 'ms');
+          return String(a.name || '').localeCompare(String(b.name || ''), 'ms', { sensitivity: 'base' });
         });
 
         const bannerEl = document.getElementById('pay-teacher-banner');
@@ -2818,13 +2823,15 @@
         groups.forEach(g => {
           g.classes.forEach(cls => {
             if (classFilter !== 'ALL' && cls !== classFilter) return;
-            const clsStudents = list.filter(s => s.className === cls);
+            const clsStudents = list
+              .filter(s => s.className === cls)
+              .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ms', { sensitivity: 'base' }));
             if (clsStudents.length === 0) return;
 
             const tName = (state.teachers && state.teachers[cls]) || 'Belum Ditetapkan';
             const clsAllSelected = clsStudents.every(s => selectedStudentIds.has(s.id));
             html += `
-              <div class="col-span-full flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-4 py-2.5 mt-1">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-emerald-50/90 border border-emerald-200 rounded-xl px-4 py-2.5 mt-3 first:mt-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <label class="inline-flex items-center gap-1.5 cursor-pointer" title="Pilih semua dalam ${cls}">
                     <input type="checkbox" data-select-class="${cls}" ${clsAllSelected ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
@@ -2834,49 +2841,47 @@
                   <button type="button" data-open-teacher-class="${cls}" class="text-xs text-emerald-800 bg-white/80 hover:bg-white border border-emerald-200 px-2.5 py-0.5 rounded-full font-medium cursor-pointer" title="Klik untuk sunting guru kelas">Guru Kelas: <strong>${tName}</strong> &#9998;</button>
                   <button type="button" data-open-class-statement="${cls}" class="inline-flex items-center gap-1 text-xs text-white bg-emerald-700 hover:bg-emerald-800 px-2.5 py-0.5 rounded-full font-semibold cursor-pointer shadow-xs" title="Lihat & cetak detail bayaran kelas ini"><i data-lucide="printer" class="w-3 h-3"></i> Detail Bayaran &amp; Cetak</button>
                 </div>
-                <span class="text-xs font-semibold text-emerald-800 shrink-0">${clsStudents.length} orang pelajar</span>
+                <span class="text-xs font-semibold text-emerald-800 shrink-0">${clsStudents.length} orang pelajar (A&ndash;Z)</span>
               </div>
             `;
 
-            html += clsStudents.map(s => {
+            html += `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs divide-y divide-slate-100 overflow-hidden">` + clsStudents.map((s, idx) => {
               const st = getStudentStatus(s);
               const isSelected = selectedStudentIds.has(s.id);
               return `
-                <div class="bg-white rounded-2xl p-4 border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between gap-3 transition">
-                  <div>
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <input type="checkbox" data-select-student="${s.id}" ${isSelected ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" title="Pilih pelajar" />
-                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-800">${s.className}</span>
+                <div class="px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${isSelected ? 'bg-emerald-50/70' : 'hover:bg-slate-50/80'} transition">
+                  <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                    <input type="checkbox" data-select-student="${s.id}" ${isSelected ? 'checked' : ''} class="w-4 h-4 mt-0.5 sm:mt-0 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" title="Pilih pelajar" />
+                    <span class="text-xs font-bold text-slate-400 w-6 shrink-0">${idx + 1}.</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <h3 class="font-bold text-slate-900 text-sm">${s.name}</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${Number(s.year) === 1 || s.isNewStudent ? 'Pelajar Baru' : 'Pelajar Lama'}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${s.includeTextbooks ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-500'}">${s.includeTextbooks ? 'Buku Teks' : 'Tanpa Buku Teks'}</span>
+                        ${s.depositPaid ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700">Depo -RM20</span>' : ''}
+                        ${(Array.isArray(s.extraFees) && s.extraFees.length > 0) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700">+${s.extraFees.length} Tambahan</span>` : ''}
                       </div>
-                      <div class="flex items-center gap-1">
-                        <button type="button" data-transfer-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 cursor-pointer" title="Pindah kelas">
-                          <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" data-edit-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer" title="Edit murid">
-                          <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" data-delete-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Padam murid">
-                          <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                      </div>
-                    </div>
-                    <h3 class="mt-2 font-bold text-slate-900 text-sm">${s.name}</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">No. KP / MyKid: ${s.mykid}</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Waris: ${s.guardian} (${s.phone})</p>
-                    <div class="mt-2 flex flex-wrap gap-1">
-                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${s.isNewStudent ? 'Pelajar Baru' : 'Pelajar Lama'}</span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${s.includeTextbooks ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-500'}">${s.includeTextbooks ? 'Buku Teks' : 'Tanpa Buku Teks'}</span>
-                      ${s.depositPaid ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700">Depo -RM20</span>' : ''}${(Array.isArray(s.extraFees) && s.extraFees.length > 0) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700">+${s.extraFees.length} Tambahan</span>` : ''}
+                      <p class="text-xs text-slate-500 mt-0.5">No. KP / MyKid: ${s.mykid || '-'} &bull; Waris: ${s.guardian || '-'} (${s.phone || '-'})</p>
                     </div>
                   </div>
-                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span class="text-slate-500">Baki Yuran: <strong class="${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></span>
-                    <button type="button" data-pay-student="${s.id}" class="font-semibold text-emerald-700 hover:underline cursor-pointer">Rekod Bayaran &rarr;</button>
+                  <div class="flex items-center justify-between lg:justify-end gap-3 pl-9 lg:pl-0 shrink-0">
+                    <span class="text-xs text-slate-500">Baki: <strong class="${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></span>
+                    <button type="button" data-pay-student="${s.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer">Rekod Bayaran &rarr;</button>
+                    <div class="flex items-center gap-0.5">
+                      <button type="button" data-transfer-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 cursor-pointer" title="Pindah kelas">
+                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                      </button>
+                      <button type="button" data-edit-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer" title="Edit murid">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                      </button>
+                      <button type="button" data-delete-student="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Padam murid">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
               `;
-            }).join('');
+            }).join('') + `</div>`;
           });
         });
 
@@ -4380,7 +4385,7 @@
         if (!cls) return;
         const viewMode = document.getElementById('stmt-view-mode').value || 'matrix';
         const statusFilter = document.getElementById('stmt-status-filter').value || 'ALL';
-        const allClsStudents = state.students.filter(s => s.className === cls);
+        const allClsStudents = state.students.filter(s => s.className === cls).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ms', { sensitivity: 'base' }));
         const teacher = (state.teachers && state.teachers[cls]) || 'Belum Ditetapkan';
 
         let expected = 0, collected = 0;
