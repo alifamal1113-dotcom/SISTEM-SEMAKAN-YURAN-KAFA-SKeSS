@@ -2004,15 +2004,58 @@
         return out;
       }
 
+      const PENDING_OPS_KEY = 'kafa_skss_pending_ops';
       let syncTimer = null;
+      let lastLocalWriteAt = 0;
+      let isPulling = false;
+
+      function getPendingOps() {
+        try { return JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function setPendingOps(ops) {
+        try { localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(ops.slice(-50))); } catch (e) {}
+      }
+      function queuePendingOp(action, payload) {
+        const ops = getPendingOps();
+        ops.push({ action, payload, ts: Date.now() });
+        setPendingOps(ops);
+      }
+
+      async function flushPendingOps() {
+        const ops = getPendingOps();
+        if (ops.length === 0) return;
+        const remaining = [];
+        for (let i = 0; i < ops.length; i++) {
+          const ok = await sendAtomicOp(ops[i].action, ops[i].payload, true);
+          if (!ok) {
+            remaining.push(...ops.slice(i));
+            break;
+          }
+        }
+        setPendingOps(remaining);
+      }
+
       function startAutoSync() {
         if (syncTimer) clearInterval(syncTimer);
         if (getSyncUrl().startsWith('https://')) {
-          syncTimer = setInterval(() => { pullFromSheets(true); }, 15000);
+          syncTimer = setInterval(async () => {
+            await flushPendingOps();
+            await pullFromSheets(true);
+          }, 15000);
         }
       }
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getSyncUrl().startsWith('https://')) {
+          flushPendingOps().then(() => pullFromSheets(true));
+        }
+      });
+
       async function pullFromSheets(silent) {
+        if (isPulling) return false;
+        if (silent && (Date.now() - lastLocalWriteAt < 12000)) return false;
+        if (getPendingOps().length > 0) return false;
+        isPulling = true;
         const url = getSyncUrl().trim();
         if (!url || !url.startsWith('https://')) {
           updateSyncBadge('Mod Setempat (Offline)', false);
@@ -2030,13 +2073,31 @@
             const payList = toList(data.payments);
             const feeList = toList(data.fees);
             const logList = toList(data.auditLog).sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
-            if (stuList.length > 0) state.students = stuList;
+            if (stuList.length > 0) {
+              const localStuMap = {};
+              (state.students || []).forEach(ls => { localStuMap[String(ls.id)] = ls; });
+              const nowTs = Date.now();
+              state.students = stuList.map(rs => {
+                const ls = localStuMap[String(rs.id)];
+                if (!ls) return rs;
+                if (ls.updatedAt && (nowTs - ls.updatedAt < 60000)) {
+                  return ls;
+                }
+                const serverHasExtras = Array.isArray(rs.extraFees) && rs.extraFees.length > 0;
+                const localHasExtras = Array.isArray(ls.extraFees) && ls.extraFees.length > 0;
+                return {
+                  ...rs,
+                  includeExerciseBooks: rs.includeExerciseBooks !== undefined ? rs.includeExerciseBooks : !!ls.includeExerciseBooks,
+                  extraFees: serverHasExtras ? rs.extraFees : ((!ls.extraFeesCleared && localHasExtras) ? ls.extraFees : (Array.isArray(rs.extraFees) ? rs.extraFees : []))
+                };
+              });
+            }
             if (Array.isArray(data.payments) || (data.payments && typeof data.payments === 'object')) state.payments = payList;
             if (feeList.length > 0) state.fees = feeList;
             if (data.teachers) state.teachers = data.teachers;
             if (data.teacherContacts) state.teacherContacts = data.teacherContacts;
             if (data.classesByYear) state.classesByYear = data.classesByYear;
-            if (data.settings) state.settings = data.settings;
+            if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}), ...data.settings };
             if (logList.length > 0) state.auditLog = logList.slice(0, 100);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             applySettingsToUI();
@@ -2049,10 +2110,13 @@
           updateSyncBadge('Ralat Sambungan (Mod Setempat)', false);
           if (!silent) showToast('Gagal menyegerak. Pastikan URL Firebase atau Apps Script sah & dibuka untuk awam.');
           return false;
+        } finally {
+          isPulling = false;
         }
       }
 
-      async function sendAtomicOp(action, payload) {
+      async function sendAtomicOp(action, payload, isRetry) {
+        lastLocalWriteAt = Date.now();
         const url = getSyncUrl().trim();
         if (!url || !url.startsWith('https://')) return false;
         try {
@@ -2089,6 +2153,7 @@
           updateSyncBadge(isFirebaseUrl(url) ? 'Segerak Langsung (Firebase)' : 'Segerak Langsung (Sheets)', true);
           return true;
         } catch (err) {
+          if (!isRetry) queuePendingOp(action, payload);
           return false;
         }
       }
@@ -2134,6 +2199,7 @@
       }
 
       function saveLocalOnly() {
+        lastLocalWriteAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) { /* ignore storage errors */ }
@@ -3881,8 +3947,10 @@
           includeTextbooks: document.getElementById('ms-textbooks').checked,
           includeExerciseBooks: document.getElementById('ms-exercise-books').checked,
           depositPaid: document.getElementById('ms-deposit').checked,
-          extraFees: collectStudentExtraFeeRows()
+          extraFees: collectStudentExtraFeeRows(),
+          updatedAt: Date.now()
         };
+        payload.extraFeesCleared = payload.extraFees.length === 0;
 
         if (id) {
           state.students = state.students.map(s => s.id === id ? payload : s);
