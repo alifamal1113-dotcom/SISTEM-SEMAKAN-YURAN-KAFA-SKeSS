@@ -78,13 +78,14 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
   <div id="mobile-print-stage"></div>
 
   <!-- Header -->
   <header class="islamic-pattern text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-4">
-      <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 mb-3">
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="landmark" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-bank-no">BIMB: 06019010116001</span>
@@ -93,6 +94,8 @@
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
           </span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
           <button id="btn-edit-settings" type="button" class="teacher-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer" title="Ubah Tahun Sesi &amp; Maklumat Sekolah">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
             <span class="hidden lg:inline">Tetapan Sesi</span>
@@ -133,6 +136,7 @@
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Akses Khas Guru</span>
           </button>
+        </div>
       </div>
 
       <!-- Centered School Crest & Title -->
@@ -160,7 +164,7 @@
 
     <!-- Centered Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-      <nav class="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto pb-1 -mb-1" aria-label="Navigasi Utama">
+      <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Navigasi Utama">
         <button data-tab="parent" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-white text-emerald-900 shadow-sm">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           Semakan Ibu Bapa
@@ -315,55 +319,69 @@
 
     <!-- TAB 2: PAYMENTS & LOOKUP -->
     <section id="tab-payments" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-        <div class="flex flex-col md:flex-row gap-3">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="pay-search" type="text" placeholder="Cari nama murid, no. MyKid, atau nama waris..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+        <div class="flex flex-col sm:flex-row items-stretch gap-2">
+          <div class="relative flex-1 min-w-0">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="pay-search" type="text" placeholder="Cari nama murid, no. MyKid, kelas, atau nama waris..." class="w-full min-h-[48px] pl-11 pr-10 py-3 rounded-xl border-2 border-slate-300 bg-slate-50/50 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 shadow-2xs transition" />
+            <button id="btn-pay-search-clear" type="button" title="Padam carian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
-          <div class="flex flex-wrap sm:flex-nowrap gap-2">
-            <select id="pay-filter-year" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
-              <option value="ALL">Semua Tahun</option>
-              <option value="1">Tahun 1</option>
-              <option value="2">Tahun 2</option>
-              <option value="3">Tahun 3</option>
-              <option value="4">Tahun 4</option>
-              <option value="5">Tahun 5</option>
-              <option value="6">Tahun 6</option>
-            </select>
-            <select id="pay-filter-class" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
-              <option value="ALL">Semua Kelas</option>
-            </select>
-            <select id="pay-filter-status" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
-              <option value="ALL">Semua Status</option>
-              <option value="LUNAS">Selesai (Lunas)</option>
-              <option value="SEBAHAGIAN">Bayaran Sebahagian</option>
-              <option value="TERTUNGGAK">Tertunggak</option>
-            </select>
-            <select id="pay-billing-month" title="Bulan Kutipan Bulanan Aktif (Tunggakan dikira sehingga bulan ini)" class="px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30">
-              <option value="0">Tagihan: Pendaftaran Sahaja</option>
-              <option value="1">Tagihan s/d: Februari</option>
-              <option value="2">Tagihan s/d: Mac</option>
-              <option value="3">Tagihan s/d: April</option>
-              <option value="4">Tagihan s/d: Mei</option>
-              <option value="5">Tagihan s/d: Jun</option>
-              <option value="6">Tagihan s/d: Julai</option>
-              <option value="7">Tagihan s/d: Ogos</option>
-              <option value="8">Tagihan s/d: September</option>
-              <option value="9">Tagihan s/d: Oktober</option>
-              <option value="10">Tagihan s/d: November (10 Bln = RM150)</option>
-            </select>
-            <button id="btn-open-class-statement-top" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
-              <i data-lucide="table-2" class="w-4 h-4"></i>
-              Detail Yuran Kelas
+          <button id="btn-pay-search-trigger" type="button" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-xs transition cursor-pointer shrink-0">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Cari Murid</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <select id="pay-filter-year" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            <option value="ALL">Semua Tahun</option>
+            <option value="1">Tahun 1</option>
+            <option value="2">Tahun 2</option>
+            <option value="3">Tahun 3</option>
+            <option value="4">Tahun 4</option>
+            <option value="5">Tahun 5</option>
+            <option value="6">Tahun 6</option>
+          </select>
+          <select id="pay-filter-class" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+          <select id="pay-filter-status" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+            <option value="ALL">Semua Status</option>
+            <option value="LUNAS">Selesai (Lunas)</option>
+            <option value="SEBAHAGIAN">Bayaran Sebahagian</option>
+            <option value="TERTUNGGAK">Tertunggak</option>
+          </select>
+          <select id="pay-billing-month" title="Bulan Kutipan Bulanan Aktif (Tunggakan dikira sehingga bulan ini)" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+            <option value="0">Tagihan: Pendaftaran Sahaja</option>
+            <option value="1">Tagihan s/d: Februari</option>
+            <option value="2">Tagihan s/d: Mac</option>
+            <option value="3">Tagihan s/d: April</option>
+            <option value="4">Tagihan s/d: Mei</option>
+            <option value="5">Tagihan s/d: Jun</option>
+            <option value="6">Tagihan s/d: Julai</option>
+            <option value="7">Tagihan s/d: Ogos</option>
+            <option value="8">Tagihan s/d: September</option>
+            <option value="9">Tagihan s/d: Oktober</option>
+            <option value="10">Tagihan s/d: November (RM150)</option>
+          </select>
+        </div>
+        <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2.5 border-t border-slate-100">
+          <div id="pay-result-count" class="text-xs font-semibold text-slate-600">
+            Memaparkan semua murid
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="btn-open-class-statement-top" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+              <span>Detail Yuran Kelas</span>
             </button>
-            <button id="btn-open-periodic-from-pay" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
-              <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
-              Penyata Bulanan/Tahunan
+            <button id="btn-open-periodic-from-pay" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="file-bar-chart" class="w-3.5 h-3.5"></i>
+              <span>Penyata Bulanan/Tahunan</span>
             </button>
-            <button id="btn-print-payments" type="button" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              Cetak Senarai
+            <button id="btn-print-payments" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Cetak Senarai</span>
             </button>
           </div>
         </div>
@@ -407,42 +425,47 @@
             <h2 class="text-base font-bold text-slate-900">Pengurusan Murid &amp; Guru Kelas KAFA</h2>
             <p class="text-xs text-slate-500">Tambah, sunting, atau buang nama pelajar dan guru kelas dengan mudah</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-manage-classes" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
+            <button id="btn-manage-classes" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               <i data-lucide="layers" class="w-4 h-4"></i>
-              Urus Tahun &amp; Kelas
+              <span>Urus Tahun &amp; Kelas</span>
             </button>
-            <button id="btn-manage-teachers" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <button id="btn-manage-teachers" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               <i data-lucide="user-check" class="w-4 h-4"></i>
-              Urus Guru Kelas
+              <span>Urus Guru Kelas</span>
             </button>
-            <button id="btn-bulk-import" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <button id="btn-bulk-import" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              Import Pukal Murid
+              <span>Import Pukal Murid</span>
             </button>
-            <button id="btn-add-student" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <button id="btn-add-student" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               <i data-lucide="user-plus" class="w-4 h-4"></i>
-              Tambah Murid
+              <span>Tambah Murid</span>
             </button>
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="stu-search" type="text" placeholder="Cari nama atau No. KP pelajar untuk sunting / buang..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="relative w-full">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="stu-search" type="text" placeholder="Cari nama murid, no. MyKid, atau kelas untuk sunting / buang..." class="w-full min-h-[46px] pl-11 pr-10 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50/50 text-sm sm:text-base font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition" />
+            <button id="btn-stu-search-clear" type="button" title="Padam carian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
-          <select id="stu-filter-year" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-            <option value="ALL">Semua Tahun</option>
-            <option value="1">Tahun 1</option>
-            <option value="2">Tahun 2</option>
-            <option value="3">Tahun 3</option>
-            <option value="4">Tahun 4</option>
-            <option value="5">Tahun 5</option>
-            <option value="6">Tahun 6</option>
-          </select>
-          <select id="stu-filter-class" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-            <option value="ALL">Semua Kelas</option>
-          </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="stu-filter-year" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="ALL">Semua Tahun</option>
+              <option value="1">Tahun 1</option>
+              <option value="2">Tahun 2</option>
+              <option value="3">Tahun 3</option>
+              <option value="4">Tahun 4</option>
+              <option value="5">Tahun 5</option>
+              <option value="6">Tahun 6</option>
+            </select>
+            <select id="stu-filter-class" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="ALL">Semua Kelas</option>
+            </select>
+          </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
@@ -2487,7 +2510,7 @@
           // Track explicit label matches first
           const matchedSet = new Set();
           feeItems.forEach(f => {
-            const fname = f.name.toLowerCase();
+            const fname = String(f.name || '').toLowerCase();
             const isBulkMatch = (f.category !== 'Bulanan' && hasBulkReg) || (f.category === 'Bulanan' && hasBulkMonthly);
             const isExplicit = paidLabels.some(lbl => lbl === fname || lbl.includes(fname) || (f.category === 'Buku' && f.isBukuTeks && lbl.includes('buku teks') && !lbl.includes('tanpa buku teks')));
             if (isBulkMatch || isExplicit) matchedSet.add(f.id);
@@ -2821,13 +2844,20 @@
 
       function renderPaymentsTable() {
         renderClassFilterOptions();
-        const query = document.getElementById('pay-search').value.trim().toLowerCase();
+        const searchInput = document.getElementById('pay-search');
+        const query = String(searchInput ? searchInput.value : '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const clearBtn = document.getElementById('btn-pay-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !query);
         const yrFilter = document.getElementById('pay-filter-year').value;
         const clsFilter = document.getElementById('pay-filter-class').value;
         const stFilter = document.getElementById('pay-filter-status').value;
 
         const filtered = state.students.filter(s => {
-          const matchText = !query || s.name.toLowerCase().includes(query) || s.mykid.toLowerCase().includes(query) || s.guardian.toLowerCase().includes(query);
+          const haystack = [
+            s.name, s.mykid, s.guardian, s.className, s.phone
+          ].map(v => String(v == null ? '' : v).replace(/\s+/g, ' ').toLowerCase()).join(' ');
+          const queryTokens = query ? query.split(' ') : [];
+          const matchText = !query || queryTokens.every(tok => haystack.includes(tok));
           const matchYear = yrFilter === 'ALL' || String(s.year) === yrFilter;
           const matchClass = clsFilter === 'ALL' || s.className === clsFilter;
           const st = getStudentStatus(s);
@@ -2839,6 +2869,13 @@
           if ((a.className || '') !== (b.className || '')) return String(a.className || '').localeCompare(String(b.className || ''), 'ms');
           return String(a.name || '').localeCompare(String(b.name || ''), 'ms', { sensitivity: 'base' });
         });
+
+        const countEl = document.getElementById('pay-result-count');
+        if (countEl) {
+          countEl.textContent = query || yrFilter !== 'ALL' || clsFilter !== 'ALL' || stFilter !== 'ALL'
+            ? `${filtered.length} daripada ${state.students.length} murid ditemui`
+            : `Jumlah dipaparkan: ${filtered.length} murid`;
+        }
 
         const bannerEl = document.getElementById('pay-teacher-banner');
         const bannerInfoEl = document.getElementById('pay-teacher-info');
@@ -2906,11 +2943,18 @@
       const selectedStudentIds = new Set();
 
       function getFilteredStudentsForGrid() {
-        const stuQuery = (document.getElementById('stu-search').value || '').trim().toLowerCase();
+        const stuInput = document.getElementById('stu-search');
+        const stuQuery = String(stuInput ? stuInput.value : '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const stuClearBtn = document.getElementById('btn-stu-search-clear');
+        if (stuClearBtn) stuClearBtn.classList.toggle('hidden', !stuQuery);
         const yearFilter = document.getElementById('stu-filter-year').value;
         const classFilter = document.getElementById('stu-filter-class').value;
         return state.students.filter(s => {
-          const matchQ = !stuQuery || s.name.toLowerCase().includes(stuQuery) || (s.mykid || '').toLowerCase().includes(stuQuery);
+          const haystack = [
+            s.name, s.mykid, s.guardian, s.className, s.phone
+          ].map(v => String(v == null ? '' : v).replace(/\s+/g, ' ').toLowerCase()).join(' ');
+          const queryTokens = stuQuery ? stuQuery.split(' ') : [];
+          const matchQ = !stuQuery || queryTokens.every(tok => haystack.includes(tok));
           const matchYr = yearFilter === 'ALL' || String(s.year) === yearFilter;
           const matchCls = classFilter === 'ALL' || s.className === classFilter;
           return matchQ && matchYr && matchCls;
@@ -3431,6 +3475,17 @@
       });
 
       document.getElementById('pay-search').addEventListener('input', renderPaymentsTable);
+        const payTriggerBtn = document.getElementById('btn-pay-search-trigger');
+        if (payTriggerBtn) payTriggerBtn.addEventListener('click', () => {
+          renderPaymentsTable();
+          document.getElementById('pay-search').focus();
+        });
+        const payClearBtn = document.getElementById('btn-pay-search-clear');
+        if (payClearBtn) payClearBtn.addEventListener('click', () => {
+          document.getElementById('pay-search').value = '';
+          renderPaymentsTable();
+          document.getElementById('pay-search').focus();
+        });
       document.getElementById('pay-filter-year').addEventListener('change', () => {
         document.getElementById('pay-filter-class').value = 'ALL';
         renderPaymentsTable();
@@ -3576,6 +3631,13 @@
       document.getElementById('stu-search').addEventListener('input', () => {
         renderStudentsGrid();
         lucide.createIcons();
+      });
+      const stuClearBtn = document.getElementById('btn-stu-search-clear');
+      if (stuClearBtn) stuClearBtn.addEventListener('click', () => {
+        document.getElementById('stu-search').value = '';
+        renderStudentsGrid();
+        lucide.createIcons();
+        document.getElementById('stu-search').focus();
       });
       document.getElementById('stu-filter-class').addEventListener('change', () => {
         renderStudentsGrid();
@@ -4851,7 +4913,7 @@
           return;
         }
 
-        const student = state.students.find(s => (s.mykid || '').replace(/[^0-9a-zA-Z]/g, '').toLowerCase() === raw);
+        const student = state.students.find(s => String(s.mykid || '').replace(/[^0-9a-zA-Z]/g, '').toLowerCase() === raw);
         if (!student) {
           errEl.textContent = 'Tiada rekod pelajar ditemui bagi No. Kad Pengenalan tersebut. Sila hubungi guru kelas untuk semakan.';
           errEl.classList.remove('hidden');
