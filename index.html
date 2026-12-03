@@ -618,100 +618,108 @@
   </footer>
 
   <!-- MODAL: Rekod Bayaran -->
-  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-800 text-white">
-        <div>
-          <h3 class="text-base font-bold">Rekod Bayaran Yuran KAFA 2027</h3>
-          <p id="pm-student-subtitle" class="text-xs text-emerald-100"></p>
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg lg:max-w-5xl w-full max-h-[95vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-emerald-800 text-white shrink-0">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5">
+          <h3 class="text-sm sm:text-base font-bold">Rekod Bayaran Yuran KAFA 2027</h3>
+          <p id="pm-student-subtitle" class="text-xs text-emerald-100 font-medium"></p>
         </div>
         <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer" data-modal="modal-payment">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-payment" class="p-5 overflow-y-auto space-y-4">
+      <form id="form-payment" class="p-3.5 sm:p-4 overflow-y-auto lg:overflow-visible space-y-3">
         <input type="hidden" id="pm-student-id" />
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-          <div>
-            <span class="block text-[10px] text-slate-500">Yuran Pendaftaran</span>
-            <span id="pm-total-fee" class="text-sm font-bold text-slate-800">RM 0.00</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+          <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+            <div>
+              <span class="block text-[10px] text-slate-500">Yuran Pendaftaran</span>
+              <span id="pm-total-fee" class="text-xs sm:text-sm font-bold text-slate-800">RM 0.00</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-500">Sudah Dibayar</span>
+              <span id="pm-paid-fee" class="text-xs sm:text-sm font-bold text-emerald-700">RM 0.00</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-500">Baki Semasa</span>
+              <span id="pm-balance-fee" class="text-xs sm:text-sm font-bold text-rose-600">RM 0.00</span>
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-500">Baki Bulanan (10 Bln)</span>
+              <span id="pm-monthly-balance-fee" class="text-xs sm:text-sm font-bold text-sky-700">RM 0.00</span>
+            </div>
           </div>
-          <div>
-            <span class="block text-[10px] text-slate-500">Sudah Dibayar</span>
-            <span id="pm-paid-fee" class="text-sm font-bold text-emerald-700">RM 0.00</span>
-          </div>
-          <div>
-            <span class="block text-[10px] text-slate-500">Baki Semasa</span>
-            <span id="pm-balance-fee" class="text-sm font-bold text-rose-600">RM 0.00</span>
-          </div>
-          <div>
-            <span class="block text-[10px] text-slate-500">Baki Bulanan (10 Bln)</span>
-            <span id="pm-monthly-balance-fee" class="text-sm font-bold text-sky-700">RM 0.00</span>
-          </div>
-        </div>
 
-        <div id="pm-student-flags" class="flex flex-wrap gap-1.5 text-[11px]"></div>
-        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-50 cursor-pointer transition">
-          <span class="flex items-center gap-2.5 min-w-0">
-            <input id="pm-deposit-toggle" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer shrink-0" />
-            <span class="text-xs leading-snug">
-              <strong class="text-amber-950 block">Tolak Deposit Sedia Ada (-RM 20.00)</strong>
-              <span class="text-[11px] text-amber-800">Tandakan jika murid ini sudah membayar deposit RM 20.00 sebelum ini.</span>
+          <label class="lg:col-span-5 flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-50 cursor-pointer transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <input id="pm-deposit-toggle" type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer shrink-0" />
+              <span class="text-xs leading-tight">
+                <strong class="text-amber-950 block">Tolak Deposit Sedia Ada (-RM 20.00)</strong>
+                <span class="text-[10px] text-amber-800">Tanda jika sudah bayar deposit RM 20.00</span>
+              </span>
             </span>
-          </span>
-          <span id="pm-deposit-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white border border-amber-300 text-amber-800 shrink-0">- RM 20.00</span>
-        </label>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <label class="block text-xs font-semibold text-slate-700">Pilih Item Bayaran (atau tambah item tersuai)</label>
-            <button type="button" id="btn-pm-add-custom" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-xs cursor-pointer shrink-0">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              Tambah Bayaran
-            </button>
-          </div>
-          <div id="pm-items-checklist" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-          <div id="pm-custom-items" class="space-y-2 mt-2"></div>
+            <span id="pm-deposit-badge" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white border border-amber-300 text-amber-800 shrink-0">- RM 20.00</span>
+          </label>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="pm-amount" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Bayaran (RM)</label>
-            <input id="pm-amount" type="number" step="0.01" min="0.50" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="block text-xs font-semibold text-slate-700">Pilih Item Bayaran</label>
+                <div id="pm-student-flags" class="flex flex-wrap gap-1 text-[10px]"></div>
+              </div>
+              <button type="button" id="btn-pm-add-custom" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-xs cursor-pointer shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Tambah Bayaran
+              </button>
+            </div>
+            <div id="pm-items-checklist" class="space-y-2 max-h-56 lg:max-h-none overflow-y-auto lg:overflow-visible pr-0.5"></div>
+            <div id="pm-custom-items" class="space-y-1.5"></div>
           </div>
-          <div>
-            <label for="pm-method" class="block text-xs font-semibold text-slate-700 mb-1">Kaedah Bayaran</label>
-            <select id="pm-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
-              <option value="Pindahan Online (BIMB)">Pindahan Online (BIMB)</option>
-              <option value="DuitNow QR">DuitNow QR</option>
-              <option value="Tunai">Tunai (Kaunter)</option>
-            </select>
+
+          <div class="lg:col-span-5 bg-slate-50/80 rounded-xl p-3 border border-slate-200 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="pm-amount" class="block text-[11px] font-semibold text-slate-700 mb-1">Jumlah Bayaran (RM)</label>
+                <input id="pm-amount" type="number" step="0.01" min="0.50" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+              </div>
+              <div>
+                <label for="pm-method" class="block text-[11px] font-semibold text-slate-700 mb-1">Kaedah Bayaran</label>
+                <select id="pm-method" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+                  <option value="Pindahan Online (BIMB)">Pindahan Online (BIMB)</option>
+                  <option value="DuitNow QR">DuitNow QR</option>
+                  <option value="Tunai">Tunai (Kaunter)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="pm-date" class="block text-[11px] font-semibold text-slate-700 mb-1">Tarikh Bayaran</label>
+                <input id="pm-date" type="date" required class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+              </div>
+              <div>
+                <label for="pm-ref" class="block text-[11px] font-semibold text-slate-700 mb-1">No. Rujukan / Catatan</label>
+                <input id="pm-ref" type="text" placeholder="Rujukan BIMB / Catatan" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 leading-snug">
+              <span class="font-bold">Akaun Rasmi:</span> BIMB &bull; <span class="font-semibold">KAFA SEK KEB SG SOI</span> &bull; <span class="font-bold">06019010116001</span>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+              <input id="pm-auto-print" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Terus buka paparan cetak resit selepas bayaran disahkan</span>
+            </label>
+
+            <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+              <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer" data-modal="modal-payment">Batal</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition cursor-pointer">Sahkan &amp; Jana Resit</button>
+            </div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="pm-date" class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Bayaran</label>
-            <input id="pm-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
-          </div>
-          <div>
-            <label for="pm-ref" class="block text-xs font-semibold text-slate-700 mb-1">No. Rujukan / Catatan</label>
-            <input id="pm-ref" type="text" placeholder="Cth: Rujukan BIMB / Pendaftaran" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
-          </div>
-        </div>
-
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
-          <span class="font-bold">Akaun Rasmi:</span> Bank Islam Malaysia Berhad (BIMB) &bull; <span class="font-semibold">KAFA SEK KEB SG SOI</span> &bull; No. Akaun: <span class="font-bold">06019010116001</span>
-        </div>
-
-        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
-          <input id="pm-auto-print" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
-          <span>Terus buka paparan cetak resit selepas bayaran disahkan</span>
-        </label>
-
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer" data-modal="modal-payment">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition cursor-pointer">Sahkan &amp; Jana Resit</button>
         </div>
       </form>
     </div>
@@ -3520,9 +3528,11 @@
               <span class="text-[11px] font-bold text-emerald-900">1. Yuran Pendaftaran &amp; Buku (${st.regBalance <= 0.01 ? 'Lunas' : 'Baki ' + formatRM(st.regBalance)})</span>
               <button type="button" id="btn-pm-tick-reg" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 text-white hover:bg-emerald-800 cursor-pointer">Pilih Pendaftaran</button>
             </div>
-            ${renderRegRows}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${renderRegRows}
+            </div>
             ${student.depositPaid ? `
-              <div class="flex items-center justify-between p-2 rounded-lg border border-amber-200 bg-amber-50/70 text-xs">
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50/70 text-xs">
                 <span class="flex items-center gap-2 font-semibold text-amber-900">
                   <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">DEPOSIT</span>
                   <span>Potongan Deposit Sedia Ada</span>
@@ -3531,12 +3541,14 @@
               </div>
             ` : ''}
           </div>
-          <div class="space-y-1.5 pt-2">
+          <div class="space-y-1.5 pt-1">
             <div class="flex items-center justify-between bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
               <span class="text-[11px] font-bold text-sky-900">2. Yuran Bulanan RM 15 x 10 Bulan (Feb–Nov = RM 150)</span>
               ${breakdown.dueMonthlyItems.length > 0 ? '<button type="button" id="btn-pm-tick-due-months" class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Pilih Tertunggak</button>' : ''}
             </div>
-            ${renderMonthRows}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${renderMonthRows}
+            </div>
           </div>
           ${optBooks.length > 0 ? `
           <div class="space-y-1.5 pt-2">
