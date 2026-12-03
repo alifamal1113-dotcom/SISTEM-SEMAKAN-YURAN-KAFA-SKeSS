@@ -122,7 +122,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.0</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.1</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -295,7 +295,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900">Pecahan Kutipan Mengikut Item Bayaran Yuran</h2>
-            <p class="text-xs text-slate-500">Jumlah kutipan berasingan bagi Buku Aktiviti, Buku Teks, Buku Tulis KAFA, Yuran Pendaftaran, Bulanan, UPKK &amp; bayaran tambahan.</p>
+            <p class="text-xs text-slate-500">Jumlah kutipan berasingan bagi Buku Aktiviti, Buku Teks, Buku Tulis KAFA, Buku Transisi, Buku Rekod, Buku Nota Padat UPKK &amp; Yuran Pendaftaran.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <select id="dash-breakdown-year" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
@@ -311,7 +311,7 @@
           </div>
         </div>
 
-        <div id="dash-book-highlights" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="dash-book-highlights" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
         <div id="dash-item-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
       </div>
 
@@ -3030,7 +3030,10 @@
         let bukuAktivitiTotal = 0, bukuAktivitiCount = 0;
         let bukuTeksTotal = 0, bukuTeksCount = 0;
         let bukuTulisTotal = 0, bukuTulisUnits = 0, bukuTulisCount = 0;
-        let yuranLainTotal = 0, yuranLainCount = 0;
+        let bukuTransisiTotal = 0, bukuTransisiCount = 0;
+        let bukuRekodTotal = 0, bukuRekodCount = 0;
+        let bukuNotaUpkkTotal = 0, bukuNotaUpkkCount = 0;
+        let yuranPendaftaranTotal = 0, yuranPendaftaranCount = 0;
         let depositDeductTotal = 0, depositDeductCount = 0;
         let netCollected = 0;
 
@@ -3044,7 +3047,7 @@
         };
 
         state.payments.forEach(p => {
-          const student = state.students.find(st => st.id === p.studentId);
+          const student = state.students.find(st => String(st.id) === String(p.studentId));
           if (yearFilter !== 'ALL' && (!student || String(student.year) !== String(yearFilter))) return;
           netCollected += Number(p.amount || 0);
 
@@ -3087,42 +3090,34 @@
               bukuTulisUnits += units;
               bukuTulisCount += 1;
               addBucket('buku_tulis', 'Buku Tulis KAFA', 'Buku', amt, 1);
-            } else if (low.includes('buku rekod pembelajaran')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
+            } else if (low.includes('buku rekod')) {
+              bukuRekodTotal += amt;
+              bukuRekodCount += 1;
               addBucket('buku_rekod', 'Buku Rekod Pembelajaran (Pelajar Baru)', 'Buku', amt, 1);
             } else if (low.includes('buku transisi')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
+              bukuTransisiTotal += amt;
+              bukuTransisiCount += 1;
               addBucket('buku_transisi', 'Buku Transisi Tahun 1', 'Buku', amt, 1);
-            } else if (low.includes('pendaftaran & peperiksaan')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
+            } else if (low.includes('pendaftaran & peperiksaan') || low.includes('pendaftaran pelajar')) {
+              yuranPendaftaranTotal += amt;
+              yuranPendaftaranCount += 1;
               addBucket('yuran_pendaftaran', 'Yuran Pendaftaran & Peperiksaan', 'Pendaftaran', amt, 1);
             } else if (low.includes('jan & dis')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
+              yuranPendaftaranTotal += amt;
+              yuranPendaftaranCount += 1;
               addBucket('yuran_jandis', 'Yuran Jan & Dis 2027', 'Pendaftaran', amt, 1);
             } else if (low.includes('nota padat upkk')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
-              addBucket('upkk_nota', 'Nota Padat UPKK', 'UPKK', amt, 1);
+              bukuNotaUpkkTotal += amt;
+              bukuNotaUpkkCount += 1;
+              addBucket('upkk_nota', 'Buku Nota Padat UPKK', 'UPKK', amt, 1);
             } else if (low.includes('aktiviti kecemerlangan upkk')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
               addBucket('upkk_aktiviti', 'Aktiviti Kecemerlangan UPKK', 'UPKK', amt, 1);
             } else if (low.includes('soalan ramalan upkk')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
               addBucket('upkk_ramalan', 'Soalan Ramalan UPKK', 'UPKK', amt, 1);
             } else if (low.includes('yuran bulanan')) {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
               const cleanMonth = lbl.replace(/\s*\(2027\)/i, '').trim();
               addBucket('bln_' + cleanMonth.toLowerCase(), cleanMonth, 'Bulanan', amt, 1);
             } else {
-              yuranLainTotal += amt;
-              yuranLainCount += 1;
               const cleanCustom = lbl.replace(/\s*\(Tahun \d\)/i, '').trim();
               addBucket('custom_' + cleanCustom.toLowerCase(), cleanCustom, 'Lain-lain', amt, 1);
             }
@@ -3149,10 +3144,25 @@
             <p class="text-lg font-extrabold text-amber-950 mt-0.5">${formatRM(bukuTulisTotal)}</p>
             <p class="text-[11px] text-amber-700 mt-0.5">${bukuTulisUnits} biji (${bukuTulisCount} rekod)</p>
           </div>
+          <div class="rounded-xl p-3.5 bg-teal-50/80 border border-teal-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Buku Transisi</p>
+            <p class="text-lg font-extrabold text-teal-950 mt-0.5">${formatRM(bukuTransisiTotal)}</p>
+            <p class="text-[11px] text-teal-700 mt-0.5">${bukuTransisiCount} bayaran murid</p>
+          </div>
+          <div class="rounded-xl p-3.5 bg-cyan-50/80 border border-cyan-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-800">Buku Rekod</p>
+            <p class="text-lg font-extrabold text-cyan-950 mt-0.5">${formatRM(bukuRekodTotal)}</p>
+            <p class="text-[11px] text-cyan-700 mt-0.5">${bukuRekodCount} bayaran murid</p>
+          </div>
+          <div class="rounded-xl p-3.5 bg-violet-50/80 border border-violet-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-violet-800">Buku Nota Padat UPKK</p>
+            <p class="text-lg font-extrabold text-violet-950 mt-0.5">${formatRM(bukuNotaUpkkTotal)}</p>
+            <p class="text-[11px] text-violet-700 mt-0.5">${bukuNotaUpkkCount} bayaran murid</p>
+          </div>
           <div class="rounded-xl p-3.5 bg-emerald-50/80 border border-emerald-200">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Yuran &amp; Item Lain</p>
-            <p class="text-lg font-extrabold text-emerald-950 mt-0.5">${formatRM(yuranLainTotal)}</p>
-            <p class="text-[11px] text-emerald-700 mt-0.5">${yuranLainCount} item yuran${depositDeductCount ? ` • Deposit: ${formatRM(depositDeductTotal)}` : ''}</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Yuran Pendaftaran</p>
+            <p class="text-lg font-extrabold text-emerald-950 mt-0.5">${formatRM(yuranPendaftaranTotal)}</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5">${yuranPendaftaranCount} item pendaftaran${depositDeductCount ? ` • Deposit: ${formatRM(depositDeductTotal)}` : ''}</p>
           </div>
         `;
 
