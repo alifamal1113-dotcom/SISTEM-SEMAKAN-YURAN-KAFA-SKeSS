@@ -2903,46 +2903,51 @@
         document.getElementById('kpi-students').textContent = state.students.length;
 
         const recentEl = document.getElementById('recent-transactions-list');
-        const sortedPayments = [...state.payments].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-        if (sortedPayments.length === 0) {
-          recentEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Belum ada transaksi direkodkan.</p>';
-        } else {
-          recentEl.innerHTML = sortedPayments.map(p => {
-            const stu = state.students.find(s => s.id === p.studentId);
-            return `
-              <div class="py-3 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-slate-800 truncate">${stu ? stu.name : 'Murid Dipadam'}</p>
-                  <p class="text-xs text-slate-500">${p.receiptNo} &bull; ${p.date} &bull; ${p.method}</p>
+        const sortedPayments = [...(state.payments || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 5);
+        if (recentEl) {
+          if (sortedPayments.length === 0) {
+            recentEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Belum ada transaksi direkodkan.</p>';
+          } else {
+            recentEl.innerHTML = sortedPayments.map(p => {
+              const stu = (state.students || []).find(s => String(s.id) === String(p.studentId));
+              return `
+                <div data-view-receipt="${p.id}" role="button" tabindex="0" class="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between gap-3 hover:bg-slate-50 transition cursor-pointer">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 truncate">${stu ? stu.name : 'Murid Dipadam'}</p>
+                    <p class="text-xs text-slate-500">${p.receiptNo || '-'} &bull; ${p.date || '-'} &bull; ${p.method || '-'}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-bold text-emerald-700">${formatRM(p.amount)}</span>
+                    <button type="button" data-view-receipt="${p.id}" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-semibold transition cursor-pointer" title="Lihat Resit">
+                      <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                      <span class="hidden sm:inline">Resit</span>
+                    </button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-sm font-bold text-emerald-700">${formatRM(p.amount)}</span>
-                  <button type="button" data-view-receipt="${p.id}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition cursor-pointer" title="Lihat Resit">
-                    <i data-lucide="receipt" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
+              `;
+            }).join('');
+          }
         }
 
         const arrearsEl = document.getElementById('top-arrears-list');
         const topArrears = studentSummaries.filter(x => x.balance > 0.01).sort((a, b) => b.balance - a.balance).slice(0, 5);
-        if (topArrears.length === 0) {
-          arrearsEl.innerHTML = '<p class="text-xs text-emerald-700 py-4 text-center font-medium">Alhamdulillah, semua yuran murid telah dijelaskan!</p>';
-        } else {
-          arrearsEl.innerHTML = topArrears.map(x => `
-            <div class="py-3 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-sm font-semibold text-slate-800 truncate">${x.student.name}</p>
-                <p class="text-xs text-slate-500">${x.student.className} &bull; Waris: ${x.student.phone}</p>
+        if (arrearsEl) {
+          if (topArrears.length === 0) {
+            arrearsEl.innerHTML = '<p class="text-xs text-emerald-700 py-4 text-center font-medium">Alhamdulillah, semua yuran murid telah dijelaskan!</p>';
+          } else {
+            arrearsEl.innerHTML = topArrears.map(x => `
+              <div data-pay-student="${x.student.id}" role="button" tabindex="0" class="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between gap-3 hover:bg-rose-50/40 transition cursor-pointer">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-800 truncate">${x.student.name}</p>
+                  <p class="text-xs text-slate-500">${x.student.className} &bull; Waris: ${x.student.phone || '-'}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-sm font-bold text-rose-600">${formatRM(x.balance)}</span>
+                  <button type="button" data-pay-student="${x.student.id}" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">Bayar</button>
+                </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-rose-600">${formatRM(x.balance)}</span>
-                <button type="button" data-pay-student="${x.student.id}" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">Bayar</button>
-              </div>
-            </div>
-          `).join('');
+            `).join('');
+          }
         }
 
         const auditEl = document.getElementById('audit-log-list');
@@ -3703,7 +3708,7 @@
       }
 
       function openPaymentModal(studentId) {
-        const student = state.students.find(s => s.id === studentId);
+        const student = (state.students || []).find(s => String(s.id) === String(studentId));
         if (!student) return;
         const st = getStudentStatus(student);
 
@@ -3891,10 +3896,10 @@
       }
 
       function openReceiptModal(paymentId) {
-        const payment = state.payments.find(p => p.id === paymentId);
+        const payment = (state.payments || []).find(p => String(p.id) === String(paymentId));
         if (!payment) return;
-        activeReceiptPaymentId = paymentId;
-        const student = state.students.find(s => s.id === payment.studentId);
+        activeReceiptPaymentId = payment.id;
+        const student = (state.students || []).find(s => String(s.id) === String(payment.studentId));
         const st = student ? getStudentStatus(student) : { balance: 0 };
 
         document.getElementById('rec-no').textContent = payment.receiptNo;
@@ -3908,7 +3913,8 @@
         const recPhoneEl = document.getElementById('rec-wa-phone');
         if (recPhoneEl) recPhoneEl.value = (student && student.phone && student.phone !== '-') ? student.phone : '';
 
-        const itemLines = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA']);
+        const rawItems = Array.isArray(payment.items) ? payment.items : (typeof payment.items === 'string' && payment.items.trim() ? payment.items.split(',').map(x => x.trim()).filter(Boolean) : []);
+        const itemLines = (rawItems.length ? rawItems : [payment.note || 'Bayaran Yuran KAFA']);
         document.getElementById('rec-items').innerHTML = itemLines.map(line => {
           const parsed = parseReceiptItemWithPrice(line, student, payment, itemLines.length);
           return `
@@ -3924,8 +3930,10 @@
 
 
         document.body.classList.add('printing-modal');
-        document.getElementById('receipt-printable').classList.add('print-active');
-        document.getElementById('statement-printable').classList.remove('print-active');
+        const recPrEl = document.getElementById('receipt-printable');
+        const stmtPrEl = document.getElementById('statement-printable');
+        if (recPrEl) recPrEl.classList.add('print-active');
+        if (stmtPrEl) stmtPrEl.classList.remove('print-active');
         openModal('modal-receipt');
       }
 
@@ -4086,6 +4094,24 @@
         if (navBtn && navBtn.dataset.tab) {
           e.preventDefault();
           switchTab(navBtn.dataset.tab);
+          return;
+        }
+        const recBtn = e.target.closest('[data-view-receipt]');
+        if (recBtn && recBtn.dataset.viewReceipt) {
+          e.preventDefault();
+          openReceiptModal(recBtn.dataset.viewReceipt);
+          return;
+        }
+        const payBtn = e.target.closest('[data-pay-student]');
+        if (payBtn && payBtn.dataset.payStudent) {
+          e.preventDefault();
+          openPaymentModal(payBtn.dataset.payStudent);
+          return;
+        }
+        const remBtn = e.target.closest('[data-remind-student]');
+        if (remBtn && remBtn.dataset.remindStudent) {
+          e.preventDefault();
+          openReminderModal(remBtn.dataset.remindStudent);
           return;
         }
         const gotoBtn = e.target.closest('[data-goto-tab]');
