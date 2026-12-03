@@ -748,8 +748,11 @@
         </div>
 
         <div class="py-4 border-b-2 border-dashed border-slate-200">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Butiran Bayaran</p>
-          <div id="rec-items" class="space-y-1 text-xs text-slate-700"></div>
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 pb-1 border-b border-slate-100">
+            <span>Butiran Bayaran</span>
+            <span>Harga</span>
+          </div>
+          <div id="rec-items" class="space-y-1.5 text-xs text-slate-700"></div>
           <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center">
             <span class="text-sm font-bold text-slate-900">JUMLAH DIBAYAR</span>
             <span id="rec-amount" class="text-lg font-extrabold text-emerald-700"></span>
@@ -1075,7 +1078,12 @@
         <p id="ma-desc" class="text-xs text-slate-600">Fungsi ini melibatkan data penting sistem. Sila masukkan kata laluan khas guru yang dibenarkan.</p>
         <div>
           <label for="ma-pass-input" class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan Khas</label>
-          <input id="ma-pass-input" type="password" autocomplete="off" required placeholder="Masukkan kata laluan khas" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600" />
+                    <div class="relative">
+            <input id="ma-pass-input" type="password" autocomplete="off" required placeholder="Masukkan kata laluan khas" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600" />
+            <button type="button" data-toggle-pass="ma-pass-input" aria-label="Lihat kata laluan" title="Lihat kata laluan" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
           <p id="ma-error" class="hidden mt-1.5 text-xs font-semibold text-rose-600">Kata laluan khas tidak sah. Akses ditolak.</p>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1100,7 +1108,12 @@
       </div>
       <div class="space-y-1.5 pt-1">
         <label for="mc-pin-input" class="block text-[11px] font-bold text-slate-700">Sahkan Kata Laluan / PIN Guru untuk Teruskan</label>
-        <input id="mc-pin-input" type="password" autocomplete="off" placeholder="Masukkan kata laluan / PIN guru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500" />
+                  <div class="relative">
+            <input id="mc-pin-input" type="password" autocomplete="off" placeholder="Masukkan kata laluan / PIN guru" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500" />
+            <button type="button" data-toggle-pass="mc-pin-input" aria-label="Lihat kata laluan" title="Lihat kata laluan" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         <p id="mc-pin-error" class="hidden text-[11px] font-semibold text-rose-600">Kata laluan / PIN tidak sah. Tindakan dibatalkan.</p>
       </div>
       <div class="flex justify-end gap-2">
@@ -1454,7 +1467,12 @@
         <p class="text-xs text-slate-600">Masukkan PIN Guru untuk membuka Papan Pemuka kutipan, senarai penuh pelajar, dan pengurusan guru kelas.</p>
         <div>
           <label for="tl-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Guru</label>
-          <input id="tl-pin" type="password" required placeholder="Masukkan PIN Guru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+                    <div class="relative">
+            <input id="tl-pin" type="password" required placeholder="Masukkan PIN Guru" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+            <button type="button" data-toggle-pass="tl-pin" aria-label="Lihat kata laluan" title="Lihat kata laluan" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
           <p id="tl-error" class="hidden text-xs text-rose-600 font-medium mt-1.5"></p>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -1477,11 +1495,21 @@
       <form id="form-change-pin" class="p-5 space-y-3.5">
         <div>
           <label for="cp-old-pin" class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan / PIN Semasa</label>
-          <input id="cp-old-pin" type="password" required placeholder="Masukkan PIN semasa" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                    <div class="relative">
+            <input id="cp-old-pin" type="password" required placeholder="Masukkan PIN semasa" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <button type="button" data-toggle-pass="cp-old-pin" aria-label="Lihat kata laluan" title="Lihat kata laluan" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <div>
           <label for="cp-new-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Baharu (minimum 4 aksara)</label>
-          <input id="cp-new-pin" type="password" minlength="4" required placeholder="Masukkan PIN baharu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                    <div class="relative">
+            <input id="cp-new-pin" type="password" minlength="4" required placeholder="Masukkan PIN baharu" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <button type="button" data-toggle-pass="cp-new-pin" aria-label="Lihat kata laluan" title="Lihat kata laluan" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <p id="cp-error" class="hidden text-xs font-semibold text-rose-600">PIN semasa tidak sah.</p>
         <div class="flex justify-end gap-2 pt-2">
@@ -2283,7 +2311,12 @@
                 };
               });
             }
-            if (Array.isArray(data.payments) || (data.payments && typeof data.payments === 'object')) state.payments = payList;
+            if (Array.isArray(data.payments) || (data.payments && typeof data.payments === 'object')) {
+              const nowPayTs = Date.now();
+              const remoteIds = new Set(payList.map(p => String(p.id)));
+              const recentLocal = (state.payments || []).filter(p => !remoteIds.has(String(p.id)) && p.createdAt && (nowPayTs - p.createdAt < 60000));
+              state.payments = [...payList, ...recentLocal];
+            }
             if (feeList.length > 0) state.fees = feeList;
             if (data.teachers) state.teachers = data.teachers;
             if (data.teacherContacts) state.teacherContacts = data.teacherContacts;
@@ -2486,10 +2519,17 @@
         ensureElevenMonthlyFees();
         const feeItems = getApplicableFeesForStudent(student);
         const total = getStudentTotalFee(student);
-        const paid = getStudentPaid(student.id);
+        const paid = Math.round(getStudentPaid(student.id) * 100) / 100;
         const activeMonth = getBillingMonthLimit();
         const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id));
-        const paidLabels = stuPayments.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x).toLowerCase());
+        const rawPaidItems = stuPayments.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x || '').trim()).filter(Boolean);
+        const cleanFeeLabel = (str) => String(str || '')
+          .replace(/\s*\((?:RM\s*)?\d+(?:\.\d{1,2})?\)\s*$/i, '')
+          .replace(/\s*=\s*RM\s*\d+(?:\.\d{1,2})?\)?/i, '')
+          .trim()
+          .toLowerCase();
+        const paidLabels = rawPaidItems.map(x => x.toLowerCase());
+        const cleanPaidLabels = rawPaidItems.map(cleanFeeLabel);
 
         const regAll = feeItems.filter(f => f.category !== 'Bulanan');
         const monthlyAll = feeItems.filter(f => f.category === 'Bulanan').sort((a, b) => getMonthIndex(a) - getMonthIndex(b));
@@ -2498,49 +2538,98 @@
         const regTotal = student.depositPaid ? Math.max(0, Math.round((regTotalRaw - 20) * 100) / 100) : Math.round(regTotalRaw * 100) / 100;
         const monthlyTotal = Math.round(monthlyAll.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
 
-        const hasBulkReg = paidLabels.some(lbl => lbl.includes('jumlah pendaftaran') || lbl.includes('pendaftaran pelajar') || lbl.includes('bayaran penuh'));
-        const hasBulkMonthly = paidLabels.some(lbl => lbl.includes('feb–nov') || lbl.includes('feb–dis') || lbl.includes('10 bulan') || lbl.includes('11 bulan') || lbl.includes('bayaran penuh'));
+        // Calculate optional/ad-hoc item amounts (e.g., Buku Tulis KAFA or custom items) that are NOT in feeItems
+        let optionalPaid = 0;
+        const feeNameSet = new Set(feeItems.map(f => String(f.name || '').trim().toLowerCase()));
+        let hasUnitemizedPayment = false;
+        stuPayments.forEach(p => {
+          const items = Array.isArray(p.items) && p.items.length ? p.items : [];
+          if (items.length === 0) {
+            hasUnitemizedPayment = true;
+            return;
+          }
+          let matchedAnyInReceipt = false;
+          items.forEach(rawIt => {
+            const cLbl = cleanFeeLabel(rawIt);
+            const matchesFee = feeItems.some(f => {
+              const fn = String(f.name || '').trim().toLowerCase();
+              return cLbl === fn || (f.category === 'Buku' && f.isBukuTeks && (cLbl === 'buku teks' || cLbl === 'buku teks kafa'));
+            });
+            if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan/i.test(cLbl)) {
+              matchedAnyInReceipt = true;
+            } else {
+              // Extract price from optional/custom item (e.g., Buku Tulis KAFA ... = RM 5.00 or Baju (RM 30.00))
+              const eqM = String(rawIt).match(/=\s*RM\s*(\d+(?:\.\d{1,2})?)/i);
+              const trM = String(rawIt).match(/\((?:RM\s*)?(\d+(?:\.\d{1,2})?)\)\s*$/i);
+              if (eqM) optionalPaid += parseFloat(eqM[1]);
+              else if (trM) optionalPaid += parseFloat(trM[1]);
+            }
+          });
+          if (!matchedAnyInReceipt && optionalPaid === 0) {
+            hasUnitemizedPayment = true;
+          }
+        });
+        optionalPaid = Math.min(paid, Math.round(optionalPaid * 100) / 100);
+        const feePaid = Math.max(0, Math.round((paid - optionalPaid) * 100) / 100);
+
+        const hasBulkReg = feePaid >= regTotal - 0.01 && paidLabels.some(lbl => lbl.includes('jumlah pendaftaran') || lbl.includes('bayaran penuh pendaftaran') || lbl.includes('bayaran penuh yuran'));
+        const hasBulkMonthly = feePaid >= monthlyTotal - 0.01 && paidLabels.some(lbl => lbl.includes('feb–nov') || lbl.includes('feb-nov') || lbl.includes('10 bulan') || lbl.includes('bayaran penuh tahunan'));
 
         let paidItems = [];
         let unpaidItems = [];
+        let extraRegCredit = 0;
+        let extraMonthlyCredit = 0;
 
-        if (total > 0 && paid >= total - 0.01) {
+        if (total > 0 && feePaid >= total - 0.01) {
           paidItems = [...feeItems];
         } else {
-          // Track explicit label matches first
+          // Track exact explicit label matches first
           const matchedSet = new Set();
           feeItems.forEach(f => {
-            const fname = String(f.name || '').toLowerCase();
+            const fname = String(f.name || '').trim().toLowerCase();
             const isBulkMatch = (f.category !== 'Bulanan' && hasBulkReg) || (f.category === 'Bulanan' && hasBulkMonthly);
-            const isExplicit = paidLabels.some(lbl => lbl === fname || lbl.includes(fname) || (f.category === 'Buku' && f.isBukuTeks && lbl.includes('buku teks') && !lbl.includes('tanpa buku teks')));
+            const isExplicit = cleanPaidLabels.some(cLbl => cLbl === fname || (f.category === 'Buku' && f.isBukuTeks && (cLbl === 'buku teks' || cLbl === 'buku teks kafa')));
             if (isBulkMatch || isExplicit) matchedSet.add(f.id);
           });
 
-          // If paid > sum of matched items (e.g. lump-sum payment without item tags), allocate remaining paid to reg first, then monthly
           let matchedSum = feeItems.filter(f => matchedSet.has(f.id)).reduce((s, f) => s + Number(f.amount || 0), 0);
           if (student.depositPaid && regAll.some(f => matchedSet.has(f.id))) {
             matchedSum = Math.max(0, matchedSum - 20);
           }
-          let unallocated = Math.round((paid - matchedSum) * 100) / 100;
+          let unallocated = Math.max(0, Math.round((feePaid - matchedSum) * 100) / 100);
 
-          if (unallocated > 0.01) {
-            // Allocate to remaining registration items if paid covers registration
+          // Only auto-allocate unallocated fee money when there is an unitemized/lump-sum payment
+          if (unallocated > 0.01 && (hasUnitemizedPayment || matchedSet.size === 0)) {
             const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
             let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
             if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
             if (unallocated >= remRegNeed - 0.01 && unmatchedReg.length > 0) {
               unmatchedReg.forEach(f => matchedSet.add(f.id));
               unallocated = Math.max(0, Math.round((unallocated - remRegNeed) * 100) / 100);
+            } else if (unallocated > 0.01 && unmatchedReg.length > 0) {
+              const regPart = Math.min(remRegNeed, unallocated);
+              extraRegCredit = regPart;
+              unallocated = Math.max(0, Math.round((unallocated - regPart) * 100) / 100);
             }
-            // Allocate leftover to unpaid monthly items in chronological order
             if (unallocated >= 14.99) {
               monthlyAll.forEach(f => {
-                if (!matchedSet.has(f.id) && unallocated >= Number(f.amount || 15) - 0.01) {
+                const cost = Number(f.amount || 15);
+                if (!matchedSet.has(f.id) && unallocated >= cost - 0.01) {
                   matchedSet.add(f.id);
-                  unallocated = Math.max(0, Math.round((unallocated - Number(f.amount || 15)) * 100) / 100);
+                  unallocated = Math.max(0, Math.round((unallocated - cost) * 100) / 100);
                 }
               });
             }
+            if (unallocated > 0.01) {
+              extraMonthlyCredit = unallocated;
+            }
+          } else if (unallocated > 0.01) {
+            // Partial payment on an itemized receipt: credit toward remaining registration balance first, then monthly
+            const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
+            let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
+            if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
+            extraRegCredit = Math.min(remRegNeed, unallocated);
+            extraMonthlyCredit = Math.max(0, Math.round((unallocated - extraRegCredit) * 100) / 100);
           }
 
           feeItems.forEach(f => {
@@ -2558,20 +2647,22 @@
 
         let regPaidRaw = regPaidItems.reduce((s, f) => s + Number(f.amount || 0), 0);
         if (student.depositPaid && regPaidItems.length > 0) regPaidRaw = Math.max(0, regPaidRaw - 20);
-        const regPaid = Math.min(regTotal, Math.round(regPaidRaw * 100) / 100);
+        const regPaid = Math.min(regTotal, Math.round((regPaidRaw + extraRegCredit) * 100) / 100);
         const regBalance = regUnpaidItems.length === 0 ? 0 : Math.max(0, Math.round((regTotal - regPaid) * 100) / 100);
 
-        const monthlyPaid = Math.round(monthlyPaidItems.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
-        const monthlyDueBalance = Math.round(dueMonthlyItems.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
+        const monthlyPaidRaw = monthlyPaidItems.reduce((s, f) => s + Number(f.amount || 0), 0);
+        const monthlyPaid = Math.min(monthlyTotal, Math.round((monthlyPaidRaw + extraMonthlyCredit) * 100) / 100);
+        const dueMonthlyRaw = dueMonthlyItems.reduce((s, f) => s + Number(f.amount || 0), 0);
+        const monthlyDueBalance = Math.max(0, Math.round((dueMonthlyRaw - Math.min(dueMonthlyRaw, extraMonthlyCredit)) * 100) / 100);
         const balance = Math.round((regBalance + monthlyDueBalance) * 100) / 100;
-        const annualBalance = Math.max(0, Math.round((total - paid) * 100) / 100);
+        const annualBalance = Math.max(0, Math.round((total - feePaid) * 100) / 100);
 
         let status = 'TERTUNGGAK';
         if (balance <= 0.01) status = 'LUNAS';
         else if (paid > 0) status = 'SEBAHAGIAN';
 
         return {
-          st: { total, paid, balance, annualBalance, regTotal, regPaid, regBalance, monthlyTotal, monthlyPaid, monthlyDueBalance, activeMonth, status },
+          st: { total, paid, feePaid, optionalPaid, balance, annualBalance, regTotal, regPaid, regBalance, monthlyTotal, monthlyPaid, monthlyDueBalance, activeMonth, status },
           paidItems,
           unpaidItems,
           regAll,
@@ -2614,6 +2705,17 @@
 
       function closeModal(id) {
         if (id === 'modal-receipt' || id === 'modal-class-statement') document.body.classList.remove('printing-modal');
+        const mEl = document.getElementById(id);
+        if (mEl) {
+          mEl.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+            const target = document.getElementById(btn.dataset.togglePass);
+            if (target) target.type = 'password';
+            btn.setAttribute('aria-label', 'Lihat kata laluan');
+            btn.setAttribute('title', 'Lihat kata laluan');
+            btn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
+          });
+          if (window.lucide) lucide.createIcons();
+        }
         const el = document.getElementById(id);
         el.classList.add('hidden');
         el.classList.remove('flex');
@@ -3406,6 +3508,62 @@
         openModal('modal-payment');
       }
 
+      function parseReceiptItemWithPrice(rawItem, student, payment, totalItemCount) {
+        const s = String(rawItem || '').trim();
+        if (!s) return { label: 'Bayaran Yuran KAFA', priceText: payment && Number(payment.amount) > 0 && totalItemCount === 1 ? formatRM(payment.amount) : '-' };
+
+        // 1. Check trailing "(RM xx.xx)" or "(xx.xx)"
+        const trailMatch = s.match(/\s*\((?:RM\s*)?(\d+(?:\.\d{1,2})?)\)\s*$/i);
+        if (trailMatch) {
+          const price = parseFloat(trailMatch[1]);
+          const label = s.slice(0, trailMatch.index).trim();
+          return { label: label || s, priceText: formatRM(price) };
+        }
+
+        // 2. Check "... = RM xx.xx)" such as Buku Tulis KAFA
+        const eqMatch = s.match(/=\s*RM\s*(\d+(?:\.\d{1,2})?)\)?/i);
+        if (eqMatch) {
+          const price = parseFloat(eqMatch[1]);
+          const label = s.replace(/\s*=\s*RM\s*\d+(?:\.\d{1,2})?/i, '').trim();
+          return { label: label || s, priceText: formatRM(price) };
+        }
+
+        // 3. Lookup from student's applicable fees, extraFees, or state.fees
+        const low = s.toLowerCase();
+        const feePool = [
+          ...(student ? getApplicableFeesForStudent(student) : (state.fees || [])),
+          ...(student && Array.isArray(student.extraFees) ? student.extraFees : [])
+        ];
+        let matched = feePool.find(f => String(f.name || '').trim().toLowerCase() === low);
+        if (!matched) {
+          matched = feePool.find(f => {
+            const fn = String(f.name || '').trim().toLowerCase();
+            return fn && (low.includes(fn) || fn.includes(low));
+          });
+        }
+        if (matched && Number(matched.amount) > 0) {
+          return { label: s, priceText: formatRM(matched.amount) };
+        }
+
+        // 4. Legacy bulk labels
+        if (student) {
+          const st = getStudentStatus(student);
+          if (/jumlah pendaftaran|pendaftaran pelajar|bayaran penuh/i.test(s) && st.regTotal > 0) {
+            return { label: s, priceText: formatRM(st.regTotal) };
+          }
+          if (/feb[–-]nov|10 bulan/i.test(s) && st.monthlyTotal > 0) {
+            return { label: s, priceText: formatRM(st.monthlyTotal) };
+          }
+        }
+        if (/yuran bulanan/i.test(s)) {
+          return { label: s, priceText: formatRM(15) };
+        }
+        if (totalItemCount === 1 && payment && Number(payment.amount) > 0) {
+          return { label: s, priceText: formatRM(payment.amount) };
+        }
+        return { label: s, priceText: '-' };
+      }
+
       function openReceiptModal(paymentId) {
         const payment = state.payments.find(p => p.id === paymentId);
         if (!payment) return;
@@ -3425,12 +3583,18 @@
         if (recPhoneEl) recPhoneEl.value = (student && student.phone && student.phone !== '-') ? student.phone : '';
 
         const itemLines = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA']);
-        document.getElementById('rec-items').innerHTML = itemLines.map(line => `
-          <div class="flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-            <span>${line}</span>
-          </div>
-        `).join('');
+        document.getElementById('rec-items').innerHTML = itemLines.map(line => {
+          const parsed = parseReceiptItemWithPrice(line, student, payment, itemLines.length);
+          return `
+            <div class="flex items-start justify-between gap-3 py-0.5">
+              <span class="flex items-start gap-2 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0"></span>
+                <span class="text-slate-700">${parsed.label}</span>
+              </span>
+              <span class="font-semibold text-slate-900 whitespace-nowrap shrink-0">${parsed.priceText}</span>
+            </div>
+          `;
+        }).join('');
 
 
         document.body.classList.add('printing-modal');
@@ -3454,6 +3618,20 @@
 
       document.querySelectorAll('[data-goto-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+      });
+
+      document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-pass]');
+        if (!toggleBtn) return;
+        const target = document.getElementById(toggleBtn.dataset.togglePass);
+        if (!target) return;
+        const show = target.type === 'password';
+        target.type = show ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-label', show ? 'Sembunyikan kata laluan' : 'Lihat kata laluan');
+        toggleBtn.setAttribute('title', show ? 'Sembunyikan kata laluan' : 'Lihat kata laluan');
+        toggleBtn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+        target.focus();
       });
 
       document.querySelectorAll('.close-modal').forEach(btn => {
@@ -4032,7 +4210,15 @@
         if (btSubEl) btSubEl.textContent = formatRM(btQty * 1.00);
         const customCosts = [...document.querySelectorAll('.pm-custom-cost')];
         const customSum = customCosts.reduce((acc, el) => acc + Math.max(0, parseFloat(el.value || '0') || 0), 0);
-        const sum = checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0) + (btQty * 1.00) + customSum;
+        const pmStu = state.students.find(s => s.id === (document.getElementById('pm-student-id') || {}).value);
+        const hasCheckedReg = checked.some(el => el.classList.contains('pm-reg-check'));
+        const pmSt = pmStu ? getStudentStatus(pmStu) : null;
+        let regDiscount = 0;
+        if (pmStu && pmStu.depositPaid && hasCheckedReg && pmSt && pmSt.regPaid === 0) {
+          regDiscount = 20;
+        }
+        const checkedSum = Math.max(0, checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0) - regDiscount);
+        const sum = checkedSum + (btQty * 1.00) + customSum;
         if (checked.length > 0 || btQty > 0 || customSum > 0) {
           document.getElementById('pm-amount').value = sum.toFixed(2);
         }
@@ -4089,9 +4275,16 @@
         e.preventDefault();
         const studentId = document.getElementById('pm-student-id').value;
         const amount = parseFloat(document.getElementById('pm-amount').value);
-        if (!studentId || isNaN(amount) || amount <= 0) return;
+        if (!studentId || isNaN(amount) || amount <= 0) {
+          showToast('Sila masukkan jumlah bayaran yang sah (lebih daripada RM 0.00).');
+          return;
+        }
 
-        const checkedLabels = [...document.querySelectorAll('.pm-item-check:checked')].map(el => el.dataset.label);
+        const checkedLabels = [...document.querySelectorAll('.pm-item-check:checked')].map(el => {
+          const lbl = el.dataset.label || '';
+          const cost = parseFloat(el.dataset.cost || '0');
+          return (!isNaN(cost) && cost > 0) ? `${lbl} (${formatRM(cost)})` : lbl;
+        });
         const pmBtQty = Math.max(0, parseInt((document.getElementById('pm-bt-qty') || {}).value || '0', 10) || 0);
         if (pmBtQty > 0) checkedLabels.push(`Buku Tulis KAFA (${pmBtQty} biji x RM1.00 = ${formatRM(pmBtQty)})`);
         document.querySelectorAll('.pm-custom-row').forEach(row => {
@@ -4109,7 +4302,8 @@
           studentId,
           amount,
           method: document.getElementById('pm-method').value,
-          date: document.getElementById('pm-date').value,
+          date: document.getElementById('pm-date').value || new Date().toISOString().split('T')[0],
+          createdAt: Date.now(),
           note: note || 'Bayaran Yuran KAFA 2027',
           items: checkedLabels.length ? checkedLabels : [note || 'Bayaran Yuran KAFA 2027']
         };
@@ -4199,14 +4393,20 @@
       document.getElementById('form-student').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('ms-id').value;
+        const stuName = document.getElementById('ms-name').value.trim();
+        const stuClass = document.getElementById('ms-class').value.trim();
+        if (!stuName || !stuClass) {
+          showToast('Sila lengkapkan nama murid dan pilih kelas KAFA.');
+          return;
+        }
         const payload = {
           id: id || ('s_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
-          name: document.getElementById('ms-name').value.trim(),
+          name: stuName,
           mykid: document.getElementById('ms-mykid').value.trim(),
           year: Number(document.getElementById('ms-year').value),
-          className: document.getElementById('ms-class').value.trim(),
-          guardian: document.getElementById('ms-guardian').value.trim(),
-          phone: document.getElementById('ms-phone').value.trim(),
+          className: stuClass,
+          guardian: document.getElementById('ms-guardian').value.trim() || '-',
+          phone: document.getElementById('ms-phone').value.trim() || '-',
           isNewStudent: document.getElementById('ms-is-new').checked,
           includeTextbooks: document.getElementById('ms-textbooks').checked,
           includeExerciseBooks: document.getElementById('ms-exercise-books').checked,
@@ -4334,8 +4534,13 @@
         const student = state.students.find(s => s.id === payment.studentId);
         const st = student ? getStudentStatus(student) : { balance: 0 };
         const teacher = (student && state.teachers && state.teachers[student.className]) || '-';
-        const itemLines = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA'])
-          .map(line => `• ${line}`).join('\n');
+        const rawItems = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA']);
+        const itemLines = rawItems.map(line => {
+          const parsed = parseReceiptItemWithPrice(line, student, payment, rawItems.length);
+          return parsed.priceText && parsed.priceText !== '-'
+            ? `• ${parsed.label} — *${parsed.priceText}*`
+            : `• ${parsed.label}`;
+        }).join('\n');
 
         const lines = [
           '*SLIP BAYARAN YURAN KAFA 2027*',
@@ -4420,15 +4625,20 @@
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.text('BUTIRAN BAYARAN', 12, y);
+        doc.text('HARGA', 136, y, { align: 'right' });
         y += 6;
 
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
         const itemLines = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA']);
         itemLines.forEach(item => {
-          const wrapped = doc.splitTextToSize('• ' + item, 122);
+          if (y > 175) { doc.addPage(); y = 16; }
+          const parsed = parseReceiptItemWithPrice(item, student, payment, itemLines.length);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          const wrapped = doc.splitTextToSize('• ' + parsed.label, 96);
           doc.text(wrapped, 14, y);
-          y += wrapped.length * 4.5;
+          doc.setFont('helvetica', 'bold');
+          doc.text(parsed.priceText, 136, y, { align: 'right' });
+          y += Math.max(5, wrapped.length * 4.5);
         });
 
         y += 3;
@@ -5376,7 +5586,11 @@
           showToast('Jumlah bayaran minimum FPX ialah RM 1.00 dan URL Segerak mesti aktif.');
           return;
         }
-        const checkedLabels = [...document.querySelectorAll('.pp-item-check:checked')].map(el => el.dataset.label);
+        const checkedLabels = [...document.querySelectorAll('.pp-item-check:checked')].map(el => {
+          const lbl = el.dataset.label || '';
+          const cost = parseFloat(el.dataset.cost || '0');
+          return (!isNaN(cost) && cost > 0) ? `${lbl} (${formatRM(cost)})` : lbl;
+        });
         showToast('Menjana bil FPX ToyyibPay...');
         try {
           const res = await fetch(syncUrl, {
