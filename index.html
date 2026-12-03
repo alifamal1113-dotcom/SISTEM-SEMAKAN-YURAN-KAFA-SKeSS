@@ -122,6 +122,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.0</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -161,7 +162,7 @@
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Keluar Mod Guru</span>
           </button>
-          <button id="btn-teacher-login" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-xs transition cursor-pointer">
+          <button id="btn-teacher-login" type="button" onclick="window.__openTeacherLogin ? window.__openTeacherLogin() : (function(){var m=document.getElementById('modal-teacher-login');if(m){m.classList.remove('hidden');m.classList.add('flex');m.style.display='flex';}})()" class="relative z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-xs transition cursor-pointer">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Akses Khas Guru</span>
           </button>
@@ -344,7 +345,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-slate-900">Transaksi Terkini</h2>
-            <button type="button" data-goto-tab="payments" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer">Lihat semua &rarr;</button>
+            <button id="btn-view-all-transactions" type="button" onclick="window.__openAllTransactions && window.__openAllTransactions()" class="relative z-10 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 hover:text-emerald-900 transition cursor-pointer">Lihat semua &rarr;</button>
           </div>
           <div id="recent-transactions-list" class="divide-y divide-slate-100"></div>
         </div>
@@ -352,7 +353,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-slate-900">Tunggakan Tertinggi</h2>
-            <button type="button" data-goto-tab="payments" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer">Urus bayaran &rarr;</button>
+            <button id="btn-manage-arrears" type="button" onclick="window.__gotoArrearsTab && window.__gotoArrearsTab()" class="relative z-10 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 hover:text-emerald-900 transition cursor-pointer">Urus bayaran &rarr;</button>
           </div>
           <div id="top-arrears-list" class="divide-y divide-slate-100"></div>
         </div>
@@ -404,7 +405,8 @@
             <option value="ALL">Semua Status</option>
             <option value="LUNAS">Selesai (Lunas)</option>
             <option value="SEBAHAGIAN">Bayaran Sebahagian</option>
-            <option value="TERTUNGGAK">Tertunggak</option>
+            <option value="BELUM_LUNAS">Ada Tunggakan / Baki</option>
+            <option value="TERTUNGGAK">Tertunggak (Belum Bayar)</option>
           </select>
           <select id="pay-billing-month" title="Bulan Kutipan Bulanan Aktif (Tunggakan dikira sehingga bulan ini)" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30">
             <option value="0">Tagihan: Pendaftaran Sahaja</option>
@@ -1165,9 +1167,33 @@
             <option value="A5-landscape">A5 Landskap</option>
           </select>
           <button id="btn-print-periodic-report" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          Cetak / Simpan PDF Penyata
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Cetak / Simpan PDF Penyata
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Semua Transaksi & Rekod Resit Bayaran (Paparan Penuh) -->
+  <div id="modal-all-transactions" class="fixed inset-0 z-50 hidden items-stretch justify-center bg-white">
+    <div class="bg-white w-full h-full flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-800 text-white shrink-0">
+        <div>
+          <h3 class="text-base font-bold">Semua Transaksi &amp; Rekod Resit Bayaran</h3>
+          <p id="all-tx-summary" class="text-xs text-emerald-100 mt-0.5">Memuatkan senarai transaksi...</p>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer" data-modal="modal-all-transactions" title="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
+      </div>
+      <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <input id="all-tx-search" type="search" oninput="window.__renderAllTransactions && window.__renderAllTransactions()" placeholder="Cari nama murid, no. resit, kaedah, atau tarikh..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <button type="button" onclick="closeModal('modal-all-transactions'); window.__gotoTab && window.__gotoTab('payments');" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Buka Jadual Penuh Murid &rarr;</button>
+      </div>
+      <div id="all-tx-list" class="p-4 overflow-y-auto flex-1 divide-y divide-slate-100"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer" data-modal="modal-all-transactions">Tutup</button>
       </div>
     </div>
   </div>
@@ -1588,7 +1614,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-teacher-login" class="p-5 space-y-4">
+      <form id="form-teacher-login" onsubmit="if(event){event.preventDefault();} return window.__handleTeacherLogin ? window.__handleTeacherLogin(event) : false;" class="p-5 space-y-4">
         <p class="text-xs text-slate-600">Masukkan PIN Guru untuk membuka Papan Pemuka kutipan, senarai penuh pelajar, dan pengurusan guru kelas.</p>
         <div>
           <label for="tl-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Guru</label>
@@ -2822,9 +2848,11 @@
 
       function openModal(id) {
         const el = document.getElementById(id);
+        if (!el) return;
         el.classList.remove('hidden');
         el.classList.add('flex');
-        if (window.lucide) lucide.createIcons();
+        el.style.display = 'flex';
+        try { if (window.lucide) lucide.createIcons(); } catch (e) {}
       }
 
       function closeModal(id) {
@@ -2838,11 +2866,11 @@
             btn.setAttribute('title', 'Lihat kata laluan');
             btn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
           });
-          if (window.lucide) lucide.createIcons();
+          try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+          mEl.classList.add('hidden');
+          mEl.classList.remove('flex');
+          mEl.style.display = 'none';
         }
-        const el = document.getElementById(id);
-        el.classList.add('hidden');
-        el.classList.remove('flex');
       }
 
       function askConfirm(title, message, onConfirm) {
@@ -2861,8 +2889,12 @@
         const panel = document.getElementById('tab-' + tabName);
         if (!panel) return;
         try { localStorage.setItem(ACTIVE_TAB_KEY, tabName); } catch (e) {}
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.add('hidden');
+          p.style.display = 'none';
+        });
         panel.classList.remove('hidden');
+        panel.style.display = '';
 
         document.querySelectorAll('.nav-tab').forEach(btn => {
           const isActive = btn.dataset.tab === tabName;
@@ -2916,11 +2948,19 @@
                     <p class="text-sm font-semibold text-slate-800 truncate">${stu ? stu.name : 'Murid Dipadam'}</p>
                     <p class="text-xs text-slate-500">${p.receiptNo || '-'} &bull; ${p.date || '-'} &bull; ${p.method || '-'}</p>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-sm font-bold text-emerald-700">${formatRM(p.amount)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-sm font-bold text-emerald-700 mr-0.5">${formatRM(p.amount)}</span>
                     <button type="button" data-view-receipt="${p.id}" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-semibold transition cursor-pointer" title="Lihat Resit">
                       <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
                       <span class="hidden sm:inline">Resit</span>
+                    </button>
+                    <button type="button" data-edit-payment="${p.id}" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer" title="Kemaskini Rekod Bayaran">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      <span class="hidden md:inline">Kemaskini</span>
+                    </button>
+                    <button type="button" data-delete-payment="${p.id}" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer" title="Padam Rekod Bayaran">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      <span class="hidden md:inline">Padam</span>
                     </button>
                   </div>
                 </div>
@@ -3270,7 +3310,7 @@
           const matchYear = yrFilter === 'ALL' || String(s.year) === yrFilter;
           const matchClass = clsFilter === 'ALL' || s.className === clsFilter;
           const st = getStudentStatus(s);
-          const matchStatus = stFilter === 'ALL' || st.status === stFilter;
+          const matchStatus = stFilter === 'ALL' || (stFilter === 'BELUM_LUNAS' ? st.balance > 0.01 : st.status === stFilter);
           return matchText && matchYear && matchClass && matchStatus;
         }).sort((a, b) => {
           const ya = Number(a.year || 99), yb = Number(b.year || 99);
@@ -3308,7 +3348,7 @@
 
         tbody.innerHTML = filtered.map(s => {
           const st = getStudentStatus(s);
-          const studentPayments = state.payments.filter(p => p.studentId === s.id);
+          const studentPayments = (state.payments || []).filter(p => String(p.studentId) === String(s.id));
           const lastPayment = studentPayments.length ? studentPayments[studentPayments.length - 1] : null;
           let badge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">Tertunggak</span>';
           if (st.status === 'LUNAS') badge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Selesai</span>';
@@ -3339,7 +3379,7 @@
               <td class="py-3.5 px-4 text-center">${badge}</td>
               <td class="py-3.5 px-4 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  ${lastPayment ? `<button type="button" data-view-receipt="${lastPayment.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Resit</button>` : ''}
+                  ${lastPayment ? `<button type="button" data-view-receipt="${lastPayment.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Resit</button><button type="button" data-edit-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer" title="Kemaskini Bayaran Terakhir">Kemaskini</button><button type="button" data-delete-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer" title="Padam Bayaran Terakhir">Padam</button>` : ''}
                   ${st.balance > 0.01 ? `<button type="button" data-remind-student="${s.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer" title="Hantar Peringatan Tunggakan">Peringatan</button>` : ''}
                   ${st.balance > 0.01 ? `<button type="button" data-pay-student="${s.id}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Bayar</button>` : '<span class="text-xs text-emerald-700 font-semibold px-2">Lunas</span>'}
                 </div>
@@ -3937,11 +3977,63 @@
         openModal('modal-receipt');
       }
 
+      function renderAllTransactionsList() {
+        const listEl = document.getElementById('all-tx-list');
+        const sumEl = document.getElementById('all-tx-summary');
+        if (!listEl) return;
+        const q = String((document.getElementById('all-tx-search') || {}).value || '').trim().toLowerCase();
+        const sorted = [...(state.payments || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const filtered = sorted.filter(p => {
+          if (!q) return true;
+          const stu = (state.students || []).find(s => String(s.id) === String(p.studentId));
+          const hay = [stu ? stu.name : '', stu ? stu.className : '', p.receiptNo, p.date, p.method, p.note].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+        const totalAmt = filtered.reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
+        if (sumEl) sumEl.textContent = `${filtered.length} transaksi dipaparkan • Jumlah: ${formatRM(totalAmt)}`;
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Tiada rekod transaksi ditemui.</p>';
+          return;
+        }
+        listEl.innerHTML = filtered.map(p => {
+          const stu = (state.students || []).find(s => String(s.id) === String(p.studentId));
+          const rawDate = String(p.date || '-');
+          const shortDate = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : (isNaN(Date.parse(rawDate)) ? rawDate : new Date(rawDate).toISOString().slice(0, 10));
+          return `
+            <div data-view-receipt="${p.id}" role="button" tabindex="0" class="py-3.5 px-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50 transition cursor-pointer">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p class="text-sm font-bold text-slate-900 leading-snug">${stu ? stu.name : 'Murid Dipadam'} ${stu ? `<span class="text-xs font-semibold text-emerald-700">(${stu.className})</span>` : ''}</p>
+                <p class="text-xs text-slate-500">${p.receiptNo || '-'} &bull; ${shortDate} &bull; ${p.method || '-'}</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+                <span class="text-sm font-extrabold text-emerald-700 mr-1">${formatRM(p.amount)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-view-receipt="${p.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-semibold cursor-pointer">Resit</button>
+                  <button type="button" data-edit-payment="${p.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer">Kemaskini</button>
+                  <button type="button" data-delete-payment="${p.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">Padam</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      window.__renderAllTransactions = renderAllTransactionsList;
+      window.__openAllTransactions = function() {
+        const sEl = document.getElementById('all-tx-search');
+        if (sEl) sEl.value = '';
+        renderAllTransactionsList();
+        openModal('modal-all-transactions');
+      };
+
       function renderAll() {
         try { renderDashboard(); } catch (e) { console.error('renderDashboard:', e); }
         try { renderPaymentsTable(); } catch (e) { console.error('renderPaymentsTable:', e); }
         try { renderStudentsGrid(); } catch (e) { console.error('renderStudentsGrid:', e); }
         try { renderFeeStructure(); } catch (e) { console.error('renderFeeStructure:', e); }
+        try {
+          const allTxModal = document.getElementById('modal-all-transactions');
+          if (allTxModal && !allTxModal.classList.contains('hidden')) renderAllTransactionsList();
+        } catch (e) {}
         try { if (window.lucide) lucide.createIcons(); } catch (e) {}
       }
 
@@ -3958,30 +4050,56 @@
         setTimeout(() => { if (pinEl) pinEl.focus(); }, 80);
       }
       window.__openTeacherLogin = openTeacherLoginModal;
+      window.__gotoTab = function(tabName) {
+        if (tabName === 'payments') {
+          const ps = document.getElementById('pay-search');
+          const py = document.getElementById('pay-filter-year');
+          const pc = document.getElementById('pay-filter-class');
+          const pst = document.getElementById('pay-filter-status');
+          if (ps) ps.value = '';
+          if (py) py.value = 'ALL';
+          if (pc) pc.value = 'ALL';
+          if (pst) pst.value = 'ALL';
+        }
+        switchTab(tabName);
+      };
+      window.__gotoArrearsTab = function() {
+        const ps = document.getElementById('pay-search');
+        const py = document.getElementById('pay-filter-year');
+        const pc = document.getElementById('pay-filter-class');
+        const pst = document.getElementById('pay-filter-status');
+        if (ps) ps.value = '';
+        if (py) py.value = 'ALL';
+        if (pc) pc.value = 'ALL';
+        if (pst) pst.value = 'BELUM_LUNAS';
+        switchTab('payments');
+      };
+
+      window.__handleTeacherLogin = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const pinInput = document.getElementById('tl-pin');
+        const entered = String(pinInput ? pinInput.value : '').trim();
+        if (entered && (entered === getTeacherPin() || entered === MASTER_ADMIN_PASS)) {
+          isTeacherLoggedIn = true;
+          try {
+            localStorage.setItem(TEACHER_SESSION_KEY, 'true');
+            localStorage.setItem(ACTIVE_TAB_KEY, 'dashboard');
+          } catch (err) {}
+          closeModal('modal-teacher-login');
+          try { applyAuthMode(); } catch (err) { console.error('applyAuthMode:', err); }
+          showToast('Log masuk mod guru berjaya.');
+        } else {
+          const err = document.getElementById('tl-error');
+          if (err) {
+            err.textContent = 'PIN tidak sah. Sila masukkan PIN Guru (atau kata laluan khas guru).';
+            err.classList.remove('hidden');
+          }
+          if (pinInput) pinInput.focus();
+        }
+        return false;
+      };
 
       document.addEventListener('submit', (e) => {
-        if (e.target && e.target.id === 'form-teacher-login') {
-          e.preventDefault();
-          const pinInput = document.getElementById('tl-pin');
-          const entered = String(pinInput ? pinInput.value : '').trim();
-          if (entered === getTeacherPin()) {
-            isTeacherLoggedIn = true;
-            try {
-              localStorage.setItem(TEACHER_SESSION_KEY, 'true');
-              localStorage.setItem(ACTIVE_TAB_KEY, 'dashboard');
-            } catch (err) {}
-            closeModal('modal-teacher-login');
-            applyAuthMode();
-            showToast('Log masuk mod guru berjaya.');
-          } else {
-            const err = document.getElementById('tl-error');
-            if (err) {
-              err.textContent = 'PIN tidak sah. Sila cuba lagi.';
-              err.classList.remove('hidden');
-            }
-          }
-          return;
-        }
         if (e.target && e.target.id === 'form-master-auth') {
           e.preventDefault();
           const maInput = document.getElementById('ma-pass-input');
@@ -4096,6 +4214,20 @@
           switchTab(navBtn.dataset.tab);
           return;
         }
+        const editPayBtn = e.target.closest('[data-edit-payment]');
+        if (editPayBtn && editPayBtn.dataset.editPayment) {
+          e.preventDefault();
+          e.stopPropagation();
+          editPaymentById(editPayBtn.dataset.editPayment);
+          return;
+        }
+        const delPayBtn = e.target.closest('[data-delete-payment]');
+        if (delPayBtn && delPayBtn.dataset.deletePayment) {
+          e.preventDefault();
+          e.stopPropagation();
+          deletePaymentById(delPayBtn.dataset.deletePayment);
+          return;
+        }
         const recBtn = e.target.closest('[data-view-receipt]');
         if (recBtn && recBtn.dataset.viewReceipt) {
           e.preventDefault();
@@ -4115,19 +4247,9 @@
           return;
         }
         const gotoBtn = e.target.closest('[data-goto-tab]');
-        if (gotoBtn && gotoBtn.dataset.gotoTab) {
+        if (gotoBtn && gotoBtn.dataset.gotoTab && !gotoBtn.getAttribute('onclick')) {
           e.preventDefault();
-          if (gotoBtn.dataset.gotoTab === 'payments') {
-            const ps = document.getElementById('pay-search');
-            const py = document.getElementById('pay-filter-year');
-            const pc = document.getElementById('pay-filter-class');
-            const pst = document.getElementById('pay-filter-status');
-            if (ps) ps.value = '';
-            if (py) py.value = 'ALL';
-            if (pc) pc.value = 'ALL';
-            if (pst) pst.value = 'ALL';
-          }
-          switchTab(gotoBtn.dataset.gotoTab);
+          if (window.__gotoTab) window.__gotoTab(gotoBtn.dataset.gotoTab);
         }
       });
 
@@ -6875,18 +6997,38 @@
       });
 
       // Edit / Delete Receipt Payment
-      document.getElementById('btn-edit-receipt').addEventListener('click', () => {
-        requireMasterAuth('Sunting Resit Bayaran', 'Masukkan kata laluan khas untuk menyunting rekod resit bayaran.', () => {
-        const p = state.payments.find(x => x.id === activeReceiptPaymentId);
-        if (!p) return;
-        document.getElementById('ep-id').value = p.id;
-        document.getElementById('ep-amount').value = Number(p.amount).toFixed(2);
-        document.getElementById('ep-date').value = p.date;
-        document.getElementById('ep-method').value = p.method;
-        document.getElementById('ep-note').value = p.note || '';
-        closeModal('modal-receipt');
-        openModal('modal-edit-payment');
+      function editPaymentById(paymentId) {
+        requireMasterAuth('Kemaskini Rekod Bayaran', 'Masukkan kata laluan khas untuk mengemaskini rekod bayaran.', () => {
+          const p = (state.payments || []).find(x => String(x.id) === String(paymentId));
+          if (!p) return;
+          document.getElementById('ep-id').value = p.id;
+          document.getElementById('ep-amount').value = Number(p.amount).toFixed(2);
+          document.getElementById('ep-date').value = p.date || '';
+          document.getElementById('ep-method').value = p.method || 'Tunai';
+          document.getElementById('ep-note').value = p.note || '';
+          closeModal('modal-receipt');
+          openModal('modal-edit-payment');
         });
+      }
+
+      function deletePaymentById(paymentId) {
+        requireMasterAuth('Padam Rekod Bayaran', 'Masukkan kata laluan khas untuk memadam rekod bayaran.', () => {
+          const p = (state.payments || []).find(x => String(x.id) === String(paymentId));
+          if (!p) return;
+          askConfirm('Padam Rekod Bayaran?', `Adakah anda pasti mahu memadam resit ${p.receiptNo} (${formatRM(p.amount)})?`, () => {
+            sendAtomicOp('deletePayment', { id: p.id });
+            addAuditLog(`Resit dipadam: ${p.receiptNo} (${formatRM(p.amount)})`);
+            state.payments = (state.payments || []).filter(x => String(x.id) !== String(p.id));
+            saveState();
+            closeModal('modal-receipt');
+            renderAll();
+            showToast('Rekod bayaran telah dipadam.');
+          });
+        });
+      }
+
+      document.getElementById('btn-edit-receipt').addEventListener('click', () => {
+        editPaymentById(activeReceiptPaymentId);
       });
 
       document.getElementById('form-edit-payment').addEventListener('submit', (e) => {
@@ -6895,14 +7037,14 @@
         const amt = parseFloat(document.getElementById('ep-amount').value);
         if (!id || isNaN(amt) || amt <= 0) return;
         let updatedPay = null;
-        state.payments = state.payments.map(p => {
-          if (p.id !== id) return p;
+        state.payments = (state.payments || []).map(p => {
+          if (String(p.id) !== String(id)) return p;
           updatedPay = {
-          ...p,
-          amount: amt,
-          date: document.getElementById('ep-date').value,
-          method: document.getElementById('ep-method').value.trim(),
-          note: document.getElementById('ep-note').value.trim()
+            ...p,
+            amount: amt,
+            date: document.getElementById('ep-date').value,
+            method: document.getElementById('ep-method').value.trim(),
+            note: document.getElementById('ep-note').value.trim()
           };
           return updatedPay;
         });
@@ -6915,26 +7057,15 @@
       });
 
       document.getElementById('btn-delete-receipt').addEventListener('click', () => {
-        requireMasterAuth('Padam Resit Bayaran', 'Masukkan kata laluan khas untuk memadam rekod resit bayaran.', () => {
-        const p = state.payments.find(x => x.id === activeReceiptPaymentId);
-        if (!p) return;
-        askConfirm('Padam Rekod Bayaran?', `Adakah anda pasti mahu memadam resit ${p.receiptNo} (${formatRM(p.amount)})?`, () => {
-          sendAtomicOp('deletePayment', { id: p.id });
-          addAuditLog(`Resit dipadam: ${p.receiptNo} (${formatRM(p.amount)})`);
-          state.payments = state.payments.filter(x => x.id !== p.id);
-          saveState();
-          closeModal('modal-receipt');
-          renderAll();
-          showToast('Rekod bayaran telah dipadam.');
-        });
-        });
+        deletePaymentById(activeReceiptPaymentId);
       });
 
       function applyAuthMode() {
         document.querySelectorAll('.teacher-only').forEach(el => {
           el.classList.toggle('hidden', !isTeacherLoggedIn);
         });
-        document.getElementById('btn-teacher-login').classList.toggle('hidden', isTeacherLoggedIn);
+        const loginBtnEl = document.getElementById('btn-teacher-login');
+        if (loginBtnEl) loginBtnEl.classList.toggle('hidden', isTeacherLoggedIn);
         if (isTeacherLoggedIn) {
           let savedTab = 'dashboard';
           try {
@@ -6945,7 +7076,7 @@
         } else {
           switchTab('parent');
         }
-        if (window.lucide) lucide.createIcons();
+        try { if (window.lucide) lucide.createIcons(); } catch (e) {}
       }
 
 // btn-teacher-login dikendalikan melalui delegasi global di atas
@@ -7207,10 +7338,10 @@
 // Butang cetak dikendalikan melalui delegasi global
 
       // Init
-      applySettingsToUI();
-      updateMasterBadge();
-      renderAll();
-      applyAuthMode();
+      try { applySettingsToUI(); } catch (e) { console.error('applySettingsToUI:', e); }
+      try { updateMasterBadge(); } catch (e) { console.error('updateMasterBadge:', e); }
+      try { renderAll(); } catch (e) { console.error('renderAll:', e); }
+      try { applyAuthMode(); } catch (e) { console.error('applyAuthMode:', e); }
       try {
         const lastIc = sessionStorage.getItem(LAST_PARENT_IC_KEY);
         if (lastIc) {
