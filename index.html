@@ -2580,7 +2580,7 @@
         let extraRegCredit = 0;
         let extraMonthlyCredit = 0;
 
-        if (total > 0 && feePaid >= total - 0.01) {
+        if (total > 0 && feePaid >= total - 0.01 && (hasUnitemizedPayment || hasBulkMonthly || monthlyAll.every(f => cleanPaidLabels.includes(String(f.name || '').trim().toLowerCase())))) {
           paidItems = [...feeItems];
         } else {
           // Track exact explicit label matches first
@@ -2624,12 +2624,11 @@
               extraMonthlyCredit = unallocated;
             }
           } else if (unallocated > 0.01) {
-            // Partial payment on an itemized receipt: credit toward remaining registration balance first, then monthly
+            // Itemized receipt with partial/extra amount: credit toward remaining registration balance ONLY (never auto-credit monthly fees unless unitemized)
             const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
             let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
             if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
             extraRegCredit = Math.min(remRegNeed, unallocated);
-            extraMonthlyCredit = Math.max(0, Math.round((unallocated - extraRegCredit) * 100) / 100);
           }
 
           feeItems.forEach(f => {
