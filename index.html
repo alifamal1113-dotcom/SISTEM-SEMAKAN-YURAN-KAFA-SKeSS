@@ -46,8 +46,10 @@
     @page { size: auto; margin: 10mm; }
     @media print {
       html, body {
+        display: block !important;
         background: white !important;
         height: auto !important;
+        min-height: 0 !important;
         overflow: visible !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -122,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.1</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.3</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -134,7 +136,7 @@
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="sync-label" class="hidden sm:inline">Segerak Sheets</span>
           </button>
-          <button id="btn-print-page" type="button" class="teacher-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer" title="Cetak paparan semasa">
+          <button id="btn-print-page" type="button" onclick="window.__printAction && window.__printAction('page')" class="teacher-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer" title="Cetak paparan semasa">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Cetak</span>
           </button>
@@ -435,7 +437,7 @@
               <i data-lucide="file-bar-chart" class="w-3.5 h-3.5"></i>
               <span>Penyata Bulanan/Tahunan</span>
             </button>
-            <button id="btn-print-payments" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+            <button id="btn-print-payments" type="button" onclick="window.__printAction && window.__printAction('page')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
               <span>Cetak Senarai</span>
             </button>
@@ -902,7 +904,7 @@
               <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
               <span>Muat Turun PDF</span>
             </button>
-            <button id="btn-print-receipt" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs cursor-pointer">
+            <button id="btn-print-receipt" type="button" onclick="window.__printAction && window.__printAction('receipt')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs cursor-pointer">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
               <span>Cetak / Simpan PDF</span>
             </button>
@@ -1166,7 +1168,7 @@
             <option value="A4-landscape">A4 Landskap</option>
             <option value="A5-landscape">A5 Landskap</option>
           </select>
-          <button id="btn-print-periodic-report" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
+          <button id="btn-print-periodic-report" type="button" onclick="window.__printAction && window.__printAction('periodic')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
             <i data-lucide="printer" class="w-4 h-4"></i>
             Cetak / Simpan PDF Penyata
           </button>
@@ -1319,6 +1321,10 @@
         </button>
       </div>
       <div class="p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
+          <label for="rem-wa-phone" class="text-xs font-semibold text-emerald-900 shrink-0">No. WhatsApp Waris Berdaftar:</label>
+          <input id="rem-wa-phone" type="tel" placeholder="Cth: 0199123456" class="flex-1 px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
         <div>
           <label for="rem-message" class="block text-xs font-semibold text-slate-700 mb-1.5">Pratonton Mesej Peringatan (Boleh Disunting)</label>
           <textarea id="rem-message" rows="9" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/30"></textarea>
@@ -1412,7 +1418,7 @@
             <option value="A4-portrait">A4 Potret</option>
             <option value="A5-landscape">A5 Landskap</option>
           </select>
-          <button id="btn-print-statement" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
+          <button id="btn-print-statement" type="button" onclick="window.__printAction && window.__printAction('statement')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
           <i data-lucide="printer" class="w-4 h-4"></i>
           Cetak / Simpan PDF Penyata
           </button>
@@ -2584,6 +2590,22 @@
         saveLocalOnly();
       }
 
+      function normalizeWaPhone(raw) {
+        const d = String(raw || '').replace(/[^0-9]/g, '');
+        if (!d || d.length < 9) return '';
+        if (d.startsWith('60')) return d;
+        if (d.startsWith('0')) return '6' + d;
+        if (d.startsWith('1')) return '60' + d;
+        return d;
+      }
+
+      function maskMyKid(raw) {
+        const clean = String(raw || '').replace(/[^0-9a-zA-Z]/g, '');
+        if (!clean || clean === '-') return '-';
+        if (clean.length <= 6) return '****' + clean.slice(-2);
+        return clean.slice(0, 6) + '-**-**' + clean.slice(-2);
+      }
+
       function formatRM(num) {
         return 'RM ' + Number(num || 0).toFixed(2);
       }
@@ -2911,6 +2933,13 @@
       }
 
       function renderDashboard() {
+        if (!isTeacherLoggedIn) {
+          ['recent-transactions-list', 'top-arrears-list', 'audit-log-list', 'dash-book-highlights', 'dash-item-breakdown-grid'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = '';
+          });
+          return;
+        }
         let totalExpected = 0;
         let totalCollected = 0;
         let studentsWithBalance = 0;
@@ -3302,6 +3331,11 @@
       }
 
       function renderPaymentsTable() {
+        if (!isTeacherLoggedIn) {
+          const tb = document.getElementById('payments-table-body');
+          if (tb) tb.innerHTML = '';
+          return;
+        }
         renderClassFilterOptions();
         const searchInput = document.getElementById('pay-search');
         const query = String(searchInput ? searchInput.value : '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -4194,28 +4228,13 @@
           }
           return;
         }
-        if (e.target.closest('#btn-print-page') || e.target.closest('#btn-print-payments')) {
+        const pBtn = e.target.closest('#btn-print-page, #btn-print-payments, #btn-print-receipt, #btn-print-statement, #btn-print-periodic-report');
+        if (pBtn && !pBtn.getAttribute('onclick')) {
           e.preventDefault();
-          triggerMobileSafePrint(null, { size: 'A4', layout: 'landscape' });
-          return;
-        }
-        if (e.target.closest('#btn-print-receipt')) {
-          e.preventDefault();
-          triggerMobileSafePrint('receipt-printable', getReceiptPrintConfig());
-          return;
-        }
-        if (e.target.closest('#btn-print-statement')) {
-          e.preventDefault();
-          const p = (document.getElementById('stmt-print-preset') || {}).value || 'A4-landscape';
-          const [sz, ly] = p.split('-');
-          triggerMobileSafePrint('statement-printable', { size: sz, layout: ly });
-          return;
-        }
-        if (e.target.closest('#btn-print-periodic-report')) {
-          e.preventDefault();
-          const p = (document.getElementById('per-print-preset') || {}).value || 'A4-portrait';
-          const [sz, ly] = p.split('-');
-          triggerMobileSafePrint('periodic-report-printable', { size: sz, layout: ly });
+          if (pBtn.id === 'btn-print-receipt') window.__printAction('receipt');
+          else if (pBtn.id === 'btn-print-statement') window.__printAction('statement');
+          else if (pBtn.id === 'btn-print-periodic-report') window.__printAction('periodic');
+          else window.__printAction('page');
           return;
         }
         const navBtn = e.target.closest('.nav-tab');
@@ -5360,9 +5379,9 @@
       }
 
       function buildSlipText(paymentId) {
-        const payment = state.payments.find(p => p.id === paymentId);
+        const payment = (state.payments || []).find(p => String(p.id) === String(paymentId));
         if (!payment) return { text: '', phone: '' };
-        const student = state.students.find(s => s.id === payment.studentId);
+        const student = (state.students || []).find(s => String(s.id) === String(payment.studentId));
         const st = student ? getStudentStatus(student) : { balance: 0 };
         const teacher = (student && state.teachers && state.teachers[student.className]) || '-';
         const rawItems = (payment.items && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA']);
@@ -5380,7 +5399,7 @@
           `No. Resit: *${payment.receiptNo}*`,
           `Tarikh: ${payment.date}`,
           `Nama Murid: *${student ? student.name : '-'}*`,
-          `No. KP / MyKid: ${student ? student.mykid : '-'}`,
+          `No. KP / MyKid: ${student ? maskMyKid(student.mykid) : '-'}`,
           `Kelas: *${student ? student.className : '-'}*`,
           `Guru Kelas: ${teacher}`,
           '--------------------------------',
@@ -5394,8 +5413,7 @@
           'Akaun Rasmi: Bank Islam (BIMB) 06019010116001 (KAFA SEK KEB SG SOI)',
           'Terima kasih atas kerjasama tuan/puan.'
         ];
-        const rawPhone = student && student.phone && student.phone !== '-' ? student.phone.replace(/[^0-9]/g, '') : '';
-        const waPhone = rawPhone ? (rawPhone.startsWith('0') ? '6' + rawPhone : rawPhone) : '';
+        const waPhone = student ? normalizeWaPhone(student.phone) : '';
         return { text: lines.join('\n'), phone: waPhone };
       }
 
@@ -5642,7 +5660,17 @@
         if (!text) return;
         const pdfRes = buildReceiptPdf(activeReceiptPaymentId);
 
-        // Try native Web Share API with PDF file (supported on iOS Safari & Android Chrome)
+        // Jika nombor telefon waris didaftarkan, terus buka sembang WhatsApp waris tanpa perlu mencari di WhatsApp
+        if (channel === 'whatsapp' && phoneNumber) {
+          if (pdfRes) {
+            pdfRes.doc.save(pdfRes.filename);
+            showToast(`Membuka WhatsApp terus ke waris (${phoneNumber}). Resit PDF turut dimuat turun.`);
+          }
+          window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+          return;
+        }
+
+        // Try native Web Share API with PDF file when no phone number is registered
         if (pdfRes && navigator.canShare && navigator.share) {
           try {
             const blob = pdfRes.doc.output('blob');
@@ -5678,12 +5706,11 @@
         const { phone } = buildSlipText(activeReceiptPaymentId);
         const inputEl = document.getElementById('rec-wa-phone');
         const typedRaw = inputEl ? inputEl.value.trim() : '';
-        const digits = typedRaw.replace(/[^0-9]/g, '');
-        const finalPhone = digits ? (digits.startsWith('0') ? '6' + digits : digits) : phone;
+        const finalPhone = normalizeWaPhone(typedRaw) || phone;
         if (typedRaw && activeReceiptPaymentId) {
-          const p = state.payments.find(x => x.id === activeReceiptPaymentId);
+          const p = (state.payments || []).find(x => String(x.id) === String(activeReceiptPaymentId));
           if (p) {
-            state.students = state.students.map(st => st.id === p.studentId ? { ...st, phone: typedRaw } : st);
+            state.students = state.students.map(st => String(st.id) === String(p.studentId) ? { ...st, phone: typedRaw } : st);
             saveState();
           }
         }
@@ -5719,14 +5746,17 @@
       });
 
       let activeReminderPhone = '';
+      let activeReminderStudentId = '';
 
       function openReminderModal(studentId) {
-        const student = state.students.find(s => s.id === studentId);
+        const student = (state.students || []).find(s => String(s.id) === String(studentId));
         if (!student) return;
+        activeReminderStudentId = student.id;
         const st = getStudentStatus(student);
         const teacher = (state.teachers && state.teachers[student.className]) || '-';
-        const rawPhone = student.phone && student.phone !== '-' ? student.phone.replace(/[^0-9]/g, '') : '';
-        activeReminderPhone = rawPhone ? (rawPhone.startsWith('0') ? '6' + rawPhone : rawPhone) : '';
+        activeReminderPhone = normalizeWaPhone(student.phone);
+        const remPhoneEl = document.getElementById('rem-wa-phone');
+        if (remPhoneEl) remPhoneEl.value = (student.phone && student.phone !== '-') ? student.phone : '';
 
         document.getElementById('rem-student-subtitle').textContent = `${student.name} (${student.className})`;
         document.getElementById('rem-message').value = [
@@ -5753,7 +5783,14 @@
 
       document.getElementById('btn-rem-whatsapp').addEventListener('click', () => {
         const msg = document.getElementById('rem-message').value;
-        const base = activeReminderPhone ? `https://wa.me/${activeReminderPhone}` : 'https://wa.me/';
+        const remPhoneEl = document.getElementById('rem-wa-phone');
+        const typedRaw = remPhoneEl ? remPhoneEl.value.trim() : '';
+        const finalPhone = normalizeWaPhone(typedRaw) || activeReminderPhone;
+        if (typedRaw && activeReminderStudentId) {
+          state.students = state.students.map(st => String(st.id) === String(activeReminderStudentId) ? { ...st, phone: typedRaw } : st);
+          saveState();
+        }
+        const base = finalPhone ? `https://wa.me/${finalPhone}` : 'https://wa.me/';
         window.open(`${base}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       });
 
@@ -6076,8 +6113,8 @@
         const errEl = document.getElementById('parent-lookup-error');
         const resEl = document.getElementById('parent-result-card');
 
-        if (!raw || raw.length < 6) {
-          errEl.textContent = 'Sila masukkan No. Kad Pengenalan / MyKid yang sah (contoh: 181210030124).';
+        if (!raw || raw.length < 10) {
+          errEl.textContent = 'Sila masukkan 12 digit No. Kad Pengenalan / MyKid penuh yang sah (contoh: 181210030124).';
           errEl.classList.remove('hidden');
           resEl.classList.add('hidden');
           return;
@@ -6124,7 +6161,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">${student.name}</h3>
-                <p class="text-xs text-slate-500">No. KP: ${student.mykid} &bull; Kelas: <strong>${student.className}</strong> &bull; Guru Kelas: ${teacher}</p>
+                <p class="text-xs text-slate-500">No. KP: ${maskMyKid(student.mykid)} &bull; Kelas: <strong>${student.className}</strong> &bull; Guru Kelas: ${teacher}</p>
               </div>
               ${statusBadge}
             </div>
@@ -6663,6 +6700,27 @@
         }
       }
 
+      function buildPrintableCloneHtml(el) {
+        if (!el) return '';
+        const clone = el.cloneNode(true);
+        const origCanvases = el.querySelectorAll ? el.querySelectorAll('canvas') : [];
+        const cloneCanvases = clone.querySelectorAll ? clone.querySelectorAll('canvas') : [];
+        origCanvases.forEach((cv, idx) => {
+          try {
+            if (cv.toDataURL && cloneCanvases[idx] && cloneCanvases[idx].parentNode) {
+              const img = document.createElement('img');
+              img.src = cv.toDataURL('image/png');
+              img.className = 'w-full h-auto max-h-72 object-contain';
+              cloneCanvases[idx].parentNode.replaceChild(img, cloneCanvases[idx]);
+            }
+          } catch (e) {}
+        });
+        if (clone.querySelectorAll) {
+          clone.querySelectorAll('.no-print, button').forEach(b => b.remove());
+        }
+        return clone.innerHTML;
+      }
+
       function triggerMobileSafePrint(sourceElId, opts = {}) {
         const stage = document.getElementById('mobile-print-stage');
         const size = opts.size || 'auto';
@@ -6682,30 +6740,74 @@
           if (layout === 'compact') stage.classList.add('print-preset-compact');
         }
 
-        if (sourceElId) {
-          const src = document.getElementById(sourceElId);
-          if (src && stage) {
-            if (size === 'A4-2UP') {
-              stage.innerHTML = `
-                <div class="print-2up-copy">${src.innerHTML}</div>
-                <div class="print-2up-cut">--- Gunting di sini (Salinan Ibu Bapa / Salinan Sekolah) ---</div>
-                <div class="print-2up-copy">${src.innerHTML}</div>
-              `;
-            } else {
-              stage.innerHTML = src.innerHTML;
-            }
-            document.body.classList.add('printing-modal');
+        const targetEl = sourceElId ? document.getElementById(sourceElId) : document.querySelector('.tab-panel:not(.hidden)');
+        if (targetEl && stage) {
+          const htmlBody = buildPrintableCloneHtml(targetEl);
+          if (size === 'A4-2UP') {
+            stage.innerHTML = `
+              <div class="print-2up-copy">${htmlBody}</div>
+              <div class="print-2up-cut">--- Gunting di sini (Salinan Ibu Bapa / Salinan Sekolah) ---</div>
+              <div class="print-2up-copy">${htmlBody}</div>
+            `;
+          } else if (!sourceElId) {
+            const cfg = state.settings || DEFAULT_SETTINGS;
+            stage.innerHTML = `
+              <div class="mb-4 pb-3 border-b-2 border-slate-300 text-center">
+                <h2 class="text-base font-extrabold text-slate-900">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI</h2>
+                <p class="text-xs text-slate-600">Sesi ${cfg.sessionYear || '2027'} &bull; Dicetak pada ${new Date().toLocaleDateString('ms-MY')}</p>
+              </div>
+              ${htmlBody}
+            `;
+          } else {
+            stage.innerHTML = htmlBody;
           }
+          document.body.classList.add('printing-modal');
+          try { void stage.offsetHeight; } catch (e) {}
         } else {
           if (stage) stage.innerHTML = '';
           document.body.classList.remove('printing-modal');
         }
+
+        let printed = false;
         try {
-          window.print();
+          if (typeof window.print === 'function') {
+            window.print();
+            printed = true;
+          }
         } catch (err) {
+          printed = false;
+        }
+        if (!printed && stage && stage.innerHTML) {
+          try {
+            const w = window.open('', '_blank', 'width=900,height=700');
+            if (w) {
+              const dynRule = (document.getElementById('dynamic-print-page-style') || {}).textContent || '';
+              w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>Cetakan KAFA SK Sungai Soi</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;}</style></head><body>${stage.innerHTML}<script>setTimeout(function(){window.focus();window.print();},500);<\/script></body></html>`);
+              w.document.close();
+              printed = true;
+            }
+          } catch (e2) {}
+        }
+        if (!printed) {
           showToast('Pelayar menyekat cetakan. Sila guna butang Muat Turun PDF.');
         }
       }
+
+      window.__printAction = function(kind) {
+        if (kind === 'receipt') {
+          triggerMobileSafePrint('receipt-printable', getReceiptPrintConfig());
+        } else if (kind === 'statement') {
+          const p = (document.getElementById('stmt-print-preset') || {}).value || 'A4-landscape';
+          const [sz, ly] = p.split('-');
+          triggerMobileSafePrint('statement-printable', { size: sz, layout: ly });
+        } else if (kind === 'periodic') {
+          const p = (document.getElementById('per-print-preset') || {}).value || 'A4-portrait';
+          const [sz, ly] = p.split('-');
+          triggerMobileSafePrint('periodic-report-printable', { size: sz, layout: ly });
+        } else {
+          triggerMobileSafePrint(null, { size: 'A4', layout: 'landscape' });
+        }
+      };
 
       window.addEventListener('afterprint', () => {
         const stage = document.getElementById('mobile-print-stage');
