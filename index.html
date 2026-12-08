@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.5</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.6</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -904,6 +904,10 @@
               <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
               <span>Muat Turun PDF</span>
             </button>
+            <button id="btn-new-payment-from-receipt" type="button" onclick="window.__newReceiptForStudent && window.__newReceiptForStudent()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer" title="Tambah Bayaran &amp; Buat Resit Baharu">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>Tambah Bayaran / Resit Baru</span>
+            </button>
             <button id="btn-print-receipt" type="button" onclick="window.__printAction && window.__printAction('receipt')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs cursor-pointer">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
               <span>Cetak / Simpan PDF</span>
@@ -1471,8 +1475,15 @@
         </div>
         <div class="lg:col-span-6 space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Langkah 2: Pilih Item / Bulan yang Dibayar</label>
-          <div id="pp-items-checklist" class="space-y-1.5 max-h-48 lg:max-h-56 overflow-y-auto pr-1"></div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="block text-xs font-semibold text-slate-700">Langkah 2: Pilih Item / Tambah Bayaran Lain</label>
+            <button type="button" id="btn-pp-add-custom" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-xs cursor-pointer shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Tambah Bayaran Lain
+            </button>
+          </div>
+          <div id="pp-items-checklist" class="space-y-1.5 max-h-44 lg:max-h-52 overflow-y-auto pr-1"></div>
+          <div id="pp-custom-items" class="space-y-1.5 mt-2"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5753,29 +5764,25 @@
         });
       }
 
+      window.__newReceiptForStudent = function() {
+        const p = (state.payments || []).find(x => String(x.id) === String(activeReceiptPaymentId));
+        if (!p) return;
+        const stuId = p.studentId;
+        closeModal('modal-receipt');
+        if (isTeacherLoggedIn) {
+          openPaymentModal(stuId);
+        } else {
+          openParentPayModal(stuId);
+        }
+      };
+
       async function sharePdfOrFallback(channel, phoneNumber) {
         const pdfRes = buildReceiptPdf(activeReceiptPaymentId);
         if (!pdfRes) return;
 
-        // 1. Telefon / Tablet / OS menyokong perkongsian fail PDF terus ke WhatsApp tanpa simpan di Drive atau teks bertulis
-        if (navigator.canShare && navigator.share) {
-          try {
-            const blob = pdfRes.doc.output('blob');
-            const file = new File([blob], pdfRes.filename, { type: 'application/pdf' });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                title: pdfRes.filename
-              });
-              return;
-            }
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-
-        // 2. Desktop WhatsApp Web: salin gambar resit terus ke papan klip (Ctrl+V) & buka sembang waris tanpa simpan di Drive
+        // Jika nombor WhatsApp disimpan/dimasukkan, terus masuk ke sembang WhatsApp nombor tersebut (wa.me/60...) tanpa mencari manual!
         if (channel === 'whatsapp') {
+          const cleanWa = normalizeWaPhone(phoneNumber);
           let copiedImg = false;
           try {
             if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
@@ -5787,19 +5794,28 @@
             }
           } catch (e) { copiedImg = false; }
 
-          const base = phoneNumber ? `https://wa.me/${phoneNumber}` : 'https://wa.me/';
-          if (copiedImg) {
-            showToast(`Resit sedia dihantar! Tekan Ctrl+V (Tampal) dalam sembang WhatsApp waris (${phoneNumber || 'dipilih'}) tanpa perlu simpan fail.`);
-            window.open(base, '_blank', 'noopener,noreferrer');
-          } else {
-            // Buka pratonton PDF terus dalam tab baharu tanpa muat turun ke Drive/disk
-            try {
-              const blobUrl = URL.createObjectURL(pdfRes.doc.output('blob'));
-              window.open(blobUrl, '_blank', 'noopener,noreferrer');
-            } catch (e2) {}
-            showToast(`Sembang WhatsApp waris dibuka. Anda boleh terus kongsi Resit PDF dari paparan tersebut.`);
-            window.open(base, '_blank', 'noopener,noreferrer');
+          if (cleanWa) {
+            showToast(copiedImg
+              ? `Terus membuka WhatsApp (${cleanWa}) & resit disalin — tekan Tampal (Ctrl+V) untuk hantar tanpa simpan di Drive.`
+              : `Terus membuka WhatsApp (${cleanWa}).`);
+            window.open(`https://wa.me/${cleanWa}`, '_blank', 'noopener,noreferrer');
+            return;
           }
+
+          // Jika tiada nombor telefon disimpan, baru guna perkongsian sistem / WhatsApp umum
+          if (navigator.canShare && navigator.share) {
+            try {
+              const blob = pdfRes.doc.output('blob');
+              const file = new File([blob], pdfRes.filename, { type: 'application/pdf' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: pdfRes.filename });
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          window.open('https://wa.me/', '_blank', 'noopener,noreferrer');
           return;
         }
 
@@ -5820,8 +5836,16 @@
         if (typedRaw && activeReceiptPaymentId) {
           const p = (state.payments || []).find(x => String(x.id) === String(activeReceiptPaymentId));
           if (p) {
-            state.students = state.students.map(st => String(st.id) === String(p.studentId) ? { ...st, phone: typedRaw } : st);
-            saveState();
+            let updatedStu = null;
+            state.students = state.students.map(st => {
+              if (String(st.id) === String(p.studentId)) {
+                updatedStu = { ...st, phone: typedRaw, updatedAt: Date.now() };
+                return updatedStu;
+              }
+              return st;
+            });
+            if (updatedStu) sendAtomicOp('saveStudent', updatedStu);
+            saveLocalOnly();
           }
         }
         sharePdfOrFallback('whatsapp', finalPhone);
@@ -6673,7 +6697,7 @@
       });
 
       function openParentPayModal(studentId) {
-        const student = state.students.find(s => s.id === studentId);
+        const student = (state.students || []).find(s => String(s.id) === String(studentId));
         if (!student) return;
         const st = getStudentStatus(student);
 
@@ -6681,6 +6705,8 @@
         document.getElementById('pp-student-subtitle').textContent = `${student.name} (${student.className})`;
         document.getElementById('pp-amount').value = st.balance > 0 ? st.balance.toFixed(2) : '0.00';
         document.getElementById('pp-ref').value = '';
+        const ppCustomWrap = document.getElementById('pp-custom-items');
+        if (ppCustomWrap) ppCustomWrap.innerHTML = '';
         const proofInput = document.getElementById('pp-proof-file');
         if (proofInput) proofInput.value = '';
         document.getElementById('pp-phone').value = student.phone && student.phone !== '-' ? student.phone : '';
@@ -6745,13 +6771,48 @@
         }
       });
 
-      document.getElementById('pp-items-checklist').addEventListener('change', () => {
+      function recalcPpAmount() {
         const checked = [...document.querySelectorAll('.pp-item-check:checked')];
-        if (checked.length > 0) {
-          const sum = checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0);
+        const customRows = [...document.querySelectorAll('#pp-custom-items .pp-custom-row')];
+        let sum = checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0);
+        customRows.forEach(row => {
+          const amt = parseFloat((row.querySelector('.pp-custom-amt') || {}).value || '0');
+          if (!isNaN(amt) && amt > 0) sum += amt;
+        });
+        if (checked.length > 0 || customRows.length > 0) {
           document.getElementById('pp-amount').value = sum.toFixed(2);
         }
-      });
+      }
+
+      document.getElementById('pp-items-checklist').addEventListener('change', recalcPpAmount);
+      const btnPpAddCustom = document.getElementById('btn-pp-add-custom');
+      if (btnPpAddCustom) {
+        btnPpAddCustom.addEventListener('click', () => {
+          const wrap = document.getElementById('pp-custom-items');
+          if (!wrap) return;
+          const row = document.createElement('div');
+          row.className = 'pp-custom-row flex items-center gap-1.5 p-2 rounded-lg border border-sky-200 bg-sky-50/50 text-xs';
+          row.innerHTML = `
+            <input type="text" placeholder="Nama bayaran tambahan (cth: Sumbangan / Buku)" class="pp-custom-name flex-1 min-w-0 px-2 py-1 rounded border border-slate-300 bg-white text-xs" required />
+            <input type="number" step="0.01" min="0.50" placeholder="RM" class="pp-custom-amt w-20 px-2 py-1 rounded border border-slate-300 bg-white text-xs font-bold text-right" required />
+            <button type="button" class="pp-custom-remove px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">&times;</button>
+          `;
+          wrap.appendChild(row);
+          const nm = row.querySelector('.pp-custom-name');
+          if (nm) nm.focus();
+          recalcPpAmount();
+        });
+      }
+      const ppCustomWrapEl = document.getElementById('pp-custom-items');
+      if (ppCustomWrapEl) {
+        ppCustomWrapEl.addEventListener('input', recalcPpAmount);
+        ppCustomWrapEl.addEventListener('click', (e) => {
+          if (e.target.closest('.pp-custom-remove')) {
+            e.target.closest('.pp-custom-row').remove();
+            recalcPpAmount();
+          }
+        });
+      }
 
       document.getElementById('btn-pp-copy-bimb').addEventListener('click', async () => {
         try {
@@ -6778,6 +6839,12 @@
         }
 
         const checkedLabels = [...document.querySelectorAll('.pp-item-check:checked')].map(el => el.dataset.label);
+        const customLabels = [...document.querySelectorAll('#pp-custom-items .pp-custom-row')].map(row => {
+          const nm = String((row.querySelector('.pp-custom-name') || {}).value || '').trim();
+          const amt = parseFloat((row.querySelector('.pp-custom-amt') || {}).value || '0');
+          return nm && amt > 0 ? `${nm} (${formatRM(amt)})` : '';
+        }).filter(Boolean);
+        const allChosenLabels = [...checkedLabels, ...customLabels];
         const uniqCode = String(Date.now()).slice(-4) + Math.floor(10 + Math.random() * 89);
         const newPayment = {
           id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -6787,7 +6854,7 @@
           method: `${document.getElementById('pp-method').value} (Ref: ${ref})`,
           date: new Date().toISOString().split('T')[0],
           note: `Bayaran Atas Talian Ibu Bapa (Ref: ${ref})`,
-          items: checkedLabels.length ? checkedLabels : [`Bayaran Atas Talian (Ref: ${ref})`]
+          items: allChosenLabels.length ? allChosenLabels : [`Bayaran Atas Talian (Ref: ${ref})`]
         };
 
         state.payments.push(newPayment);
