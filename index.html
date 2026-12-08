@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.3</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.5</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -5655,31 +5655,117 @@
         showToast(`Fail ${res.filename} berjaya dimuat turun.`);
       });
 
-      async function sharePdfOrFallback(channel, phoneNumber) {
-        const { text } = buildSlipText(activeReceiptPaymentId);
-        if (!text) return;
-        const pdfRes = buildReceiptPdf(activeReceiptPaymentId);
+      function renderReceiptToPngBlob(paymentId) {
+        return new Promise((resolve) => {
+          try {
+            const payment = (state.payments || []).find(p => String(p.id) === String(paymentId));
+            if (!payment) return resolve(null);
+            const student = (state.students || []).find(s => String(s.id) === String(payment.studentId));
+            const st = student ? getStudentStatus(student) : { balance: 0 };
+            const rawItems = Array.isArray(payment.items) && payment.items.length ? payment.items : [payment.note || 'Bayaran Yuran KAFA'];
+            const parsedItems = rawItems.map(line => parseReceiptItemWithPrice(line, student, payment, rawItems.length));
 
-        // Jika nombor telefon waris didaftarkan, terus buka sembang WhatsApp waris tanpa perlu mencari di WhatsApp
-        if (channel === 'whatsapp' && phoneNumber) {
-          if (pdfRes) {
-            pdfRes.doc.save(pdfRes.filename);
-            showToast(`Membuka WhatsApp terus ke waris (${phoneNumber}). Resit PDF turut dimuat turun.`);
+            const W = 720;
+            const H = 430 + parsedItems.length * 32;
+            const cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Header bar
+            ctx.fillStyle = '#0f254f';
+            ctx.fillRect(0, 0, W, 12);
+            ctx.strokeStyle = '#0f254f';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(32, 92); ctx.lineTo(W - 32, 92); ctx.stroke();
+
+            ctx.fillStyle = '#0f254f';
+            ctx.font = 'bold 20px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('KAFA SEKOLAH KEBANGSAAN SUNGAI SOI', W / 2, 46);
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 13px Inter, Arial, sans-serif';
+            ctx.fillText('RESIT RASMI BAYARAN YURAN KAFA SESI 2027', W / 2, 72);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px Inter, Arial, sans-serif';
+            ctx.fillText(`No. Resit: ${payment.receiptNo || '-'}`, 36, 124);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 14px Inter, Arial, sans-serif';
+            ctx.fillText(`Tarikh: ${payment.date || '-'}`, W - 36, 124);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 15px Inter, Arial, sans-serif';
+            ctx.fillText(`Murid: ${student ? student.name : '-'}`, 36, 154);
+            ctx.fillStyle = '#475569';
+            ctx.font = '13px Inter, Arial, sans-serif';
+            ctx.fillText(`Kelas: ${student ? student.className : '-'}   •   Kaedah: ${payment.method || '-'}`, 36, 178);
+
+            // Items box
+            let y = 212;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(32, y - 18, W - 64, 30);
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 12px Inter, Arial, sans-serif';
+            ctx.fillText('BUTIRAN BAYARAN', 42, y + 2);
+            ctx.textAlign = 'right';
+            ctx.fillText('JUMLAH', W - 42, y + 2);
+            y += 30;
+
+            parsedItems.forEach(it => {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#1e293b';
+              ctx.font = '13px Inter, Arial, sans-serif';
+              const lbl = String(it.label || '').slice(0, 56);
+              ctx.fillText('• ' + lbl, 42, y);
+              ctx.textAlign = 'right';
+              ctx.font = 'bold 13px Inter, Arial, sans-serif';
+              ctx.fillText(it.priceText || '-', W - 42, y);
+              y += 30;
+            });
+
+            // Summary box
+            y += 12;
+            ctx.strokeStyle = '#0f254f';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(32, y, W - 64, 72);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f254f';
+            ctx.font = 'bold 18px Inter, Arial, sans-serif';
+            ctx.fillText(`JUMLAH DIBAYAR: ${formatRM(payment.amount)}`, 48, y + 32);
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 13px Inter, Arial, sans-serif';
+            ctx.fillText(`Baki Yuran Semasa: ${formatRM(st.balance)}`, 48, y + 56);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter, Arial, sans-serif';
+            ctx.fillText('Akaun Rasmi: BIMB 06019010116001 (KAFA SEK KEB SG SOI) • Resit Dijana Secara Automatik', W / 2, H - 22);
+
+            cv.toBlob(blob => resolve(blob), 'image/png');
+          } catch (e) {
+            resolve(null);
           }
-          window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-          return;
-        }
+        });
+      }
 
-        // Try native Web Share API with PDF file when no phone number is registered
-        if (pdfRes && navigator.canShare && navigator.share) {
+      async function sharePdfOrFallback(channel, phoneNumber) {
+        const pdfRes = buildReceiptPdf(activeReceiptPaymentId);
+        if (!pdfRes) return;
+
+        // 1. Telefon / Tablet / OS menyokong perkongsian fail PDF terus ke WhatsApp tanpa simpan di Drive atau teks bertulis
+        if (navigator.canShare && navigator.share) {
           try {
             const blob = pdfRes.doc.output('blob');
             const file = new File([blob], pdfRes.filename, { type: 'application/pdf' });
             if (navigator.canShare({ files: [file] })) {
               await navigator.share({
                 files: [file],
-                title: pdfRes.filename,
-                text: text
+                title: pdfRes.filename
               });
               return;
             }
@@ -5688,17 +5774,41 @@
           }
         }
 
-        // Desktop / Fallback: download PDF file automatically and open WhatsApp / Telegram
-        if (pdfRes) {
-          pdfRes.doc.save(pdfRes.filename);
-          showToast(`Resit PDF (${pdfRes.filename}) dimuat turun. Sila lampirkan fail PDF tersebut.`);
-        }
+        // 2. Desktop WhatsApp Web: salin gambar resit terus ke papan klip (Ctrl+V) & buka sembang waris tanpa simpan di Drive
         if (channel === 'whatsapp') {
+          let copiedImg = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+              const pngBlob = await renderReceiptToPngBlob(activeReceiptPaymentId);
+              if (pngBlob) {
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                copiedImg = true;
+              }
+            }
+          } catch (e) { copiedImg = false; }
+
           const base = phoneNumber ? `https://wa.me/${phoneNumber}` : 'https://wa.me/';
-          window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        } else {
-          openTelegramShare(text);
+          if (copiedImg) {
+            showToast(`Resit sedia dihantar! Tekan Ctrl+V (Tampal) dalam sembang WhatsApp waris (${phoneNumber || 'dipilih'}) tanpa perlu simpan fail.`);
+            window.open(base, '_blank', 'noopener,noreferrer');
+          } else {
+            // Buka pratonton PDF terus dalam tab baharu tanpa muat turun ke Drive/disk
+            try {
+              const blobUrl = URL.createObjectURL(pdfRes.doc.output('blob'));
+              window.open(blobUrl, '_blank', 'noopener,noreferrer');
+            } catch (e2) {}
+            showToast(`Sembang WhatsApp waris dibuka. Anda boleh terus kongsi Resit PDF dari paparan tersebut.`);
+            window.open(base, '_blank', 'noopener,noreferrer');
+          }
+          return;
         }
+
+        // Telegram
+        try {
+          const blobUrl = URL.createObjectURL(pdfRes.doc.output('blob'));
+          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        } catch (e3) {}
+        openTelegramShare(pdfRes.filename);
       }
 
       // Share PDF Receipt via WhatsApp
@@ -6491,7 +6601,7 @@
             '*KAFA SEKOLAH KEBANGSAAN SUNGAI SOI, KUANTAN*',
             '--------------------------------',
             `Nama Pelajar: *${student.name}*`,
-            `No. KP / MyKid: ${student.mykid || '-'}`,
+            `No. KP / MyKid: ${maskMyKid(student.mykid)}`,
             `Kelas: *${student.className}* (Guru Kelas: ${teacher})`,
             '--------------------------------',
             `*Butiran Dipilih (${items.length} item):*`,
@@ -6521,8 +6631,7 @@
               if (navigator.canShare({ files: [file] })) {
                 await navigator.share({
                   files: [file],
-                  title: pdfRes.filename,
-                  text: msg
+                  title: pdfRes.filename
                 });
                 return;
               }
@@ -6533,10 +6642,10 @@
 
           if (pdfRes) {
             pdfRes.doc.save(pdfRes.filename);
-            showToast(`Fail PDF (${pdfRes.filename}) dimuat turun. Sila lampirkan fail PDF tersebut.`);
+            showToast(`Fail PDF (${pdfRes.filename}) dimuat turun. Terus lampirkan fail PDF tersebut.`);
           }
           if (channel === 'whatsapp') {
-            window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            window.open(`https://wa.me/${waPhone}`, '_blank', 'noopener,noreferrer');
           } else {
             openTelegramShare(msg);
           }
