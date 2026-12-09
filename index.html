@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.9</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.10</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -1792,6 +1792,31 @@
             <input id="set-bank-acc-no" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
+        <!-- Tetapan API Penghantaran Automatik PDF (Tanpa Buka Apps) -->
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+          <div>
+            <p class="text-xs font-bold text-sky-900">Penghantaran Automatik PDF (Tanpa Buka Apps — Pilihan)</p>
+            <p class="text-[11px] text-sky-700">Isi jika ada Gerbang API WhatsApp (cth: Fonnte/Wablas/Cloud API) atau Telegram Bot Token. Jika kosong, sistem akan membuka terus nombor telefon pada aplikasi.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="set-wa-api-url" class="block text-xs font-semibold text-slate-700 mb-1">URL API WhatsApp</label>
+              <input id="set-wa-api-url" type="url" placeholder="Cth: https://api.fonnte.com/send" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+            <div>
+              <label for="set-wa-api-token" class="block text-xs font-semibold text-slate-700 mb-1">Token API WhatsApp</label>
+              <input id="set-wa-api-token" type="password" placeholder="Token API WhatsApp" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+            <div>
+              <label for="set-tg-bot-token" class="block text-xs font-semibold text-slate-700 mb-1">Telegram Bot Token</label>
+              <input id="set-tg-bot-token" type="password" placeholder="Cth: 123456:ABC-DEF..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+            <div>
+              <label for="set-tg-chat-id" class="block text-xs font-semibold text-slate-700 mb-1">Telegram Chat ID Lalai</label>
+              <input id="set-tg-chat-id" type="text" placeholder="ID sembang / kumpulan Telegram" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+          </div>
+        </div>
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
           <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer" data-modal="modal-settings">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">Simpan Tetapan</button>
@@ -1934,6 +1959,10 @@
         upkkCode: 'C04075',
         bannerTitle: 'SEMAKAN YURAN DAN HARGA BUKU SESI 2027',
         schoolLogo: DEFAULT_SCHOOL_LOGO,
+        waApiUrl: '',
+        waApiToken: '',
+        tgBotToken: '',
+        tgChatId: '',
         bankName: 'BANK ISLAM MALAYSIA BERHAD (BIMB)',
         bankAccountName: 'KAFA SEK KEB SG SOI',
         bankAccountNo: '06019010116001'
@@ -5859,9 +5888,33 @@
         const pdfRes = buildReceiptPdf(activeReceiptPaymentId);
         if (!pdfRes) return;
 
-        // WhatsApp: buka terus wa.me/<nombor> secara segerak supaya tidak disekat pelayar
+        const cfg = state.settings || DEFAULT_SETTINGS;
+
+        // WhatsApp: jika API WhatsApp dikonfigurasi, hantar PDF terus tanpa buka aplikasi
         if (channel === 'whatsapp') {
           const cleanWa = normalizeWaPhone(phoneNumber);
+          if (cleanWa && cfg.waApiUrl && cfg.waApiToken) {
+            try {
+              showToast(`Menghantar PDF terus ke WhatsApp (${cleanWa})...`);
+              const pdfBlob = pdfRes.doc.output('blob');
+              const fd = new FormData();
+              fd.append('target', cleanWa);
+              fd.append('phone', cleanWa);
+              fd.append('file', pdfBlob, pdfRes.filename);
+              fd.append('filename', pdfRes.filename);
+              const resp = await fetch(cfg.waApiUrl, {
+                method: 'POST',
+                headers: { 'Authorization': cfg.waApiToken },
+                body: fd
+              });
+              if (resp.ok) {
+                showToast(`PDF resit berjaya dihantar terus ke WhatsApp (${cleanWa}) tanpa membuka aplikasi!`);
+                return;
+              }
+            } catch (apiErr) {
+              console.warn('WhatsApp API error, fallback to direct link:', apiErr);
+            }
+          }
           if (cleanWa) {
             window.open(`https://wa.me/${cleanWa}`, '_blank', 'noopener,noreferrer');
             try { pdfRes.doc.save(pdfRes.filename); } catch (e) {}
@@ -5891,8 +5944,33 @@
           return;
         }
 
-        // Telegram: terus masuk ke nombor Telegram waris secara segerak + muat turun hanya PDF (tanpa teks/pautan, tanpa simpan di Drive)
+        // Telegram: jika Bot Token + Chat ID dikonfigurasi, hantar PDF terus tanpa buka aplikasi
         const cleanTg = normalizeWaPhone(phoneNumber);
+        const paymentObj = (state.payments || []).find(p => String(p.id) === String(activeReceiptPaymentId));
+        const stuObj = paymentObj ? (state.students || []).find(s => String(s.id) === String(paymentObj.studentId)) : null;
+        const targetChatId = (stuObj && stuObj.telegramChatId) ? stuObj.telegramChatId : (cfg.tgChatId || '');
+        if (cfg.tgBotToken && targetChatId) {
+          try {
+            showToast('Menghantar PDF terus ke Telegram tanpa membuka aplikasi...');
+            const pdfBlob = pdfRes.doc.output('blob');
+            const fd = new FormData();
+            fd.append('chat_id', targetChatId);
+            fd.append('document', pdfBlob, pdfRes.filename);
+            const resp = await fetch(`https://api.telegram.org/bot${cfg.tgBotToken}/sendDocument`, {
+              method: 'POST',
+              body: fd
+            });
+            const j = await resp.json().catch(() => ({}));
+            if (resp.ok && j.ok) {
+              showToast('PDF resit berjaya dihantar terus ke Telegram tanpa membuka aplikasi!');
+              return;
+            }
+          } catch (tgErr) {
+            console.warn('Telegram Bot API error, fallback to direct link:', tgErr);
+          }
+        }
+
+        // Fallback: terus masuk ke nombor Telegram waris secara segerak + muat turun hanya PDF (tanpa simpan di Drive)
         if (cleanTg) {
           openTelegramDirectPhone(cleanTg);
           try {
@@ -7353,6 +7431,10 @@
           const setBm = document.getElementById('set-billing-month');
           if (setBm) setBm.value = String(getBillingMonthLimit());
           setVal('set-head-teacher', cfg.headTeacher || DEFAULT_SETTINGS.headTeacher);
+          setVal('set-wa-api-url', cfg.waApiUrl || '');
+          setVal('set-wa-api-token', cfg.waApiToken || '');
+          setVal('set-tg-bot-token', cfg.tgBotToken || '');
+          setVal('set-tg-chat-id', cfg.tgChatId || '');
           setVal('set-bank-name', cfg.bankName);
           setVal('set-bank-acc-name', cfg.bankAccountName);
           setVal('set-bank-acc-no', cfg.bankAccountNo);
@@ -7427,6 +7509,10 @@
           upkkCode: getVal('set-upkk-code', DEFAULT_SETTINGS.upkkCode),
           bannerTitle: getVal('set-banner-title', DEFAULT_SETTINGS.bannerTitle),
           schoolLogo: (pendingSchoolLogoData && pendingSchoolLogoData.startsWith('data:image')) ? pendingSchoolLogoData : DEFAULT_SCHOOL_LOGO,
+          waApiUrl: getVal('set-wa-api-url', ''),
+          waApiToken: getVal('set-wa-api-token', ''),
+          tgBotToken: getVal('set-tg-bot-token', ''),
+          tgChatId: getVal('set-tg-chat-id', ''),
           bankName: document.getElementById('set-bank-name').value.trim(),
           bankAccountName: document.getElementById('set-bank-acc-name').value.trim(),
           bankAccountNo: document.getElementById('set-bank-acc-no').value.trim()
