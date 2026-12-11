@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.13</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v3.14</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -1364,7 +1364,7 @@
   </div>
 
   <!-- MODAL: Penyata & Detail Bayaran Kelas -->
-  <div id="modal-class-statement" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+  <div id="modal-class-statement" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="no-print px-5 py-3 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex flex-wrap items-center gap-2">
@@ -1423,22 +1423,24 @@
           </div>
         </div>
       </div>
-      <div class="no-print px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer" data-modal="modal-class-statement">Tutup</button>
-        <div class="flex items-center gap-2">
-          <select id="stmt-print-preset" title="Saiz &amp; Susun Atur Cetakan" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+      <div class="no-print px-3 sm:px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+        <div class="w-full sm:w-auto">
+          <select id="stmt-print-preset" title="Saiz &amp; Susun Atur Cetakan" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
             <option value="A4-landscape">A4 Landskap (Disyorkan)</option>
             <option value="A4-portrait">A4 Potret</option>
             <option value="A5-landscape">A5 Landskap</option>
           </select>
-          <button id="btn-statement-pdf" type="button" onclick="window.__downloadStatementPdf && window.__downloadStatementPdf()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            Simpan / Kongsi PDF
+        </div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button id="btn-statement-pdf" type="button" onclick="window.__downloadStatementPdf && window.__downloadStatementPdf()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer">
+            <i data-lucide="file-down" class="w-4 h-4 shrink-0"></i>
+            <span>Simpan PDF</span>
           </button>
-          <button id="btn-print-statement" type="button" onclick="window.__printAction && window.__printAction('statement')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            Cetak Penyata
+          <button id="btn-print-statement" type="button" onclick="window.__printAction && window.__printAction('statement')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+            <span>Cetak</span>
           </button>
+          <button type="button" class="close-modal col-span-2 sm:col-span-1 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 bg-slate-200/60 sm:bg-transparent hover:bg-slate-200/70 cursor-pointer text-center" data-modal="modal-class-statement">Tutup</button>
         </div>
       </div>
     </div>
@@ -7035,12 +7037,23 @@
         }
 
         let printed = false;
+        let beforePrintFired = false;
+        const onBeforePrint = () => { beforePrintFired = true; };
+        window.addEventListener('beforeprint', onBeforePrint, { once: true });
+        const t0 = Date.now();
         try {
           if (typeof window.print === 'function') {
             window.print();
             printed = true;
           }
         } catch (err) {
+          printed = false;
+        }
+        window.removeEventListener('beforeprint', onBeforePrint);
+        const elapsed = Date.now() - t0;
+        const isMobileDev = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (printed && isMobileDev && !beforePrintFired && elapsed < 35) {
+          // iOS/Android in-app WebView sering mengabaikan window.print() tanpa ralat
           printed = false;
         }
         if (!printed && stage && stage.innerHTML) {
