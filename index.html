@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v4.3</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v4.4</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -2705,6 +2705,8 @@
       const ACTIVE_TAB_KEY = 'kafa_sk_sungai_soi_active_tab';
       const LAST_PARENT_IC_KEY = 'kafa_sk_sungai_soi_last_parent_ic';
       let isTeacherLoggedIn = false;
+      let isCashflowUnlocked = false;
+      let pendingPrivacyTab = null;
         isCashflowUnlocked = false;
       try { isTeacherLoggedIn = localStorage.getItem(TEACHER_SESSION_KEY) === 'true'; } catch (e) {}
       const PIN_KEY = 'kafa_sk_sungai_soi_teacher_pin';
@@ -3373,9 +3375,6 @@
         openModal('modal-confirm');
         if (pinEl) setTimeout(() => pinEl.focus(), 100);
       }
-
-      let isCashflowUnlocked = false;
-      let pendingPrivacyTab = null;
 
       function switchTab(tabName) {
         if ((tabName === 'expenses' || tabName === 'cashflow') && !isCashflowUnlocked) {
