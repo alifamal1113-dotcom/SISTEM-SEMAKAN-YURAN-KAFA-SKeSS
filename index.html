@@ -124,7 +124,7 @@
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-800/80 border border-emerald-600/60 text-emerald-100">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
             <span id="hdr-session-year">Sesi 2027</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v4.4</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">v4.5</span>
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center md:justify-end gap-1.5">
@@ -738,7 +738,11 @@
         <div id="exp-recurring-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button id="btn-exp-rec-select-all" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Pilih Semua Belum Bayar</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-exp-rec-select-all" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Pilih Semua Belum Bayar</button>
+            <button id="btn-add-recurring-preset" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer">+ Tambah Item Tetap</button>
+            <button id="btn-reset-recurring-presets" type="button" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-xs font-medium cursor-pointer" title="Pulihkan 5 item asal">Pulih Asal</button>
+          </div>
           <button id="btn-save-recurring-expenses" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             <span>Rekod Pilihan Bulanan</span>
@@ -1352,7 +1356,7 @@
   </div>
 
   <!-- MODAL: Penyata Bulanan & Tahunan -->
-  <div id="modal-periodic-report" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+  <div id="modal-periodic-report" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
       <div class="no-print px-5 py-3 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex flex-wrap items-center gap-2">
@@ -1385,7 +1389,7 @@
       </div>
       <div id="periodic-report-printable" class="p-6 bg-white overflow-y-auto flex-1 space-y-4">
         <div class="text-center border-b-2 border-slate-200 pb-4">
-          <img id="stmt-school-logo" src="" alt="Logo SK Sungai Soi" class="w-14 h-14 mx-auto mb-2 object-contain" />
+          <img id="pr-school-logo" src="" alt="Logo SK Sungai Soi" class="w-14 h-14 mx-auto mb-2 object-contain" />
           <p id="pr-subtitle" class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">PENYATA KUTIPAN BULANAN YURAN KAFA</p>
           <h3 class="text-lg font-extrabold text-slate-900 mt-1">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI</h3>
           <p class="text-xs text-slate-500">25150 Kuantan, Pahang Darul Makmur &bull; Akaun BIMB: <span id="pr-bank-acc">06019010116001</span></p>
@@ -1407,18 +1411,24 @@
           </div>
         </div>
       </div>
-      <div class="no-print px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer" data-modal="modal-periodic-report">Tutup</button>
-        <div class="flex items-center gap-2">
-          <select id="per-print-preset" title="Saiz &amp; Susun Atur Cetakan" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+      <div class="no-print px-3 sm:px-6 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+        <div class="w-full sm:w-auto">
+          <select id="per-print-preset" title="Saiz &amp; Susun Atur Cetakan" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
             <option value="A4-portrait">A4 Potret</option>
             <option value="A4-landscape">A4 Landskap</option>
             <option value="A5-landscape">A5 Landskap</option>
           </select>
-          <button id="btn-print-periodic-report" type="button" onclick="window.__printAction && window.__printAction('periodic')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            Cetak / Simpan PDF Penyata
+        </div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button id="btn-periodic-pdf" type="button" onclick="window.__downloadPeriodicPdf && window.__downloadPeriodicPdf()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-700 hover:bg-sky-800 text-white shadow-sm cursor-pointer">
+            <i data-lucide="file-down" class="w-4 h-4 shrink-0"></i>
+            <span>Simpan PDF</span>
           </button>
+          <button id="btn-print-periodic-report" type="button" onclick="window.__printAction && window.__printAction('periodic')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+            <span>Cetak</span>
+          </button>
+          <button type="button" class="close-modal col-span-2 sm:col-span-1 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 bg-slate-200/60 sm:bg-transparent hover:bg-slate-200/70 cursor-pointer text-center" data-modal="modal-periodic-report">Tutup</button>
         </div>
       </div>
     </div>
@@ -1965,6 +1975,50 @@
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer" data-modal="modal-privacy-0707">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Buka Akses</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit / Tambah Item Bayaran Bulanan Tetap -->
+  <div id="modal-recurring-preset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-amber-600 text-white">
+        <h3 id="modal-rec-preset-title" class="text-base font-bold">Edit Item Bayaran Bulanan</h3>
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer" data-modal="modal-recurring-preset">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-recurring-preset" class="p-5 space-y-3.5">
+        <input type="hidden" id="rec-preset-id" />
+        <div>
+          <label for="rec-preset-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Penerima / Item *</label>
+          <input id="rec-preset-name" type="text" required placeholder="Cth: KETUA GURU ASMAA BINTI SHAFIE" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rec-preset-amount" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Tetap (RM) *</label>
+            <input id="rec-preset-amount" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+          </div>
+          <div>
+            <label for="rec-preset-category" class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="rec-preset-category" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+              <option value="Gaji/Elaun">Gaji/Elaun</option>
+              <option value="Bil Utiliti">Bil Utiliti</option>
+              <option value="Sewa">Sewa</option>
+              <option value="Pembelian Alatan">Pembelian Alatan</option>
+              <option value="Penyelenggaraan">Penyelenggaraan</option>
+              <option value="Program/Aktiviti">Program/Aktiviti</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+          <button id="btn-delete-rec-preset" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">Padam Item</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer" data-modal="modal-recurring-preset">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Simpan Item</button>
+          </div>
         </div>
       </form>
     </div>
@@ -7486,8 +7540,10 @@
         if (!printed) {
           if (sourceElId === 'statement-printable' && typeof window.__downloadStatementPdf === 'function') {
             window.__downloadStatementPdf();
+          } else if (sourceElId === 'periodic-report-printable' && typeof window.__downloadPeriodicPdf === 'function') {
+            window.__downloadPeriodicPdf();
           } else {
-            showToast('Pelayar menyekat cetakan. Sila guna butang Simpan / Kongsi PDF.');
+            showToast('Pelayar menyekat cetakan. Sila guna butang Simpan PDF.');
           }
         }
         setTimeout(() => {
@@ -7635,6 +7691,124 @@
           if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: res.filename });
             showToast('PDF penyata berjaya dikongsi.');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        try {
+          res.doc.save(res.filename);
+          showToast(`PDF penyata (${res.filename}) berjaya dimuat turun.`);
+        } catch (e) {
+          const blobUrl = URL.createObjectURL(res.doc.output('blob'));
+          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      function buildPeriodicReportPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) return null;
+        const p = (document.getElementById('per-print-preset') || {}).value || 'A4-portrait';
+        const [sz, ly] = p.split('-');
+        const fmt = (sz === 'A5') ? 'a5' : 'a4';
+        const ori = (ly === 'landscape') ? 'landscape' : 'portrait';
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: ori, unit: 'mm', format: fmt });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const m = 10;
+        const cfg = state.settings || DEFAULT_SETTINGS;
+
+        const subtitle = (document.getElementById('pr-subtitle') || {}).textContent || 'PENYATA KUTIPAN YURAN KAFA';
+        const periodLabel = (document.getElementById('pr-period-label') || {}).textContent || '-';
+        const classLabel = (document.getElementById('pr-class-label') || {}).textContent || '-';
+        const printDate = (document.getElementById('pr-print-date') || {}).textContent || '-';
+
+        doc.setFillColor(15, 37, 79);
+        doc.rect(0, 0, pageW, 3, 'F');
+        const logoEl = document.getElementById('pr-school-logo') || document.getElementById('hdr-school-logo');
+        if (logoEl && logoEl.src && logoEl.src.startsWith('data:image')) {
+          try { doc.addImage(logoEl.src, 'JPEG', m, 6, 14, 14); } catch (e) {}
+        }
+        doc.setTextColor(15, 37, 79);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11.5);
+        doc.text((cfg.schoolName || 'KAFA SEKOLAH KEBANGSAAN SUNGAI SOI').toUpperCase(), pageW / 2, 11, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(subtitle, pageW / 2, 16, { align: 'center' });
+        doc.text(`Tempoh: ${periodLabel}  •  Skop: ${classLabel}  •  Tarikh: ${printDate}`, pageW / 2, 20.5, { align: 'center' });
+
+        let y = 25;
+        doc.setDrawColor(203, 213, 225);
+        doc.line(m, y, pageW - m, y);
+        y += 5;
+
+        const kpiText = [...document.querySelectorAll('#pr-kpi-cards > div')].map(d => d.textContent.replace(/\s+/g, ' ').trim()).join('   |   ');
+        if (kpiText) {
+          doc.setFillColor(248, 250, 252);
+          doc.roundedRect(m, y, pageW - m * 2, 9, 1.5, 1.5, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(kpiText, pageW / 2, y + 5.7, { align: 'center', maxWidth: pageW - m * 2 - 4 });
+          y += 12;
+        }
+
+        const tables = [...document.querySelectorAll('#pr-body-content table')];
+        tables.forEach(tbl => {
+          const ths = [...tbl.querySelectorAll('thead th')];
+          const trs = [...tbl.querySelectorAll('tbody tr')];
+          const colCount = ths.length || 1;
+          const usableW = pageW - m * 2;
+          const cw = usableW / colCount;
+          if (y + 14 > pageH - 12) { doc.addPage(); y = 12; }
+          if (ths.length) {
+            doc.setFillColor(15, 37, 79);
+            doc.rect(m, y, usableW, 6.5, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.2);
+            ths.forEach((th, idx) => {
+              doc.text((th.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 22), m + idx * cw + cw / 2, y + 4.4, { align: 'center', maxWidth: cw - 1.5 });
+            });
+            y += 6.5;
+          }
+          trs.forEach((tr, rIdx) => {
+            const tds = [...tr.querySelectorAll('td')];
+            if (!tds.length) return;
+            if (y + 6.5 > pageH - 12) { doc.addPage(); y = 12; }
+            if (rIdx % 2 === 1) {
+              doc.setFillColor(248, 250, 252);
+              doc.rect(m, y, usableW, 6.5, 'F');
+            }
+            doc.setDrawColor(226, 232, 240);
+            doc.line(m, y + 6.5, m + usableW, y + 6.5);
+            doc.setTextColor(30, 41, 59);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.2);
+            tds.forEach((td, idx) => {
+              const txt = (td.textContent || '').replace(/\s+/g, ' ').trim();
+              doc.text(txt.slice(0, 28), m + idx * cw + 1.5, y + 4.5, { maxWidth: cw - 2 });
+            });
+            y += 6.5;
+          });
+          y += 5;
+        });
+
+        const safeScope = classLabel.replace(/[^0-9a-zA-Z_-]/g, '_');
+        return { doc, filename: `Penyata_Bulanan_${safeScope}_KAFA.pdf` };
+      }
+
+      window.__downloadPeriodicPdf = async function() {
+        const res = buildPeriodicReportPdf();
+        if (!res) { showToast('Gagal menjana PDF penyata.', true); return; }
+        try {
+          const blob = res.doc.output('blob');
+          const file = new File([blob], res.filename, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: res.filename });
+            showToast('PDF penyata bulanan berjaya dikongsi.');
             return;
           }
         } catch (err) {
@@ -7873,6 +8047,8 @@
         if (logoEl) logoEl.src = validLogo;
         const stmtLogoEl = document.getElementById('stmt-school-logo');
         if (stmtLogoEl) stmtLogoEl.src = validLogo;
+        const prLogoEl = document.getElementById('pr-school-logo');
+        if (prLogoEl) prLogoEl.src = validLogo;
         const jawiEl = document.getElementById('hdr-school-jawi');
         if (jawiEl) jawiEl.textContent = cfg.schoolJawi || DEFAULT_SETTINGS.schoolJawi;
         const nameEl = document.getElementById('hdr-school-name');
@@ -8834,13 +9010,28 @@
       }
 
 
-      const RECURRING_EXPENSES_PRESETS = [
+      const DEFAULT_RECURRING_EXPENSES_PRESETS = [
         { id: 'rec_ketua_guru', penerima: 'KETUA GURU ASMAA BINTI SHAFIE', jumlah: 300.00, kategori: 'Gaji/Elaun' },
         { id: 'rec_pengurusan', penerima: 'PENGURUSAN SEKOLAH ABDULLAH PANI BIN ABD LATIFF', jumlah: 150.00, kategori: 'Gaji/Elaun' },
         { id: 'rec_bendahari', penerima: 'BENDAHARI HALIAH UMIRAH BINTI HAMILUDIN', jumlah: 150.00, kategori: 'Gaji/Elaun' },
         { id: 'rec_setiausaha', penerima: 'SETIAUSAHA NOR AIN NADHIRAH BINTI ROSLI', jumlah: 100.00, kategori: 'Gaji/Elaun' },
         { id: 'rec_fotostat', penerima: 'SEWA MESIN FOTOSTAT', jumlah: 150.00, kategori: 'Sewa' }
       ];
+
+      function getRecurringPresets() {
+        if (state.settings && Array.isArray(state.settings.recurringExpenses) && state.settings.recurringExpenses.length > 0) {
+          return state.settings.recurringExpenses;
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_RECURRING_EXPENSES_PRESETS));
+      }
+
+      function saveRecurringPresets(list) {
+        if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+        state.settings.recurringExpenses = list;
+        saveState();
+        sendAtomicOp('saveMeta', {});
+        renderRecurringExpensesChecklist();
+      }
 
       (function initRecurringMonthDefaults() {
         const now = new Date();
@@ -8858,7 +9049,7 @@
           const d = String(ex.tarikh_bayaran || '');
           if (d.slice(0, 7) !== ym) return false;
           if (ex.recurringKey && ex.recurringKey === `${preset.id}_${ym}`) return true;
-          return String(ex.penerima || '').trim().toUpperCase() === preset.penerima.toUpperCase();
+          return String(ex.penerima || '').trim().toUpperCase() === String(preset.penerima || '').trim().toUpperCase();
         });
       }
 
@@ -8868,25 +9059,87 @@
         const m = (document.getElementById('exp-rec-month') || {}).value || '01';
         const y = (document.getElementById('exp-rec-year') || {}).value || '2027';
         const ym = `${y}-${m}`;
+        const presets = getRecurringPresets();
 
-        listEl.innerHTML = RECURRING_EXPENSES_PRESETS.map((p, idx) => {
+        listEl.innerHTML = presets.map((p, idx) => {
           const paid = isRecurringPaidForMonth(p, ym);
           return `
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${paid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/80 border-slate-200 hover:border-rose-300 cursor-pointer'} transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" class="exp-rec-check w-4 h-4 rounded accent-rose-600 cursor-pointer" data-rec-id="${p.id}" ${paid ? 'checked disabled' : ''} />
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${paid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/80 border-slate-200 hover:border-rose-300'} transition">
+              <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" class="exp-rec-check w-4 h-4 rounded accent-rose-600 cursor-pointer shrink-0" data-rec-id="${escapeHtml(p.id)}" ${paid ? 'checked disabled' : ''} />
                 <div class="min-w-0">
                   <p class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${escapeHtml(p.penerima)}</p>
                   <p class="text-[11px] text-slate-500">${escapeHtml(p.kategori)}</p>
                 </div>
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right">
+                  <p class="text-xs font-extrabold ${paid ? 'text-emerald-700' : 'text-rose-700'}">${formatRM(p.jumlah)}</p>
+                  ${paid ? '<span class="inline-block text-[10px] font-bold text-emerald-700">&#10003; Sudah Direkod</span>' : '<span class="inline-block text-[10px] text-slate-400">Belum rekod</span>'}
+                </div>
+                <button type="button" onclick="window.__editRecurringPreset && window.__editRecurringPreset('${escapeHtml(p.id)}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer" title="Edit Item Bulanan">&#9998;</button>
               </div>
-              <div class="text-right shrink-0">
-                <p class="text-xs font-extrabold ${paid ? 'text-emerald-700' : 'text-rose-700'}">${formatRM(p.jumlah)}</p>
-                ${paid ? '<span class="inline-block text-[10px] font-bold text-emerald-700">&#10003; Sudah Direkod</span>' : '<span class="inline-block text-[10px] text-slate-400">Belum rekod</span>'}
-              </div>
-            </label>
+            </div>
           `;
         }).join('');
+      }
+
+      window.__editRecurringPreset = function(presetId) {
+        const list = getRecurringPresets();
+        const item = presetId ? list.find(x => String(x.id) === String(presetId)) : null;
+        document.getElementById('modal-rec-preset-title').textContent = item ? 'Edit Item Bayaran Bulanan' : 'Tambah Item Bayaran Bulanan';
+        document.getElementById('rec-preset-id').value = item ? item.id : '';
+        document.getElementById('rec-preset-name').value = item ? item.penerima : '';
+        document.getElementById('rec-preset-amount').value = item ? Number(item.jumlah || 0).toFixed(2) : '';
+        document.getElementById('rec-preset-category').value = item ? item.kategori : 'Gaji/Elaun';
+        const delBtn = document.getElementById('btn-delete-rec-preset');
+        if (delBtn) delBtn.classList.toggle('hidden', !item);
+        openModal('modal-recurring-preset');
+      };
+
+      const addPresetBtn = document.getElementById('btn-add-recurring-preset');
+      if (addPresetBtn) addPresetBtn.addEventListener('click', () => window.__editRecurringPreset(null));
+
+      const resetPresetBtn = document.getElementById('btn-reset-recurring-presets');
+      if (resetPresetBtn) {
+        resetPresetBtn.addEventListener('click', () => {
+          saveRecurringPresets(JSON.parse(JSON.stringify(DEFAULT_RECURRING_EXPENSES_PRESETS)));
+          showToast('Senarai 5 bayaran bulanan asal dipulihkan.');
+        });
+      }
+
+      const delPresetBtn = document.getElementById('btn-delete-rec-preset');
+      if (delPresetBtn) {
+        delPresetBtn.addEventListener('click', () => {
+          const pid = document.getElementById('rec-preset-id').value;
+          if (!pid) return;
+          const updated = getRecurringPresets().filter(x => String(x.id) !== String(pid));
+          saveRecurringPresets(updated);
+          closeModal('modal-recurring-preset');
+          showToast('Item bayaran bulanan dipadam.');
+        });
+      }
+
+      const formPresetEl = document.getElementById('form-recurring-preset');
+      if (formPresetEl) {
+        formPresetEl.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pid = document.getElementById('rec-preset-id').value.trim();
+          const name = document.getElementById('rec-preset-name').value.trim();
+          const amt = Math.round(Number(document.getElementById('rec-preset-amount').value || 0) * 100) / 100;
+          const cat = document.getElementById('rec-preset-category').value;
+          if (!name || !(amt > 0)) { showToast('Sila isi nama dan jumlah yang sah.', true); return; }
+          const list = getRecurringPresets();
+          if (pid) {
+            const updated = list.map(x => String(x.id) === String(pid) ? { ...x, penerima: name, jumlah: amt, kategori: cat } : x);
+            saveRecurringPresets(updated);
+          } else {
+            list.push({ id: 'rec_' + Date.now(), penerima: name, jumlah: amt, kategori: cat });
+            saveRecurringPresets(list);
+          }
+          closeModal('modal-recurring-preset');
+          showToast('Senarai bayaran bulanan berjaya dikemas kini.');
+        });
       }
 
       ['exp-rec-month', 'exp-rec-year'].forEach(id => {
@@ -8925,7 +9178,7 @@
 
           let addedCount = 0;
           checked.forEach(cb => {
-            const preset = RECURRING_EXPENSES_PRESETS.find(x => x.id === cb.dataset.recId);
+            const preset = getRecurringPresets().find(x => x.id === cb.dataset.recId);
             if (!preset || isRecurringPaidForMonth(preset, ym)) return;
             const rec = {
               id: `exp_${preset.id}_${ym}_${Date.now().toString().slice(-4)}`,
