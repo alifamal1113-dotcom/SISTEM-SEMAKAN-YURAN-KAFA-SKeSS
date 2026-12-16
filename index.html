@@ -7549,9 +7549,51 @@
           document.body.classList.remove('printing-modal');
         }
 
-        let printed = false;
         const ua = navigator.userAgent || '';
         const isInAppWebView = /FBAN|FBAV|Instagram|Line|MicroMessenger|wv/i.test(ua);
+        const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+
+        const openPdfResultForPrint = (res) => {
+          if (!res || !res.doc) return false;
+          try {
+            const blobUrl = URL.createObjectURL(res.doc.output('blob'));
+            const w = window.open(blobUrl, '_blank');
+            if (!w) res.doc.save(res.filename);
+          } catch (e) {
+            try { res.doc.save(res.filename); } catch (e2) { return false; }
+          }
+          showToast('Paparan PDF dibuka. Tekan ikon Kongsi / Print pada iPhone untuk mencetak.');
+          return true;
+        };
+
+        if (isIOS) {
+          if (stage) { stage.innerHTML = ''; stage.className = ''; }
+          document.body.classList.remove('printing-modal');
+          if (sourceElId === 'receipt-printable' && typeof buildReceiptPdf === 'function') {
+            if (openPdfResultForPrint(buildReceiptPdf(activeReceiptPaymentId))) return;
+          } else if (sourceElId === 'statement-printable' && typeof buildClassStatementPdf === 'function') {
+            if (openPdfResultForPrint(buildClassStatementPdf())) return;
+          } else if (sourceElId === 'periodic-report-printable' && typeof buildPeriodicReportPdf === 'function') {
+            if (openPdfResultForPrint(buildPeriodicReportPdf())) return;
+          } else if (sourceElId === 'cashflow-printable' && typeof buildCashflowPdf === 'function') {
+            if (openPdfResultForPrint(buildCashflowPdf())) return;
+          }
+          // Fallback untuk halaman lain pada iOS: buka tetingkap bersih yang hanya ada halaman sasaran
+          if (targetEl) {
+            try {
+              const cleanHtml = buildPrintableCloneHtml(targetEl);
+              const dynRule = (document.getElementById('dynamic-print-page-style') || {}).textContent || '';
+              const w = window.open('', '_blank');
+              if (w) {
+                w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Cetakan KAFA SK Sungai Soi</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:14px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;}}</style></head><body><div class="no-print mb-4 p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2"><span class="text-xs font-semibold">Paparan Sedia Dicetak</span><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button></div>${cleanHtml}</body></html>`);
+                w.document.close();
+                return;
+              }
+            } catch (e3) {}
+          }
+        }
+
+        let printed = false;
         if (!isInAppWebView && typeof window.print === 'function') {
           try {
             window.print();
@@ -7567,6 +7609,8 @@
             window.__downloadStatementPdf();
           } else if (sourceElId === 'periodic-report-printable' && typeof window.__downloadPeriodicPdf === 'function') {
             window.__downloadPeriodicPdf();
+          } else if (sourceElId === 'cashflow-printable' && typeof window.__downloadCashflowPdf === 'function') {
+            window.__downloadCashflowPdf();
           } else {
             showToast('Pelayar telefon menyekat cetakan automatik. Sila guna butang Muat Turun / Simpan PDF.');
           }
@@ -7846,6 +7890,105 @@
         try {
           res.doc.save(res.filename);
           showToast(`PDF penyata (${res.filename}) berjaya dimuat turun.`);
+        } catch (e) {
+          const blobUrl = URL.createObjectURL(res.doc.output('blob'));
+          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      function buildCashflowPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) return null;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const m = 10;
+        const cfg = state.settings || DEFAULT_SETTINGS;
+
+        doc.setFillColor(15, 37, 79);
+        doc.rect(0, 0, pageW, 3, 'F');
+        const logoEl = document.getElementById('hdr-school-logo');
+        if (logoEl && logoEl.src && logoEl.src.startsWith('data:image')) {
+          try { doc.addImage(logoEl.src, 'JPEG', m, 6, 14, 14); } catch (e) {}
+        }
+        doc.setTextColor(15, 37, 79);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text(cfg.schoolName || 'KAFA SEKOLAH KEBANGSAAN SUNGAI SOI', m + 17, 11);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text('PENYATA ALIRAN TUNAI (DUIT MASUK & DUIT KELUAR) — SESI ' + (cfg.sessionYear || '2027'), m + 17, 16);
+        doc.text(`Dicetak pada: ${new Date().toLocaleDateString('ms-MY')}`, pageW - m, 11, { align: 'right' });
+
+        const cfIn = (document.getElementById('cf-total-in') || {}).textContent || 'RM 0.00';
+        const cfOut = (document.getElementById('cf-total-out') || {}).textContent || 'RM 0.00';
+        const cfNet = (document.getElementById('cf-net-balance') || {}).textContent || 'RM 0.00';
+
+        let y = 24;
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(m, y, pageW - m * 2, 10, 2, 2, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(21, 128, 61);
+        doc.text(`Jumlah Duit Masuk: ${cfIn}`, m + 4, y + 6.5);
+        doc.setTextColor(190, 18, 60);
+        doc.text(`Jumlah Duit Keluar: ${cfOut}`, m + 95, y + 6.5);
+        doc.setTextColor(15, 37, 79);
+        doc.text(`Baki Tunai Bersih: ${cfNet}`, pageW - m - 4, y + 6.5, { align: 'right' });
+
+        y += 14;
+        const headers = ['Tarikh', 'Jenis', 'Kategori / Pihak', 'Butiran & Rujukan', 'Masuk (RM)', 'Keluar (RM)', 'Baki (RM)'];
+        const widths = [24, 22, 62, 92, 25, 25, 27];
+        const drawHdr = (yy) => {
+          doc.setFillColor(15, 37, 79);
+          doc.rect(m, yy, pageW - m * 2, 7, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          let xx = m + 2;
+          headers.forEach((h, i) => {
+            doc.text(h, i >= 4 ? xx + widths[i] - 3 : xx, yy + 4.8, { align: i >= 4 ? 'right' : 'left' });
+            xx += widths[i];
+          });
+          return yy + 7;
+        };
+        y = drawHdr(y);
+
+        const trs = [...document.querySelectorAll('#cashflow-table-body tr')];
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.8);
+        trs.forEach((tr, idx) => {
+          const tds = [...tr.querySelectorAll('td')].map(td => (td.textContent || '').replace(/\s+/g, ' ').trim());
+          if (tds.length < 7) return;
+          if (y > pageH - 14) {
+            doc.addPage();
+            y = drawHdr(12);
+          }
+          if (idx % 2 === 1) {
+            doc.setFillColor(248, 250, 252);
+            doc.rect(m, y, pageW - m * 2, 6.2, 'F');
+          }
+          doc.setTextColor(30, 41, 59);
+          let xx = m + 2;
+          tds.slice(0, 7).forEach((txt, i) => {
+            const maxChars = Math.max(8, Math.floor(widths[i] * 0.55));
+            const shortTxt = txt.length > maxChars ? txt.slice(0, maxChars - 1) + '…' : txt;
+            doc.text(shortTxt, i >= 4 ? xx + widths[i] - 3 : xx, y + 4.3, { align: i >= 4 ? 'right' : 'left' });
+            xx += widths[i];
+          });
+          y += 6.2;
+        });
+
+        return { doc, filename: `Penyata_Aliran_Tunai_KAFA_${cfg.sessionYear || '2027'}.pdf` };
+      }
+
+      window.__downloadCashflowPdf = function() {
+        const res = buildCashflowPdf();
+        if (!res) { showToast('Gagal menjana PDF Aliran Tunai.'); return; }
+        try {
+          res.doc.save(res.filename);
+          showToast(`Fail ${res.filename} berjaya dimuat turun.`);
         } catch (e) {
           const blobUrl = URL.createObjectURL(res.doc.output('blob'));
           window.open(blobUrl, '_blank', 'noopener,noreferrer');
