@@ -43,6 +43,17 @@
       box-shadow: 0 4px 18px rgba(9, 24, 56, 0.07);
     }
     #mobile-print-stage { display: none; }
+    body.printing-modal #mobile-print-stage {
+      display: block;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: white;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
+    }
     @page { size: auto; margin: 10mm; }
     @media print {
       html, body {
@@ -54,20 +65,28 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      body.printing-modal header,
-      body.printing-modal main,
-      body.printing-modal footer,
-      body.printing-modal [id^="modal-"],
-      body.printing-modal #toast {
+      body.printing-modal > *:not(#mobile-print-stage) {
         display: none !important;
       }
       body.printing-modal #mobile-print-stage {
         display: block !important;
         position: static !important;
+        left: auto !important;
+        top: auto !important;
         width: 100% !important;
         background: white !important;
         overflow: visible !important;
         height: auto !important;
+        opacity: 1 !important;
+        z-index: auto !important;
+        pointer-events: auto !important;
+      }
+      #mobile-print-stage img {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body:not(.printing-modal) header nav,
       body:not(.printing-modal) header button,
@@ -1042,7 +1061,7 @@
       <div id="receipt-printable" class="p-3.5 sm:p-4 bg-white overflow-y-auto flex-1">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b-2 border-dashed border-slate-200 pb-2.5 text-center md:text-left">
           <div class="flex flex-col md:flex-row items-center gap-2.5">
-            <img src="user_uploaded_files/ttl=63d/user_uploaded/image_d16921.jpg" alt="Logo SK Sungai Soi" class="w-11 h-11 object-contain shrink-0" />
+            <img id="rec-school-logo" src="" alt="Logo SK Sungai Soi" class="w-11 h-11 object-contain shrink-0" />
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI</h3>
               <p class="text-[11px] text-slate-500">25150 Kuantan, Pahang Darul Makmur</p>
@@ -1631,7 +1650,7 @@
       </div>
       <div id="statement-printable" class="p-6 bg-white overflow-y-auto flex-1">
         <div class="text-center border-b-2 border-slate-200 pb-4">
-          <img src="user_uploaded_files/ttl=63d/user_uploaded/image_d16921.jpg" alt="Logo SK Sungai Soi" class="w-14 h-14 mx-auto mb-2 object-contain" />
+          <img id="stmt-school-logo" src="" alt="Logo SK Sungai Soi" class="w-14 h-14 mx-auto mb-2 object-contain" />
           <p id="stmt-doc-subtitle" class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Penyata &amp; Rekod Terperinci Bayaran Yuran KAFA Mengikut Kelas — Sesi 2027</p>
           <h3 class="text-lg font-extrabold text-slate-900 mt-1">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI</h3>
           <p class="text-xs text-slate-500">25150 Kuantan, Pahang Darul Makmur &bull; Akaun BIMB: 06019010116001</p>
@@ -5566,7 +5585,12 @@
         const autoPrint = document.getElementById('pm-auto-print') && document.getElementById('pm-auto-print').checked;
         openReceiptModal(newPayment.id);
         if (autoPrint) {
-          setTimeout(() => triggerMobileSafePrint('receipt-printable'), 250);
+          const isMobileAuto = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          if (isMobileAuto) {
+            showToast('Resit dibuka. Tekan "Cetak / Simpan PDF" atau "Muat Turun PDF".');
+          } else {
+            triggerMobileSafePrint('receipt-printable', getReceiptPrintConfig());
+          }
         }
       });
 
@@ -6198,12 +6222,19 @@
         return { doc, filename: `Resit_${size}_${payment.receiptNo}.pdf` };
       }
 
-      document.getElementById('btn-download-receipt-pdf').addEventListener('click', () => {
+      window.__downloadReceiptPdf = function() {
         const res = buildReceiptPdf(activeReceiptPaymentId);
         if (!res) { showToast('Gagal menjana PDF. Sila guna butang Cetak / Simpan PDF.'); return; }
-        res.doc.save(res.filename);
-        showToast(`Fail ${res.filename} berjaya dimuat turun.`);
-      });
+        try {
+          res.doc.save(res.filename);
+          showToast(`Fail ${res.filename} berjaya dimuat turun.`);
+        } catch (e) {
+          const blobUrl = URL.createObjectURL(res.doc.output('blob'));
+          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      document.getElementById('btn-download-receipt-pdf').addEventListener('click', window.__downloadReceiptPdf);
 
       function renderReceiptToPngBlob(paymentId) {
         return new Promise((resolve) => {
@@ -7455,6 +7486,18 @@
         });
         if (clone.querySelectorAll) {
           clone.querySelectorAll('.no-print, button').forEach(b => b.remove());
+          const fallbackLogo = (typeof state !== 'undefined' && state.settings && state.settings.schoolLogo && state.settings.schoolLogo.startsWith('data:image'))
+            ? state.settings.schoolLogo
+            : (typeof DEFAULT_SCHOOL_LOGO !== 'undefined' ? DEFAULT_SCHOOL_LOGO : '');
+          clone.querySelectorAll('img').forEach(img => {
+            img.setAttribute('loading', 'eager');
+            img.setAttribute('decoding', 'sync');
+            img.classList.remove('hidden', 'opacity-0');
+            const s = img.getAttribute('src') || '';
+            if ((!s || !s.startsWith('data:image')) && fallbackLogo) {
+              img.setAttribute('src', fallbackLogo);
+            }
+          });
         }
         return clone.innerHTML;
       }
@@ -7507,52 +7550,38 @@
         }
 
         let printed = false;
-        let beforePrintFired = false;
-        const onBeforePrint = () => { beforePrintFired = true; };
-        window.addEventListener('beforeprint', onBeforePrint, { once: true });
-        const t0 = Date.now();
-        try {
-          if (typeof window.print === 'function') {
+        const ua = navigator.userAgent || '';
+        const isInAppWebView = /FBAN|FBAV|Instagram|Line|MicroMessenger|wv/i.test(ua);
+        if (!isInAppWebView && typeof window.print === 'function') {
+          try {
             window.print();
             printed = true;
+          } catch (err) {
+            printed = false;
           }
-        } catch (err) {
-          printed = false;
-        }
-        window.removeEventListener('beforeprint', onBeforePrint);
-        const elapsed = Date.now() - t0;
-        const isMobileDev = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        if (printed && isMobileDev && !beforePrintFired && elapsed < 35) {
-          // iOS/Android in-app WebView sering mengabaikan window.print() tanpa ralat
-          printed = false;
-        }
-        if (!printed && stage && stage.innerHTML) {
-          try {
-            const w = window.open('', '_blank', 'width=900,height=700');
-            if (w) {
-              const dynRule = (document.getElementById('dynamic-print-page-style') || {}).textContent || '';
-              w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>Cetakan KAFA SK Sungai Soi</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;}</style></head><body>${stage.innerHTML}<script>setTimeout(function(){window.focus();window.print();},500);<\/script></body></html>`);
-              w.document.close();
-              printed = true;
-            }
-          } catch (e2) {}
         }
         if (!printed) {
-          if (sourceElId === 'statement-printable' && typeof window.__downloadStatementPdf === 'function') {
+          if (sourceElId === 'receipt-printable' && typeof window.__downloadReceiptPdf === 'function') {
+            window.__downloadReceiptPdf();
+          } else if (sourceElId === 'statement-printable' && typeof window.__downloadStatementPdf === 'function') {
             window.__downloadStatementPdf();
           } else if (sourceElId === 'periodic-report-printable' && typeof window.__downloadPeriodicPdf === 'function') {
             window.__downloadPeriodicPdf();
           } else {
-            showToast('Pelayar menyekat cetakan. Sila guna butang Simpan PDF.');
+            showToast('Pelayar telefon menyekat cetakan automatik. Sila guna butang Muat Turun / Simpan PDF.');
           }
+          if (stage) { stage.innerHTML = ''; stage.className = ''; }
+          document.body.classList.remove('printing-modal');
+          return;
         }
-        setTimeout(() => {
+        if (window.__printCleanupTimer) clearTimeout(window.__printCleanupTimer);
+        window.__printCleanupTimer = setTimeout(() => {
           if (document.body.classList.contains('printing-modal')) {
             const stg = document.getElementById('mobile-print-stage');
             if (stg) { stg.innerHTML = ''; stg.className = ''; }
             document.body.classList.remove('printing-modal');
           }
-        }, 2500);
+        }, 120000);
       }
 
       function buildClassStatementPdf() {
@@ -8049,6 +8078,8 @@
         if (stmtLogoEl) stmtLogoEl.src = validLogo;
         const prLogoEl = document.getElementById('pr-school-logo');
         if (prLogoEl) prLogoEl.src = validLogo;
+        const recLogoEl = document.getElementById('rec-school-logo');
+        if (recLogoEl) recLogoEl.src = validLogo;
         const jawiEl = document.getElementById('hdr-school-jawi');
         if (jawiEl) jawiEl.textContent = cfg.schoolJawi || DEFAULT_SETTINGS.schoolJawi;
         const nameEl = document.getElementById('hdr-school-name');
