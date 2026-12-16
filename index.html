@@ -8201,7 +8201,11 @@
       });
 
       function getTeacherPin() {
-        try { return (localStorage.getItem(PIN_KEY) || '').trim() || '2027'; } catch (e) { return '2027'; }
+        try {
+          const saved = (localStorage.getItem(PIN_KEY) || '').trim();
+          if (!saved || saved === '2027') return 'Soi2003';
+          return saved;
+        } catch (e) { return 'Soi2003'; }
       }
 
       let pendingSchoolLogoData = '';
