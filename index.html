@@ -3324,37 +3324,69 @@
           let unallocated = Math.max(0, Math.round((feePaid - matchedSum) * 100) / 100);
           overpaymentCredit = unallocated;
 
-          // Sentiasa potong lebihan bayaran secara automatik: baki pendaftaran dahulu, kemudian bulan-bulan seterusnya (Feb → Nov)
+          // Sentiasa potong lebihan bayaran secara automatik ke bulan-bulan seterusnya!
+          // Jika resit lebihan datang daripada bayaran bulanan (atau ada label 'lebihan'/'kredit bulan'), potong BULAN SETERUSNYA dahulu.
           if (unallocated > 0.01) {
-            const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
-            let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
-            if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
-            if (unallocated >= remRegNeed - 0.01 && unmatchedReg.length > 0) {
-              unmatchedReg.forEach(f => matchedSet.add(f.id));
-              unallocated = Math.max(0, Math.round((unallocated - remRegNeed) * 100) / 100);
-            } else if (unallocated > 0.01 && unmatchedReg.length > 0) {
-              const regPart = Math.min(remRegNeed, unallocated);
-              extraRegCredit = regPart;
-              unallocated = Math.max(0, Math.round((unallocated - regPart) * 100) / 100);
-            }
-            // Potong lebihan terus daripada yuran bulan-bulan seterusnya mengikut urutan bulan
-            const sortedMonthly = [...monthlyAll].sort((a, b) => getMonthIndex(a) - getMonthIndex(b));
-            sortedMonthly.forEach(f => {
-              const cost = Number(f.amount || 15);
-              if (!matchedSet.has(f.id) && unallocated >= cost - 0.01) {
-                matchedSet.add(f.id);
-                autoCoveredMonthIds.add(f.id);
-                autoCoveredMonthLabels.push(f.name || 'Bulan');
-                unallocated = Math.max(0, Math.round((unallocated - cost) * 100) / 100);
-              }
+            const hasExplicitLebihanOrMonthlyOnly = stuPayments.some(p => {
+              const items = Array.isArray(p.items) ? p.items : [];
+              if (!items.length) return false;
+              const lbls = items.map(cleanFeeLabel);
+              const hasMonthly = monthlyAll.some(f => lbls.includes(String(f.name || '').trim().toLowerCase()));
+              const hasLebihanLbl = lbls.some(l => /lebihan|kredit bulan/.test(l));
+              const hasReg = regAll.some(f => lbls.includes(String(f.name || '').trim().toLowerCase())) || lbls.some(l => /jumlah pendaftaran|bayaran penuh/.test(l));
+              return hasLebihanLbl || (hasMonthly && !hasReg);
             });
-            // Lebihan separa yang masih berbaki menjadi kredit untuk bulan belum lunas berikutnya
-            const remainingUnpaidMonths = sortedMonthly.filter(f => !matchedSet.has(f.id));
-            if (unallocated > 0.01) {
-              if (remainingUnpaidMonths.length > 0) {
-                extraMonthlyCredit = unallocated;
-              } else {
-                carriedCredit = unallocated;
+
+            const sortedMonthly = [...monthlyAll].sort((a, b) => getMonthIndex(a) - getMonthIndex(b));
+            const applyToMonths = () => {
+              sortedMonthly.forEach(f => {
+                const cost = Number(f.amount || 15);
+                if (!matchedSet.has(f.id) && unallocated >= cost - 0.01) {
+                  matchedSet.add(f.id);
+                  autoCoveredMonthIds.add(f.id);
+                  autoCoveredMonthLabels.push(f.name || 'Bulan');
+                  unallocated = Math.max(0, Math.round((unallocated - cost) * 100) / 100);
+                }
+              });
+            };
+            const applyToReg = () => {
+              const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
+              let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
+              if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
+              if (unallocated >= remRegNeed - 0.01 && unmatchedReg.length > 0) {
+                unmatchedReg.forEach(f => matchedSet.add(f.id));
+                unallocated = Math.max(0, Math.round((unallocated - remRegNeed) * 100) / 100);
+              } else if (unallocated > 0.01 && unmatchedReg.length > 0) {
+                const regPart = Math.min(remRegNeed, unallocated);
+                extraRegCredit = regPart;
+                unallocated = Math.max(0, Math.round((unallocated - regPart) * 100) / 100);
+              }
+            };
+
+            if (hasExplicitLebihanOrMonthlyOnly) {
+              // Keutamaan: terus potong bulan-bulan seterusnya dahulu
+              applyToMonths();
+              const remainingUnpaidMonths = sortedMonthly.filter(f => !matchedSet.has(f.id));
+              if (unallocated > 0.01) {
+                if (remainingUnpaidMonths.length > 0) {
+                  extraMonthlyCredit = unallocated;
+                  unallocated = 0;
+                } else {
+                  applyToReg();
+                  if (unallocated > 0.01) carriedCredit = unallocated;
+                }
+              }
+            } else {
+              // Lump-sum / pendaftaran: baki pendaftaran dahulu, kemudian bulan-bulan seterusnya
+              applyToReg();
+              applyToMonths();
+              const remainingUnpaidMonths = sortedMonthly.filter(f => !matchedSet.has(f.id));
+              if (unallocated > 0.01) {
+                if (remainingUnpaidMonths.length > 0) {
+                  extraMonthlyCredit = unallocated;
+                } else {
+                  carriedCredit = unallocated;
+                }
               }
             }
           }
