@@ -3242,7 +3242,12 @@
         const paid = Math.round(getStudentPaid(student.id) * 100) / 100;
         const activeMonth = getBillingMonthLimit();
         const stuPayments = state.payments.filter(p => String(p.studentId) === String(student.id));
-        const rawPaidItems = stuPayments.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x || '').trim()).filter(Boolean);
+        const normPayItems = (p) => {
+          if (Array.isArray(p.items) && p.items.length) return p.items;
+          if (typeof p.items === 'string' && p.items.trim()) return p.items.split(',').map(x => x.trim()).filter(Boolean);
+          return [p.note || ''];
+        };
+        const rawPaidItems = stuPayments.flatMap(normPayItems).map(x => String(x || '').trim()).filter(Boolean);
         const cleanFeeLabel = (str) => String(str || '')
           .replace(/\s*\((?:RM\s*)?\d+(?:\.\d{1,2})?\)\s*$/i, '')
           .replace(/\s*=\s*RM\s*\d+(?:\.\d{1,2})?\)?/i, '')
@@ -3259,11 +3264,14 @@
         const monthlyTotal = Math.round(monthlyAll.reduce((s, f) => s + Number(f.amount || 0), 0) * 100) / 100;
 
         // Calculate optional/ad-hoc item amounts (e.g., Buku Tulis KAFA or custom items) that are NOT in feeItems
+        const OVERPAY_LABEL_RE = /lebihan|lebih\s*bayar|bayaran\s*lebih|\bkredit\b|bawa\s*(?:ke\s*)?(?:depan|hadapan|bulan)|potong\s*bulan|tolak\s*bulan|bayaran\s*awal|pendahuluan|\badvance\b/i;
         let optionalPaid = 0;
         const feeNameSet = new Set(feeItems.map(f => String(f.name || '').trim().toLowerCase()));
         let hasUnitemizedPayment = false;
         stuPayments.forEach(p => {
-          const items = Array.isArray(p.items) && p.items.length ? p.items : [];
+          const items = (Array.isArray(p.items) && p.items.length)
+            ? p.items
+            : ((typeof p.items === 'string' && p.items.trim()) ? p.items.split(',').map(x => x.trim()).filter(Boolean) : []);
           if (items.length === 0) {
             hasUnitemizedPayment = true;
             return;
@@ -3275,7 +3283,7 @@
               const fn = String(f.name || '').trim().toLowerCase();
               return cLbl === fn || (f.category === 'Buku' && f.isBukuTeks && (cLbl === 'buku teks' || cLbl === 'buku teks kafa'));
             });
-            if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan|lebihan|kredit bulan|kredit dibawa|potongan deposit/i.test(cLbl)) {
+            if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan|potongan deposit|yuran bulanan/i.test(cLbl) || OVERPAY_LABEL_RE.test(cLbl)) {
               matchedAnyInReceipt = true;
             } else {
               // Extract price from optional/custom item (e.g., Buku Tulis KAFA ... = RM 5.00 or Baju (RM 30.00))
@@ -3335,7 +3343,7 @@
               if (!items.length) return false;
               const lbls = items.map(cleanFeeLabel);
               const hasMonthly = monthlyAll.some(f => lbls.includes(String(f.name || '').trim().toLowerCase()));
-              const hasLebihanLbl = lbls.some(l => /lebihan|kredit bulan/.test(l));
+              const hasLebihanLbl = lbls.some(l => OVERPAY_LABEL_RE.test(l));
               const hasReg = regAll.some(f => lbls.includes(String(f.name || '').trim().toLowerCase())) || lbls.some(l => /jumlah pendaftaran|bayaran penuh/.test(l));
               return hasLebihanLbl || (hasMonthly && !hasReg);
             });
@@ -4043,6 +4051,7 @@
               <td class="py-3.5 px-4 text-right">
                 <div class="font-bold ${st.balance > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatRM(st.balance)}</div>
                 <div class="text-[11px] font-medium text-sky-700">Baki Bulanan: ${formatRM(Math.max(0, st.monthlyTotal - st.monthlyPaid))}</div>
+                ${st.extraMonthlyCredit > 0.01 ? `<div class="text-[10px] font-bold text-teal-700">Kredit Lebihan: -${formatRM(st.extraMonthlyCredit)}</div>` : ''}
               </td>
               <td class="py-3.5 px-4 text-center">${badge}</td>
               <td class="py-3.5 px-4 text-right whitespace-nowrap">
@@ -4446,6 +4455,9 @@
         }
         if (st.carriedCredit > 0.01) {
           creditChips.push(`<span class="px-2.5 py-0.5 rounded-full font-bold bg-teal-200 text-teal-900">Baki Kredit: ${formatRM(st.carriedCredit)}</span>`);
+        }
+        if (st.optionalPaid > 0.01) {
+          creditChips.push(`<span class="px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-900" title="Jumlah item pilihan/tambahan (cth. Buku Tulis KAFA) tidak dipotong ke yuran bulanan">Pilihan/Tambahan: ${formatRM(st.optionalPaid)}</span>`);
         }
         flagsEl.innerHTML = `
           <span class="px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">${student.isNewStudent ? 'Pelajar Baru' : 'Pelajar Lama'}</span>
