@@ -1008,6 +1008,7 @@
               <div>
                 <label for="pm-amount" class="block text-[11px] font-semibold text-slate-700 mb-1">Jumlah Bayaran (RM)</label>
                 <input id="pm-amount" type="number" step="0.01" min="0.50" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+                <div id="pm-overpay-preview" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-[10px] font-semibold text-teal-800 leading-snug"></div>
               </div>
               <div>
                 <label for="pm-method" class="block text-[11px] font-semibold text-slate-700 mb-1">Kaedah Bayaran</label>
@@ -3177,9 +3178,10 @@
       }
 
       function getOptionalExerciseBooksForStudent(student) {
-        return state.fees.filter(f => {
+        return (state.fees || []).filter(f => {
+          if (f.id === 'buku_tulis_unit') return false;
           const matchYear = f.years === 'ALL' || Number(f.years) === Number(student.year);
-          return matchYear && f.category === 'Tambahan' && !student.includeExerciseBooks;
+          return matchYear && (f.category === 'Tambahan' || f.category === 'Pilihan');
         });
       }
 
@@ -3270,7 +3272,7 @@
               const fn = String(f.name || '').trim().toLowerCase();
               return cLbl === fn || (f.category === 'Buku' && f.isBukuTeks && (cLbl === 'buku teks' || cLbl === 'buku teks kafa'));
             });
-            if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan/i.test(cLbl)) {
+            if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan|lebihan|kredit bulan|kredit dibawa|potongan deposit/i.test(cLbl)) {
               matchedAnyInReceipt = true;
             } else {
               // Extract price from optional/custom item (e.g., Buku Tulis KAFA ... = RM 5.00 or Baju (RM 30.00))
@@ -3294,9 +3296,17 @@
         let unpaidItems = [];
         let extraRegCredit = 0;
         let extraMonthlyCredit = 0;
+        let overpaymentCredit = 0;
+        let carriedCredit = 0;
+        const autoCoveredMonthIds = new Set();
+        const autoCoveredMonthLabels = [];
 
         if (total > 0 && feePaid >= total - 0.01 && (hasUnitemizedPayment || hasBulkMonthly || monthlyAll.every(f => cleanPaidLabels.includes(String(f.name || '').trim().toLowerCase())))) {
           paidItems = [...feeItems];
+          if (feePaid > total + 0.01) {
+            carriedCredit = Math.round((feePaid - total) * 100) / 100;
+            overpaymentCredit = carriedCredit;
+          }
         } else {
           // Track exact explicit label matches first
           const matchedSet = new Set();
@@ -3312,9 +3322,10 @@
             matchedSum = Math.max(0, matchedSum - 20);
           }
           let unallocated = Math.max(0, Math.round((feePaid - matchedSum) * 100) / 100);
+          overpaymentCredit = unallocated;
 
-          // Only auto-allocate unallocated fee money when there is an unitemized/lump-sum payment
-          if (unallocated > 0.01 && (hasUnitemizedPayment || matchedSet.size === 0)) {
+          // Sentiasa potong lebihan bayaran secara automatik: baki pendaftaran dahulu, kemudian bulan-bulan seterusnya (Feb → Nov)
+          if (unallocated > 0.01) {
             const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
             let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
             if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
@@ -3326,24 +3337,26 @@
               extraRegCredit = regPart;
               unallocated = Math.max(0, Math.round((unallocated - regPart) * 100) / 100);
             }
-            if (unallocated >= 14.99) {
-              monthlyAll.forEach(f => {
-                const cost = Number(f.amount || 15);
-                if (!matchedSet.has(f.id) && unallocated >= cost - 0.01) {
-                  matchedSet.add(f.id);
-                  unallocated = Math.max(0, Math.round((unallocated - cost) * 100) / 100);
-                }
-              });
-            }
+            // Potong lebihan terus daripada yuran bulan-bulan seterusnya mengikut urutan bulan
+            const sortedMonthly = [...monthlyAll].sort((a, b) => getMonthIndex(a) - getMonthIndex(b));
+            sortedMonthly.forEach(f => {
+              const cost = Number(f.amount || 15);
+              if (!matchedSet.has(f.id) && unallocated >= cost - 0.01) {
+                matchedSet.add(f.id);
+                autoCoveredMonthIds.add(f.id);
+                autoCoveredMonthLabels.push(f.name || 'Bulan');
+                unallocated = Math.max(0, Math.round((unallocated - cost) * 100) / 100);
+              }
+            });
+            // Lebihan separa yang masih berbaki menjadi kredit untuk bulan belum lunas berikutnya
+            const remainingUnpaidMonths = sortedMonthly.filter(f => !matchedSet.has(f.id));
             if (unallocated > 0.01) {
-              extraMonthlyCredit = unallocated;
+              if (remainingUnpaidMonths.length > 0) {
+                extraMonthlyCredit = unallocated;
+              } else {
+                carriedCredit = unallocated;
+              }
             }
-          } else if (unallocated > 0.01) {
-            // Itemized receipt with partial/extra amount: credit toward remaining registration balance ONLY (never auto-credit monthly fees unless unitemized)
-            const unmatchedReg = regAll.filter(f => !matchedSet.has(f.id));
-            let remRegNeed = unmatchedReg.reduce((s, f) => s + Number(f.amount || 0), 0);
-            if (student.depositPaid && !regAll.some(f => matchedSet.has(f.id))) remRegNeed = Math.max(0, remRegNeed - 20);
-            extraRegCredit = Math.min(remRegNeed, unallocated);
           }
 
           feeItems.forEach(f => {
@@ -3375,8 +3388,17 @@
         if (balance <= 0.01) status = 'LUNAS';
         else if (paid > 0) status = 'SEBAHAGIAN';
 
+        const nextUnpaidMonth = monthlyAll.filter(f => !paidSet.has(f.id)).sort((a, b) => getMonthIndex(a) - getMonthIndex(b))[0] || null;
         return {
-          st: { total, paid, feePaid, optionalPaid, balance, annualBalance, regTotal, regPaid, regBalance, monthlyTotal, monthlyPaid, monthlyDueBalance, activeMonth, status },
+          st: {
+            total, paid, feePaid, optionalPaid, balance, annualBalance,
+            regTotal, regPaid, regBalance, monthlyTotal, monthlyPaid, monthlyDueBalance,
+            activeMonth, status,
+            extraRegCredit, extraMonthlyCredit, overpaymentCredit, carriedCredit,
+            autoCoveredMonthIds: [...autoCoveredMonthIds],
+            autoCoveredMonthLabels,
+            nextUnpaidMonthName: nextUnpaidMonth ? nextUnpaidMonth.name : ''
+          },
           paidItems,
           unpaidItems,
           regAll,
@@ -4141,6 +4163,8 @@
                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
                       <span class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 whitespace-nowrap">Baki: <strong class="${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></span>
                       <span class="px-2 py-1 rounded-lg bg-sky-50/70 border border-sky-200/80 text-slate-600 whitespace-nowrap">Bulanan: <strong class="text-sky-700">${formatRM(Math.max(0, st.monthlyTotal - st.monthlyPaid))}</strong></span>
+                      ${(st.extraMonthlyCredit > 0.01 || st.carriedCredit > 0.01) ? `<span class="px-2 py-1 rounded-lg bg-teal-50 border border-teal-300 text-teal-800 font-semibold whitespace-nowrap">Kredit Lebihan: <strong>${formatRM((st.extraMonthlyCredit || 0) + (st.carriedCredit || 0))}</strong></span>` : ''}
+                      ${(st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) ? `<span class="px-2 py-1 rounded-lg bg-teal-50/70 border border-teal-200 text-teal-700 text-[10px] font-semibold whitespace-nowrap" title="Dipotong automatik daripada lebihan bayaran">Potong Lebihan: ${st.autoCoveredMonthLabels.length} bln</span>` : ''}
                     </div>
                     <div class="flex items-center justify-between sm:justify-end gap-2">
                       <button type="button" data-pay-student="${s.id}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap cursor-pointer shadow-xs">Rekod Bayaran &rarr;</button>
@@ -4378,9 +4402,21 @@
         if (customWrap) customWrap.innerHTML = '';
 
         const flagsEl = document.getElementById('pm-student-flags');
+        const creditChips = [];
+        if (st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) {
+          creditChips.push(`<span class="px-2.5 py-0.5 rounded-full font-bold bg-teal-100 text-teal-800">Potong Lebihan: ${st.autoCoveredMonthLabels.length} bulan</span>`);
+        }
+        if (st.extraMonthlyCredit > 0.01) {
+          creditChips.push(`<span class="px-2.5 py-0.5 rounded-full font-bold bg-teal-100 text-teal-800">Kredit ${formatRM(st.extraMonthlyCredit)} → ${st.nextUnpaidMonthName || 'Bulan Seterusnya'}</span>`);
+        }
+        if (st.carriedCredit > 0.01) {
+          creditChips.push(`<span class="px-2.5 py-0.5 rounded-full font-bold bg-teal-200 text-teal-900">Baki Kredit: ${formatRM(st.carriedCredit)}</span>`);
+        }
         flagsEl.innerHTML = `
           <span class="px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-700">${student.isNewStudent ? 'Pelajar Baru' : 'Pelajar Lama'}</span>
           <span class="px-2.5 py-0.5 rounded-full font-semibold ${student.includeTextbooks ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-500'}">${student.includeTextbooks ? 'Dengan Buku Teks' : 'Tanpa Buku Teks'}</span>
+          ${student.depositPaid ? '<span class="px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-800">Deposit -RM20</span>' : ''}
+          ${creditChips.join('')}
         `;
         const depToggle = document.getElementById('pm-deposit-toggle');
         const depBadge = document.getElementById('pm-deposit-badge');
@@ -4413,24 +4449,33 @@
           `;
         }).join('');
 
+        const autoCoveredSet = new Set(st.autoCoveredMonthIds || []);
+        const nextUnpaidM = breakdown.monthlyAll.filter(f => !paidIds.has(f.id)).sort((a, b) => getMonthIndex(a) - getMonthIndex(b))[0] || null;
         const renderMonthRows = breakdown.monthlyAll.map(f => {
           const isPaid = paidIds.has(f.id);
+          const isAutoCovered = isPaid && autoCoveredSet.has(f.id);
+          const isPartialCredit = !isPaid && nextUnpaidM && nextUnpaidM.id === f.id && st.extraMonthlyCredit > 0.01;
+          const effCost = isPartialCredit ? Math.max(0, Math.round((Number(f.amount || 0) - st.extraMonthlyCredit) * 100) / 100) : Number(f.amount || 0);
           const mIdx = getMonthIndex(f);
           const isDue = !isPaid && mIdx <= activeMonth;
           const shortMonth = String(f.name || '').replace(/Yuran Bulanan\s*/i, '').replace(/\s*2027/i, '').trim();
-          const badge = isPaid
-            ? '<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">&#10003; Dibayar</span>'
-            : (isDue
-              ? '<span class="px-1 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">Tertunggak</span>'
-              : '<span class="px-1 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-medium">Akan Datang</span>');
+          const badge = isAutoCovered
+            ? '<span class="px-1 py-0.5 rounded bg-teal-100 text-teal-800 text-[9px] font-bold">&#10003; Potong Lebihan</span>'
+            : (isPaid
+              ? '<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">&#10003; Dibayar</span>'
+              : (isPartialCredit
+                ? `<span class="px-1 py-0.5 rounded bg-teal-100 text-teal-800 text-[9px] font-bold">Kredit -${formatRM(st.extraMonthlyCredit)}</span>`
+                : (isDue
+                  ? '<span class="px-1 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">Tertunggak</span>'
+                  : '<span class="px-1 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-medium">Akan Datang</span>')));
           return `
-            <label class="flex flex-col justify-between gap-1 p-1.5 rounded-lg border ${isPaid ? 'border-emerald-200 bg-emerald-50/50' : (isDue ? 'border-rose-200 bg-rose-50/40 hover:bg-rose-50' : 'border-slate-200 hover:bg-slate-50')} cursor-pointer text-[11px]" title="${f.name}">
+            <label class="flex flex-col justify-between gap-1 p-1.5 rounded-lg border ${isAutoCovered ? 'border-teal-300 bg-teal-50/70' : (isPaid ? 'border-emerald-200 bg-emerald-50/50' : (isPartialCredit ? 'border-teal-300 bg-teal-50/40' : (isDue ? 'border-rose-200 bg-rose-50/40 hover:bg-rose-50' : 'border-slate-200 hover:bg-slate-50')))} cursor-pointer text-[11px]" title="${f.name}">
               <div class="flex items-center justify-between gap-1">
                 <span class="flex items-center gap-1.5 min-w-0">
-                  <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check pm-month-check ${isDue ? 'pm-due-month' : ''} rounded text-emerald-600 focus:ring-emerald-500 shrink-0" data-label="${f.name}" data-cost="${f.amount}" />
+                  <input type="checkbox" ${isPaid ? 'disabled' : ''} class="pm-item-check pm-month-check ${isDue ? 'pm-due-month' : ''} rounded text-emerald-600 focus:ring-emerald-500 shrink-0" data-label="${f.name}" data-cost="${effCost.toFixed(2)}" />
                   <span class="font-bold truncate ${isPaid ? 'text-emerald-800 line-through' : 'text-slate-800'}">${shortMonth}</span>
                 </span>
-                <span class="font-bold ${isPaid ? 'text-emerald-700' : 'text-slate-800'} shrink-0">${formatRM(f.amount)}</span>
+                <span class="font-bold ${isPaid ? 'text-emerald-700' : (isPartialCredit ? 'text-teal-800' : 'text-slate-800')} shrink-0">${formatRM(effCost)}</span>
               </div>
               <div class="flex justify-end">${badge}</div>
             </label>
@@ -4438,7 +4483,27 @@
         }).join('');
 
         const optBooks = getOptionalExerciseBooksForStudent(student);
+        const stuPaysForOpt = (state.payments || []).filter(p => String(p.studentId) === String(student.id));
+        const optPaidLabels = stuPaysForOpt.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x || '').replace(/\s*\((?:RM\s*)?[\d.,]+\)\s*$/i, '').trim().toLowerCase());
+        const renderCustomOptRows = optBooks.map(f => {
+          const fnameLow = String(f.name || '').trim().toLowerCase();
+          const isOptPaid = paidIds.has(f.id) || optPaidLabels.some(lbl => lbl === fnameLow);
+          return `
+            <label class="flex items-center justify-between gap-2 p-2 rounded-lg border ${isOptPaid ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/40 hover:bg-amber-50'} cursor-pointer text-xs">
+              <span class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" ${isOptPaid ? 'disabled' : ''} class="pm-item-check pm-opt-check rounded text-amber-600 focus:ring-amber-500 shrink-0" data-label="${f.name}" data-cost="${Number(f.amount || 0).toFixed(2)}" />
+                <span class="font-semibold truncate ${isOptPaid ? 'text-emerald-800 line-through' : 'text-slate-800'}" title="${f.name}">${f.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold shrink-0">Tambahan</span>
+              </span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                ${isOptPaid ? '<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">&#10003; Dibayar</span>' : ''}
+                <span class="font-bold ${isOptPaid ? 'text-emerald-700' : 'text-amber-900'}">${formatRM(f.amount)}</span>
+              </span>
+            </label>
+          `;
+        }).join('');
         const renderOptRows = `
+          ${renderCustomOptRows ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-1.5">${renderCustomOptRows}</div>` : ''}
           <div class="flex items-center justify-between p-2.5 rounded-lg border border-amber-200 bg-amber-50/40 text-xs gap-2">
             <div>
               <span class="font-semibold text-slate-800 block">Buku Tulis KAFA (Pilihan)</span>
@@ -4560,7 +4625,19 @@
         document.getElementById('rec-guardian').textContent = student ? student.guardian : '-';
         document.getElementById('rec-method').textContent = payment.method;
         document.getElementById('rec-amount').textContent = formatRM(payment.amount);
-        document.getElementById('rec-balance').textContent = formatRM(st.balance);
+        const creditInfoParts = [];
+        if (st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) {
+          creditInfoParts.push(`Lebihan potong: ${st.autoCoveredMonthLabels.join(', ')}`);
+        }
+        if (st.extraMonthlyCredit > 0.01) {
+          creditInfoParts.push(`Kredit ${formatRM(st.extraMonthlyCredit)} → ${st.nextUnpaidMonthName || 'bulan seterusnya'}`);
+        }
+        if (st.carriedCredit > 0.01) {
+          creditInfoParts.push(`Baki kredit dibawa ke hadapan: ${formatRM(st.carriedCredit)}`);
+        }
+        document.getElementById('rec-balance').textContent = creditInfoParts.length
+          ? `${formatRM(st.balance)} (${creditInfoParts.join(' • ')})`
+          : formatRM(st.balance);
         const recPhoneEl = document.getElementById('rec-wa-phone');
         if (recPhoneEl) recPhoneEl.value = (student && student.phone && student.phone !== '-') ? student.phone : '';
 
@@ -4580,7 +4657,7 @@
         }).join('');
 
 
-        document.body.classList.add('printing-modal');
+        document.body.classList.remove('printing-modal');
         const recPrEl = document.getElementById('receipt-printable');
         const stmtPrEl = document.getElementById('statement-printable');
         if (recPrEl) recPrEl.classList.add('print-active');
@@ -5468,6 +5545,30 @@
         if (checked.length > 0 || btQty > 0 || customSum > 0) {
           document.getElementById('pm-amount').value = sum.toFixed(2);
         }
+        updatePmOverpayPreview();
+      }
+
+      function updatePmOverpayPreview() {
+        const box = document.getElementById('pm-overpay-preview');
+        if (!box) return;
+        const checked = [...document.querySelectorAll('.pm-item-check:checked')];
+        const btQty = Math.max(0, parseInt((document.getElementById('pm-bt-qty') || {}).value || '0', 10) || 0);
+        const customSum = [...document.querySelectorAll('.pm-custom-cost')].reduce((acc, el) => acc + Math.max(0, parseFloat(el.value || '0') || 0), 0);
+        const pmStu = state.students.find(s => s.id === (document.getElementById('pm-student-id') || {}).value);
+        const hasCheckedReg = checked.some(el => el.classList.contains('pm-reg-check'));
+        const pmSt = pmStu ? getStudentStatus(pmStu) : null;
+        let regDiscount = 0;
+        if (pmStu && pmStu.depositPaid && hasCheckedReg && pmSt && pmSt.regPaid === 0) regDiscount = 20;
+        const selectedTotal = Math.max(0, checked.reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0) - regDiscount) + (btQty * 1.00) + customSum;
+        const entered = parseFloat((document.getElementById('pm-amount') || {}).value || '0') || 0;
+        const excess = Math.round((entered - selectedTotal) * 100) / 100;
+        if (excess > 0.01 && (checked.length > 0 || selectedTotal > 0)) {
+          box.textContent = `Lebihan bayaran ${formatRM(excess)} dikesan — sistem akan potong automatik daripada bulan seterusnya.`;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+          box.textContent = '';
+        }
       }
 
       document.getElementById('btn-pm-add-custom').addEventListener('click', () => {
@@ -5512,6 +5613,8 @@
       });
 
       document.getElementById('pm-items-checklist').addEventListener('change', recalcPmAmount);
+      const pmAmtEl = document.getElementById('pm-amount');
+      if (pmAmtEl) pmAmtEl.addEventListener('input', updatePmOverpayPreview);
       document.getElementById('pm-items-checklist').addEventListener('input', (e) => {
         if (e.target && e.target.id === 'pm-bt-qty') recalcPmAmount();
       });
@@ -5561,6 +5664,18 @@
             checkedLabels.push(`${cName} (${formatRM(cCost)})`);
           }
         });
+        const checkedOnlyTotal = [...document.querySelectorAll('.pm-item-check:checked')].reduce((acc, el) => acc + Number(el.dataset.cost || 0), 0);
+        const regDiscSubmit = (pmStuObj && pmStuObj.depositPaid && hasRegChecked && pmStNow && pmStNow.regPaid === 0) ? 20 : 0;
+        const customTotalSubmit = [...document.querySelectorAll('.pm-custom-row')].reduce((acc, row) => {
+          const cName = (row.querySelector('.pm-custom-name') || {}).value.trim();
+          const cCost = parseFloat((row.querySelector('.pm-custom-cost') || {}).value || '0');
+          return (cName && !isNaN(cCost) && cCost > 0) ? acc + cCost : acc;
+        }, 0);
+        const expectedSelTotal = Math.max(0, checkedOnlyTotal - regDiscSubmit) + (pmBtQty * 1.00) + customTotalSubmit;
+        const excessSubmit = Math.round((amount - expectedSelTotal) * 100) / 100;
+        if (excessSubmit > 0.01 && expectedSelTotal > 0) {
+          checkedLabels.push(`Lebihan Bayaran / Kredit Bulan Seterusnya (${formatRM(excessSubmit)})`);
+        }
         const note = document.getElementById('pm-ref').value.trim();
         const uniqCode = String(Date.now()).slice(-4) + Math.floor(10 + Math.random() * 89);
         const newPayment = {
@@ -6872,14 +6987,22 @@
 
         const monthGridHtml = monthlyAll.map(f => {
           const isPaid = paidSetParent.has(f.id);
+          const autoCovSetP = new Set(st.autoCoveredMonthIds || []);
+          const nextUnpaidMP = breakdown.monthlyAll.filter(x => !paidSetParent.has(x.id)).sort((a, b) => getMonthIndex(a) - getMonthIndex(b))[0] || null;
+          const isAutoCovP = isPaid && autoCovSetP.has(f.id);
+          const isPartCredP = !isPaid && nextUnpaidMP && nextUnpaidMP.id === f.id && st.extraMonthlyCredit > 0.01;
           const mIdx = getMonthIndex(f);
           const isDue = !isPaid && mIdx <= activeMonth;
           const lbl = shortFeeLabel(f.name);
-          const clsStyle = isPaid
-            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-            : (isDue ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-500');
-          const icon = isPaid ? '&#10003;' : (isDue ? '&#10007;' : '&bull;');
-          const txt = isPaid ? 'Dibayar' : (isDue ? 'Tertunggak' : 'Belum Ditagih');
+          const clsStyle = isAutoCovP
+            ? 'bg-teal-50 border-teal-300 text-teal-800'
+            : (isPaid
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : (isPartCredP
+                ? 'bg-teal-50/70 border-teal-300 text-teal-900'
+                : (isDue ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-500')));
+          const icon = isPaid ? '&#10003;' : (isPartCredP ? '&#9733;' : (isDue ? '&#10007;' : '&bull;'));
+          const txt = isAutoCovP ? 'Potong Lebihan' : (isPaid ? 'Dibayar' : (isPartCredP ? `Kredit -${formatRM(st.extraMonthlyCredit)}` : (isDue ? 'Tertunggak' : 'Belum Ditagih')));
           return `<div class="p-1.5 rounded-lg border text-center ${clsStyle}"><div class="text-[11px] font-bold">${icon} ${lbl}</div><div class="text-[9px]">${txt}</div></div>`;
         }).join('');
 
@@ -6889,6 +7012,12 @@
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">${student.name}</h3>
                 <p class="text-xs text-slate-500">No. KP: ${maskMyKid(student.mykid)} &bull; Kelas: <strong>${student.className}</strong> &bull; Guru Kelas: ${teacher}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${Number(student.year) === 1 || student.isNewStudent ? 'Pelajar Baru' : 'Pelajar Lama'}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${student.includeTextbooks ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-slate-100 text-slate-500'}">${student.includeTextbooks ? 'Dengan Buku Teks' : 'Tanpa Buku Teks'}</span>
+                  ${student.depositPaid ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Deposit -RM20</span>' : ''}
+                  ${(Array.isArray(student.extraFees) && student.extraFees.length > 0) ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">+${student.extraFees.length} Item Tambahan</span>` : ''}
+                </div>
               </div>
               ${statusBadge}
             </div>
@@ -6898,6 +7027,14 @@
               <div><span class="block text-[10px] text-slate-500">Sudah Dibayar</span><strong class="text-xs sm:text-sm text-emerald-700">${formatRM(st.paid)}</strong></div>
               <div><span class="block text-[10px] text-slate-500">Jumlah Tunggakan Semasa</span><strong class="text-xs sm:text-sm ${st.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatRM(st.balance)}</strong></div>
             </div>
+            ${((st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) || st.extraMonthlyCredit > 0.01 || st.carriedCredit > 0.01) ? `
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 text-xs space-y-1">
+                <div class="font-bold flex items-center gap-1.5">&#10003; Rekod Lebihan Bayaran &amp; Kredit Automatik</div>
+                ${(st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) ? `<p>Dipotong automatik ke bulan: <strong>${st.autoCoveredMonthLabels.join(', ')}</strong></p>` : ''}
+                ${st.extraMonthlyCredit > 0.01 ? `<p>Baki kredit separa <strong>${formatRM(st.extraMonthlyCredit)}</strong> akan dipotong daripada <strong>${st.nextUnpaidMonthName || 'bulan seterusnya'}</strong>.</p>` : ''}
+                ${st.carriedCredit > 0.01 ? `<p>Lebihan tahunan dibawa ke hadapan: <strong>${formatRM(st.carriedCredit)}</strong>.</p>` : ''}
+              </div>
+            ` : ''}
 
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
               <div class="flex items-center justify-between text-xs">
@@ -6922,7 +7059,14 @@
                 </div>
                 <div id="parent-fee-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                   ${unpaidItems.length === 0
-                    ? '<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, kesemua yuran pendaftaran dan yuran bulanan telah selesai dijelaskan!</div>'
+                    ? [`<div class="col-span-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-center">&#10003; Alhamdulillah, kesemua yuran pendaftaran dan yuran bulanan telah selesai dijelaskan!</div>`,
+                       ...getOptionalExerciseBooksForStudent(student).map(f => {
+                         const optPays = (state.payments || []).filter(p => String(p.studentId) === String(student.id));
+                         const optLbls = optPays.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x || '').replace(/\s*\((?:RM\s*)?[\d.,]+\)\s*$/i, '').trim().toLowerCase());
+                         const isPaidOpt = paidSetParent.has(f.id) || optLbls.some(l => l === String(f.name || '').trim().toLowerCase());
+                         if (isPaidOpt) return '';
+                         return `<label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200 cursor-pointer transition"><span class="flex items-center gap-2 min-w-0 pr-2"><input type="checkbox" class="parent-fee-check rounded text-amber-600 focus:ring-amber-500" data-name="${f.name}" data-cost="${f.amount}" data-is-reg="0" /><span class="text-slate-800 font-medium truncate">${f.name} <span class="text-[10px] text-amber-700 font-semibold">(Tambahan/Pilihan)</span></span></span><strong class="text-amber-800 shrink-0">${formatRM(f.amount)}</strong></label>`;
+                       })].join('')
                     : [
                         ...dueUnpaidItems.map(f => `
                           <label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-rose-50/50 hover:bg-amber-50 border border-rose-200 cursor-pointer transition">
@@ -6948,6 +7092,15 @@
                             <strong class="text-emerald-700 shrink-0">- RM 20.00</strong>
                           </div>
                         `] : []),
+                        ...getOptionalExerciseBooksForStudent(student).map(f => {
+                          const optPays = (state.payments || []).filter(p => String(p.studentId) === String(student.id));
+                          const optLbls = optPays.flatMap(p => Array.isArray(p.items) ? p.items : [p.note || '']).map(x => String(x || '').replace(/\s*\((?:RM\s*)?[\d.,]+\)\s*$/i, '').trim().toLowerCase());
+                          const isPaidOpt = paidSetParent.has(f.id) || optLbls.some(l => l === String(f.name || '').trim().toLowerCase());
+                          if (isPaidOpt) {
+                            return `<div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-900"><span class="flex items-center gap-2 min-w-0 pr-2"><span class="text-emerald-700 font-bold">&#10003;</span><span class="truncate font-medium">${f.name}</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Tambahan</span></span><strong class="text-emerald-700 shrink-0">${formatRM(f.amount)}</strong></div>`;
+                          }
+                          return `<label class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200 cursor-pointer transition"><span class="flex items-center gap-2 min-w-0 pr-2"><input type="checkbox" class="parent-fee-check rounded text-amber-600 focus:ring-amber-500" data-name="${f.name}" data-cost="${f.amount}" data-is-reg="0" /><span class="text-slate-800 font-medium truncate">${f.name} <span class="text-[10px] text-amber-700 font-semibold">(Tambahan/Pilihan)</span></span></span><strong class="text-amber-800 shrink-0">${formatRM(f.amount)}</strong></label>`;
+                        }),
                         `<div class="col-span-full flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200">
                           <div class="min-w-0">
                             <span class="text-amber-950 font-bold block">Buku Tulis KAFA <span class="text-[10px] font-semibold text-amber-700">(Pilihan Ibu Bapa &bull; RM 1.00 sebiji)</span></span>
@@ -7552,21 +7705,36 @@
         const ua = navigator.userAgent || '';
         const isInAppWebView = /FBAN|FBAV|Instagram|Line|MicroMessenger|wv/i.test(ua);
         const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+        const isAndroid = /Android/i.test(ua);
+        const isMobilePrint = isIOS || isAndroid || isInAppWebView;
 
         const openPdfResultForPrint = (res) => {
           if (!res || !res.doc) return false;
           try {
-            const blobUrl = URL.createObjectURL(res.doc.output('blob'));
+            const pdfBlob = res.doc.output('blob');
+            const blobUrl = URL.createObjectURL(pdfBlob);
             const w = window.open(blobUrl, '_blank');
-            if (!w) res.doc.save(res.filename);
+            if (!w) {
+              res.doc.save(res.filename);
+              showToast(`PDF ${res.filename} dimuat turun. Buka fail tersebut untuk mencetak.`);
+            } else {
+              showToast(isIOS
+                ? 'Paparan PDF dibuka. Tekan ikon Kongsi → Print pada iPhone/iPad.'
+                : 'Paparan PDF dibuka. Tekan ikon 3 titik / Cetak pada telefon Android.');
+            }
+            return true;
           } catch (e) {
-            try { res.doc.save(res.filename); } catch (e2) { return false; }
+            try {
+              res.doc.save(res.filename);
+              showToast(`PDF ${res.filename} dimuat turun. Buka fail tersebut untuk mencetak.`);
+              return true;
+            } catch (e2) {
+              return false;
+            }
           }
-          showToast('Paparan PDF dibuka. Tekan ikon Kongsi / Print pada iPhone untuk mencetak.');
-          return true;
         };
 
-        if (isIOS) {
+        if (isMobilePrint) {
           if (stage) { stage.innerHTML = ''; stage.className = ''; }
           document.body.classList.remove('printing-modal');
           if (sourceElId === 'receipt-printable' && typeof buildReceiptPdf === 'function') {
@@ -7578,14 +7746,15 @@
           } else if (sourceElId === 'cashflow-printable' && typeof buildCashflowPdf === 'function') {
             if (openPdfResultForPrint(buildCashflowPdf())) return;
           }
-          // Fallback untuk halaman lain pada iOS: buka tetingkap bersih yang hanya ada halaman sasaran
+          // Fallback mesra iOS & Android untuk paparan lain: buka tab bersih tanpa cetakan automatik
           if (targetEl) {
             try {
               const cleanHtml = buildPrintableCloneHtml(targetEl);
               const dynRule = (document.getElementById('dynamic-print-page-style') || {}).textContent || '';
               const w = window.open('', '_blank');
               if (w) {
-                w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Cetakan KAFA SK Sungai Soi</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:14px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;}}</style></head><body><div class="no-print mb-4 p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2"><span class="text-xs font-semibold">Paparan Sedia Dicetak</span><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button></div>${cleanHtml}</body></html>`);
+                const schoolTitle = (typeof state !== 'undefined' && state.settings && state.settings.schoolName) ? state.settings.schoolName : 'Cetakan Sistem Yuran KAFA';
+                w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${schoolTitle}</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;} body{padding:0;}}</style></head><body><div class="no-print sticky top-0 z-10 mb-3 p-3 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 shadow-md"><span class="text-xs font-semibold">Paparan Sedia Dicetak (iOS &amp; Android)</span><div class="flex items-center gap-2"><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button><button type="button" onclick="window.close()" class="px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold">Tutup</button></div></div>${cleanHtml}</body></html>`);
                 w.document.close();
                 return;
               }
@@ -8201,7 +8370,11 @@
       });
 
       function getTeacherPin() {
-        try { return (localStorage.getItem(PIN_KEY) || '').trim() || '2027'; } catch (e) { return '2027'; }
+        try {
+          const saved = (localStorage.getItem(PIN_KEY) || '').trim();
+          if (!saved || saved === '2027') return 'Soi2003';
+          return saved;
+        } catch (e) { return 'Soi2003'; }
       }
 
       let pendingSchoolLogoData = '';
