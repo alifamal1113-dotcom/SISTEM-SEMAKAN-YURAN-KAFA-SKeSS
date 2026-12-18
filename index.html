@@ -953,7 +953,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-payment" class="p-2.5 sm:p-3.5 overflow-y-auto lg:overflow-visible space-y-2.5">
+      <form id="form-payment" class="p-2.5 sm:p-3.5 overflow-y-auto flex-1 min-h-0 space-y-2.5">
         <input type="hidden" id="pm-student-id" />
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
           <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/70">
@@ -999,7 +999,7 @@
                 Tambah Bayaran
               </button>
             </div>
-            <div id="pm-items-checklist" class="space-y-1.5 max-h-56 lg:max-h-none overflow-y-auto lg:overflow-visible pr-0.5"></div>
+            <div id="pm-items-checklist" class="space-y-1.5 max-h-[50vh] overflow-y-auto pr-1"></div>
             <div id="pm-custom-items" class="space-y-1"></div>
           </div>
 
@@ -3180,8 +3180,11 @@
       function getOptionalExerciseBooksForStudent(student) {
         return (state.fees || []).filter(f => {
           if (f.id === 'buku_tulis_unit') return false;
-          const matchYear = f.years === 'ALL' || Number(f.years) === Number(student.year);
-          return matchYear && (f.category === 'Tambahan' || f.category === 'Pilihan');
+          const yrs = String(f.years || 'ALL').trim().toUpperCase();
+          const stuYr = String(student.year || '').trim();
+          const matchYear = !yrs || yrs === 'ALL' || yrs === 'SEMUA' || yrs === stuYr || yrs.split(',').map(x => x.trim()).includes(stuYr);
+          const cat = String(f.category || '').trim().toLowerCase();
+          return matchYear && (cat === 'tambahan' || cat === 'pilihan');
         });
       }
 
@@ -4577,10 +4580,13 @@
               ${renderMonthRows}
             </div>
           </div>
-          ${optBooks.length > 0 ? `
           <div class="space-y-1 pt-0.5">
+            <div class="flex items-center justify-between bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+              <span class="text-[11px] font-bold text-amber-900">3. Pilihan &amp; Tambahan (Buku Tulis KAFA &amp; Lain-lain)</span>
+              <span class="text-[9px] font-semibold text-amber-700">Pilihan</span>
+            </div>
             ${renderOptRows}
-          </div>` : ''}
+          </div>
         `;
 
         openModal('modal-payment');
