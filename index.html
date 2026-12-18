@@ -2784,7 +2784,7 @@
         isCashflowUnlocked = false;
       try { isTeacherLoggedIn = localStorage.getItem(TEACHER_SESSION_KEY) === 'true'; } catch (e) {}
       const PIN_KEY = 'kafa_sk_sungai_soi_teacher_pin';
-      const MASTER_ADMIN_PASS = '871115035398';
+      const MASTER_ADMIN_PASS = '0707';
       const MASTER_SESSION_KEY = 'kafa_sk_sungai_soi_master_session';
       let isMasterUnlocked = false;
       try { isMasterUnlocked = sessionStorage.getItem(MASTER_SESSION_KEY) === 'true'; } catch (e) {}
@@ -3283,14 +3283,23 @@
               const fn = String(f.name || '').trim().toLowerCase();
               return cLbl === fn || (f.category === 'Buku' && f.isBukuTeks && (cLbl === 'buku teks' || cLbl === 'buku teks kafa'));
             });
+            const isKnownOptionalFee = (state.fees || []).some(f => {
+              const cat = String(f.category || '').trim().toLowerCase();
+              const fn = String(f.name || '').trim().toLowerCase();
+              return (cat === 'tambahan' || cat === 'pilihan') && fn && (cLbl === fn || cLbl.startsWith(fn) || fn.startsWith(cLbl));
+            });
+            const isKnownOptionalKeyword = /buku\s*tulis|\bbaju\b|t-?shirt|\buniform\b|\btudung\b|\bsamping\b|\bfail\b|\blencana\b|tag\s*nama|\bbeg\b|\bstokin\b|\bkasut\b|sumbangan|\bderma\b|\blawatan\b|\bjamuan\b|\bkem\b/i.test(cLbl);
             if (matchesFee || /jumlah pendaftaran|bayaran penuh|feb[–-]nov|10 bulan|potongan deposit|yuran bulanan/i.test(cLbl) || OVERPAY_LABEL_RE.test(cLbl)) {
               matchedAnyInReceipt = true;
-            } else {
-              // Extract price from optional/custom item (e.g., Buku Tulis KAFA ... = RM 5.00 or Baju (RM 30.00))
+            } else if (isKnownOptionalFee || isKnownOptionalKeyword) {
+              // Hanya tolak sebagai item pilihan/tambahan sebenar (cth. Buku Tulis KAFA, Baju, atau item Tambahan/Pilihan dalam Struktur Yuran)
               const eqM = String(rawIt).match(/=\s*RM\s*(\d+(?:\.\d{1,2})?)/i);
               const trM = String(rawIt).match(/\((?:RM\s*)?(\d+(?:\.\d{1,2})?)\)\s*$/i);
               if (eqM) optionalPaid += parseFloat(eqM[1]);
               else if (trM) optionalPaid += parseFloat(trM[1]);
+            } else {
+              // Sebarang label bayaran lain yang tidak disenaraikan sebagai item tambahan dianggap bayaran yuran / lebihan bulan seterusnya
+              matchedAnyInReceipt = true;
             }
           });
           if (!matchedAnyInReceipt && optionalPaid === 0) {
