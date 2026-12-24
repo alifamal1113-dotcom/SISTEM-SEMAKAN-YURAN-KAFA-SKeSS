@@ -3453,16 +3453,28 @@
             if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}), ...data.settings };
             if (logList.length > 0) state.auditLog = logList.slice(0, 100);
             const expList = toList(data.expenses);
-            if (expList.length > 0) {
-              const localExpMap = {};
-              (state.expenses || []).forEach(le => { localExpMap[String(le.id)] = le; });
-              const nowExpTs = Date.now();
-              state.expenses = expList.map(re => {
+            const delExpIds = (typeof getDeletedExpenseIds === 'function') ? getDeletedExpenseIds() : new Set();
+            const localExpMap = {};
+            (state.expenses || []).forEach(le => { if (le && le.id) localExpMap[String(le.id)] = le; });
+            const remoteExpIds = new Set(expList.map(re => String(re.id)));
+            const nowExpTs = Date.now();
+            const mergedExps = expList
+              .filter(re => !delExpIds.has(String(re.id)))
+              .map(re => {
                 const le = localExpMap[String(re.id)];
                 if (le && le.updatedAt && (nowExpTs - le.updatedAt < 60000)) return le;
-                return { ...re, id: String(re.id), jumlah: Number(re.jumlah || 0) };
+                const keepLocalLamp = (le && le.lampiran_resit && re.lampiran_resit && re.lampiran_resit.tooLargeForSheets) ? le.lampiran_resit : re.lampiran_resit;
+                return { ...re, id: String(re.id), jumlah: Number(re.jumlah || 0), lampiran_resit: keepLocalLamp || '' };
+              });
+            // Preserve & auto-push any local expense missing from cloud
+            const localOnlyExps = (state.expenses || []).filter(le => le && le.id && !remoteExpIds.has(String(le.id)) && !delExpIds.has(String(le.id)));
+            if (localOnlyExps.length > 0) {
+              mergedExps.push(...localOnlyExps);
+              localOnlyExps.forEach(le => {
+                sendAtomicOp('saveExpense', (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(le) : le);
               });
             }
+            state.expenses = mergedExps;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             applySettingsToUI();
             renderAll();
@@ -9946,7 +9958,7 @@
             addAudit(`Merekod duit keluar: ${rec.penerima} (${formatRM(rec.jumlah)})`);
           }
           saveState();
-          sendAtomicOp('saveExpense', { ...rec, lampiran_resit: rec.lampiran_resit ? JSON.stringify(rec.lampiran_resit) : '' });
+          sendAtomicOp('saveExpense', (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(rec) : { ...rec, lampiran_resit: rec.lampiran_resit ? JSON.stringify(rec.lampiran_resit) : '' });
           renderAll();
           closeModal('modal-expense');
           showToast(existingId ? 'Rekod duit keluar dikemas kini.' : 'Rekod duit keluar berjaya disimpan.');
@@ -11197,6 +11209,30 @@
       // === PENGESAHAN WAJIB KOD AKSES KHAS GURU (SELEPAS AKSES GLOBAL) ===
       
       // === HELPER SANDARAN GURU YANG MEREKOD BAYARAN ===
+      
+      // === PEMPROSESAN SELAMAT DUIT KELUAR UNTUK GOOGLE SHEETS (HAD 50,000 AKSARA/SEL) ===
+      const DELETED_EXPENSES_KEY = 'kafa_deleted_expense_ids';
+      function getDeletedExpenseIds() {
+        try { return new Set(JSON.parse(localStorage.getItem(DELETED_EXPENSES_KEY) || '[]').map(String)); } catch (e) { return new Set(); }
+      }
+      function markExpenseDeleted(id) {
+        const s = getDeletedExpenseIds();
+        s.add(String(id));
+        try { localStorage.setItem(DELETED_EXPENSES_KEY, JSON.stringify([...s].slice(-100))); } catch (e) {}
+      }
+      function prepareExpenseForCloud(rec) {
+        if (!rec) return rec;
+        let lampStr = '';
+        if (rec.lampiran_resit) {
+          lampStr = (typeof rec.lampiran_resit === 'string') ? rec.lampiran_resit : JSON.stringify(rec.lampiran_resit);
+          if (lampStr.length > 45000) {
+            const nm = (rec.lampiran_resit && rec.lampiran_resit.name) ? rec.lampiran_resit.name : 'Resit';
+            lampStr = JSON.stringify({ name: nm, note: 'Lampiran disimpan setempat (saiz melebihi had Sheets)', tooLargeForSheets: true });
+          }
+        }
+        return { ...rec, lampiran_resit: lampStr };
+      }
+
       const PAYMENT_RECORDERS_KEY = 'kafa_payment_recorders';
       function getPaymentRecordersMap() {
         try { return JSON.parse(localStorage.getItem(PAYMENT_RECORDERS_KEY) || '{}') || {}; } catch (e) { return {}; }
