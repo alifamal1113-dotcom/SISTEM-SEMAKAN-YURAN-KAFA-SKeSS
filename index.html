@@ -9852,7 +9852,7 @@
         if (!ex) return;
         askConfirm('Padam Rekod Duit Keluar', `Anda pasti mahu memadam rekod perbelanjaan "${ex.penerima}" bernilai ${formatRM(ex.jumlah)}?`, () => {
           state.expenses = (state.expenses || []).filter(x => String(x.id) !== String(id));
-          addAudit(`Memadam rekod duit keluar: ${ex.penerima} (${formatRM(ex.jumlah)})`);
+          addAuditLog(`Memadam rekod duit keluar: ${ex.penerima} (${formatRM(ex.jumlah)})`);
           saveState();
           sendAtomicOp('deleteExpense', { id });
           renderAll();
@@ -9947,16 +9947,16 @@
             no_rujukan: document.getElementById('exp-ref').value.trim(),
             catatan: document.getElementById('exp-note').value.trim(),
             lampiran_resit: pendingExpenseAttachment || '',
-            direkod_oleh: document.getElementById('exp-recorded-by').value.trim() || 'Admin KAFA',
+            direkod_oleh: document.getElementById('exp-recorded-by').value.trim() || ((typeof getCurrentRecorderName === 'function') ? getCurrentRecorderName() : '') || 'Admin KAFA',
             updatedAt: Date.now()
           };
           if (!Array.isArray(state.expenses)) state.expenses = [];
           if (existingId) {
             state.expenses = state.expenses.map(x => String(x.id) === String(existingId) ? rec : x);
-            addAudit(`Mengemaskini duit keluar: ${rec.penerima} (${formatRM(rec.jumlah)})`);
+            addAuditLog(`Mengemaskini duit keluar: ${rec.penerima} (${formatRM(rec.jumlah)})`);
           } else {
             state.expenses.push(rec);
-            addAudit(`Merekod duit keluar: ${rec.penerima} (${formatRM(rec.jumlah)})`);
+            addAuditLog(`Merekod duit keluar: ${rec.penerima} (${formatRM(rec.jumlah)})`);
           }
           saveState();
           sendAtomicOp('saveExpense', (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(rec) : { ...rec, lampiran_resit: rec.lampiran_resit ? JSON.stringify(rec.lampiran_resit) : '' });
@@ -10307,7 +10307,7 @@
           });
 
           if (addedCount > 0) {
-            addAudit(`Merekod ${addedCount} bayaran bulanan tetap (${monthLabel} ${y})`);
+            addAuditLog(`Merekod ${addedCount} bayaran bulanan tetap (${monthLabel} ${y})`);
             saveState();
             renderAll();
             showToast(`${addedCount} bayaran bulanan (${monthLabel} ${y}) berjaya direkodkan.`);
