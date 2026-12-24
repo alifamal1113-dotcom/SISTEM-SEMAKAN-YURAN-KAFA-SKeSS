@@ -261,6 +261,9 @@
           <i data-lucide="wallet" class="w-4 h-4 text-emerald-300"></i>
           Tunai &amp; Online
         </button>
+        <button id="btn-active-teacher-chip" type="button" class="teacher-only hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40" title="Klik untuk tukar nama guru aktif">
+          <span id="active-teacher-chip-text">Guru: Belum Dipilih</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -1091,6 +1094,12 @@
               </div>
             </div>
 
+            <div>
+              <label for="pm-recorded-by" class="block text-[11px] font-semibold text-slate-700 mb-1">Direkodkan Oleh (Nama Guru)</label>
+              <input id="pm-recorded-by" type="text" list="pm-recorder-list" autocomplete="off" placeholder="Pilih atau taip nama guru" class="w-full px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+              <datalist id="pm-recorder-list"></datalist>
+            </div>
+
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 leading-snug">
               <span class="font-bold">Akaun Rasmi:</span> BIMB &bull; <span class="font-semibold">KAFA SEK KEB SG SOI</span> &bull; <span class="font-bold">06019010116001</span>
             </div>
@@ -1165,6 +1174,10 @@
           <div class="flex justify-between gap-2">
             <span class="text-slate-500 shrink-0">Kaedah Bayaran:</span>
             <span id="rec-method" class="font-medium text-slate-800 text-right"></span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500 shrink-0">Direkodkan Oleh:</span>
+            <span id="rec-recorded-by" class="font-medium text-emerald-800 text-right truncate"></span>
           </div>
         </div>
 
@@ -1994,6 +2007,11 @@
       <form id="form-teacher-login" onsubmit="if(event){event.preventDefault();} return window.__handleTeacherLogin ? window.__handleTeacherLogin(event) : false;" class="p-5 space-y-4">
         <p class="text-xs text-slate-600">Masukkan PIN Guru untuk membuka Papan Pemuka kutipan, senarai penuh pelajar, dan pengurusan guru kelas.</p>
         <div>
+          <label for="tl-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru (Auto Rekod Resit)</label>
+          <input id="tl-teacher-name" type="text" list="pm-recorder-list" autocomplete="off" placeholder="Pilih atau taip nama guru anda" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
+          <p class="text-[10px] text-slate-500 mt-1">Sistem akan ingat nama anda dan auto-rekod pada setiap resit yang dibuat.</p>
+        </div>
+        <div>
           <label for="tl-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Guru</label>
                     <div class="relative">
             <input id="tl-pin" type="password" required placeholder="Masukkan PIN Guru" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
@@ -2408,6 +2426,10 @@
           </div>
           <textarea id="ep-items" rows="5" placeholder="Cth:&#10;Yuran Bulanan Februari 2027 (RM 15.00)&#10;Buku Tulis KAFA (2 biji x RM1.00 = RM 2.00)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono leading-relaxed"></textarea>
           <p class="text-[10px] text-slate-500 mt-1">Boleh ubah, buang atau tambah item terus. Klik <strong>Kira Semula Jumlah</strong> jika mahu sistem jumlahkan harga setiap baris secara automatik.</p>
+        </div>
+        <div>
+          <label for="ep-recorded-by" class="block text-xs font-semibold text-slate-700 mb-1">Direkodkan Oleh (Nama Guru)</label>
+          <input id="ep-recorded-by" type="text" list="pm-recorder-list" autocomplete="off" placeholder="Nama guru yang merekod" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
           <label for="ep-note" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / No. Rujukan</label>
@@ -4829,6 +4851,18 @@
         document.getElementById('pm-amount').value = st.balance > 0 ? st.balance.toFixed(2) : '0.00';
         document.getElementById('pm-date').value = new Date().toISOString().split('T')[0];
         document.getElementById('pm-ref').value = '';
+        const recByEl = document.getElementById('pm-recorded-by');
+        const recDl = document.getElementById('pm-recorder-list');
+        const teacherSet = new Set();
+        Object.values(state.teacherContacts || {}).forEach(arr => (arr || []).forEach(t => { if (t && t.name) teacherSet.add(String(t.name).trim()); }));
+        Object.values(state.teachers || {}).forEach(n => {
+          String(n || '').split('&').map(x => x.trim()).filter(x => x && x !== 'Belum Ditetapkan').forEach(x => teacherSet.add(x));
+        });
+        if (recDl) recDl.innerHTML = [...teacherSet].sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+        let lastRec = '';
+        try { lastRec = localStorage.getItem('kafa_last_recorder_name') || ''; } catch (e) {}
+        const fallbackTeacher = (state.teachers && state.teachers[student.className] && state.teachers[student.className] !== 'Belum Ditetapkan') ? state.teachers[student.className] : '';
+        if (recByEl) recByEl.value = lastRec || fallbackTeacher;
         const customWrap = document.getElementById('pm-custom-items');
         if (customWrap) customWrap.innerHTML = '';
 
@@ -5086,6 +5120,8 @@
         document.getElementById('rec-class').textContent = student ? student.className : '-';
         document.getElementById('rec-guardian').textContent = student ? student.guardian : '-';
         document.getElementById('rec-method').textContent = payment.method;
+        const recBySpan = document.getElementById('rec-recorded-by');
+        if (recBySpan) recBySpan.textContent = (payment.recordedBy && payment.recordedBy !== '-') ? payment.recordedBy : '-';
         document.getElementById('rec-amount').textContent = formatRM(payment.amount);
         const creditInfoParts = [];
         if (st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) {
@@ -5274,10 +5310,16 @@
         const entered = String(pinInput ? pinInput.value : '').trim();
         if (entered && (entered === getTeacherPin() || entered === MASTER_ADMIN_PASS)) {
           isTeacherLoggedIn = true;
+          const tlName = String((document.getElementById('tl-teacher-name') || {}).value || '').trim();
           try {
             localStorage.setItem(TEACHER_SESSION_KEY, 'true');
             localStorage.setItem(ACTIVE_TAB_KEY, 'dashboard');
+            if (tlName) {
+              localStorage.setItem('kafa_last_recorder_name', tlName);
+              sessionStorage.setItem('kafa_logged_in_teacher', tlName);
+            }
           } catch (err) {}
+          if (typeof updateActiveTeacherChip === 'function') updateActiveTeacherChip();
           closeModal('modal-teacher-login');
           try { applyAuthMode(); } catch (err) { console.error('applyAuthMode:', err); }
           showToast('Log masuk mod guru berjaya.');
@@ -6192,6 +6234,11 @@
           date: document.getElementById('pm-date').value || new Date().toISOString().split('T')[0],
           createdAt: Date.now(),
           note: note || 'Bayaran Yuran KAFA 2027',
+          recordedBy: (() => {
+            const rb = String((document.getElementById('pm-recorded-by') || {}).value || '').trim();
+            if (rb) { try { localStorage.setItem('kafa_last_recorder_name', rb); } catch (e) {} }
+            return rb || '-';
+          })(),
           items: checkedLabels.length ? checkedLabels : [note || 'Bayaran Yuran KAFA 2027']
         };
 
@@ -6775,6 +6822,9 @@
             addRow('No. KP / MyKid:', student ? student.mykid : '-', false);
           }
           addRow('Kaedah Bayaran:', payment.method, false);
+          if (payment.recordedBy && payment.recordedBy !== '-') {
+            addRow('Direkodkan Oleh:', payment.recordedBy, false);
+          }
 
           y += 1.5;
           doc.setDrawColor(203, 213, 225);
@@ -9125,6 +9175,8 @@
             : (typeof p.items === 'string' && p.items.trim() ? p.items.split(',').map(x => x.trim()).filter(Boolean) : (p.note ? [p.note] : []));
           const itemsEl = document.getElementById('ep-items');
           if (itemsEl) itemsEl.value = itemsArr.join('\n');
+          const epRecEl = document.getElementById('ep-recorded-by');
+          if (epRecEl) epRecEl.value = (p.recordedBy && p.recordedBy !== '-') ? p.recordedBy : '';
           document.getElementById('ep-note').value = p.note || '';
           closeModal('modal-receipt');
           openModal('modal-edit-payment');
@@ -9194,6 +9246,7 @@
             date: document.getElementById('ep-date').value,
             method: document.getElementById('ep-method').value.trim(),
             note: noteVal || (rawLines.length ? rawLines.join(', ') : p.note),
+            recordedBy: String((document.getElementById('ep-recorded-by') || {}).value || '').trim() || p.recordedBy || '-',
             items: rawLines.length ? rawLines : [noteVal || 'Bayaran Yuran KAFA']
           };
           return updatedPay;
@@ -10305,7 +10358,7 @@
               <td class="py-2 px-3 whitespace-nowrap text-slate-600">${fmtArchiveDate(p.date)}</td>
               <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${sName}</span><span class="text-[10px] text-slate-500">${sCls}</span></td>
               <td class="py-2 px-3 text-slate-600 max-w-[240px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
-              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${p.recordedBy}</span>` : ''}</td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
                 <button type="button" data-ya-edit="${p.id}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold cursor-pointer">Sunting</button>
@@ -10348,7 +10401,7 @@
         const payRows = payments.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).map((p, i) => {
           const stObj = stuMap[String(p.studentId)] || {};
           const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
-          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${fmtArchiveDate(p.date)}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${p.method || '-'}</td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;">${formatRM(p.amount || 0)}</td></tr>`;
+          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${fmtArchiveDate(p.date)}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<br><small style="color:#047857">Oleh: ${p.recordedBy}</small>` : ''}</td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;">${formatRM(p.amount || 0)}</td></tr>`;
         }).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod bayaran</td></tr>';
 
         const stuRows = students.map((s, i) => {
@@ -10697,7 +10750,7 @@
               <td class="py-2 px-3 whitespace-nowrap text-slate-600">${dIso ? fmtArchiveDate(dIso) : '-'}</td>
               <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${p.studentName || stObj.name || '-'}</span><span class="text-[10px] text-slate-500">${p.className || stObj.className || '-'}</span></td>
               <td class="py-2 px-3 whitespace-nowrap">${kindBadge}</td>
-              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${p.recordedBy}</span>` : ''}</td>
               <td class="py-2 px-3 text-slate-600 max-w-[220px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
             </tr>
@@ -10791,6 +10844,78 @@
           if (grid) grid.className = mode === 'ALL' ? 'grid grid-cols-1 md:grid-cols-3 gap-3' : 'grid grid-cols-1 gap-3';
         });
       });
+
+            // === AUTO KENAL PASTI NAMA GURU AKTIF ===
+      function populateTeacherDatalistGlobal() {
+        const dl = document.getElementById('pm-recorder-list');
+        if (!dl) return;
+        const tSet = new Set();
+        Object.values(state.teacherContacts || {}).forEach(arr => (arr || []).forEach(t => { if (t && t.name) tSet.add(String(t.name).trim()); }));
+        Object.values(state.teachers || {}).forEach(n => {
+          String(n || '').split('&').map(x => x.trim()).filter(x => x && x !== 'Belum Ditetapkan').forEach(x => tSet.add(x));
+        });
+        dl.innerHTML = [...tSet].sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+
+      function getCurrentRecorderName() {
+        try {
+          const urlGuru = new URLSearchParams(window.location.search).get('guru');
+          if (urlGuru && urlGuru.trim()) {
+            const clean = urlGuru.trim();
+            localStorage.setItem('kafa_last_recorder_name', clean);
+            sessionStorage.setItem('kafa_logged_in_teacher', clean);
+            return clean;
+          }
+        } catch (e) {}
+        try {
+          return sessionStorage.getItem('kafa_logged_in_teacher') || localStorage.getItem('kafa_last_recorder_name') || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateActiveTeacherChip() {
+        populateTeacherDatalistGlobal();
+        const cur = getCurrentRecorderName();
+        const txt = document.getElementById('active-teacher-chip-text');
+        if (txt) txt.textContent = cur ? `Guru: ${cur}` : 'Guru: Set Nama';
+        const tlInp = document.getElementById('tl-teacher-name');
+        if (tlInp && !tlInp.value && cur) tlInp.value = cur;
+      }
+
+      const prevOpenLoginFn = window.__openTeacherLogin;
+      window.__openTeacherLogin = function() {
+        populateTeacherDatalistGlobal();
+        const tlInp = document.getElementById('tl-teacher-name');
+        if (tlInp) tlInp.value = getCurrentRecorderName();
+        if (typeof prevOpenLoginFn === 'function') prevOpenLoginFn();
+        else {
+          const m = document.getElementById('modal-teacher-login');
+          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); m.style.display = 'flex'; }
+        }
+      };
+
+      const btnChip = document.getElementById('btn-active-teacher-chip');
+      if (btnChip) btnChip.addEventListener('click', () => {
+        populateTeacherDatalistGlobal();
+        const cur = getCurrentRecorderName();
+        const next = window.prompt('Masukkan nama guru aktif (untuk auto-rekod setiap resit):', cur);
+        if (next === null) return;
+        const clean = String(next || '').trim();
+        try {
+          if (clean) {
+            localStorage.setItem('kafa_last_recorder_name', clean);
+            sessionStorage.setItem('kafa_logged_in_teacher', clean);
+          } else {
+            localStorage.removeItem('kafa_last_recorder_name');
+            sessionStorage.removeItem('kafa_logged_in_teacher');
+          }
+        } catch (e) {}
+        updateActiveTeacherChip();
+        showToast(clean ? `Guru aktif ditetapkan: ${clean}` : 'Nama guru aktif dikosongkan.');
+      });
+
+      try { updateActiveTeacherChip(); } catch (e) {}
 
             try { renderAll(); } catch (e) {}
     })();
