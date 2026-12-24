@@ -1059,6 +1059,13 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <div id="rec-history-bar" class="no-print hidden px-3.5 py-2 bg-slate-50 border-b border-slate-200 shrink-0 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Semua Resit Pelajar Ini (<span id="rec-history-count">0</span>)</span>
+          <span class="text-[10px] text-slate-400">Tekan resit untuk lihat / cetak / sunting</span>
+        </div>
+        <div id="rec-history-list" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
+      </div>
       <div id="receipt-printable" class="p-3.5 sm:p-4 bg-white overflow-y-auto flex-1">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b-2 border-dashed border-slate-200 pb-2.5 text-center md:text-left">
           <div class="flex flex-col md:flex-row items-center gap-2.5">
@@ -1642,30 +1649,30 @@
   </div>
 
   <!-- MODAL: Penyata & Detail Bayaran Kelas -->
-  <div id="modal-class-statement" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="no-print px-5 py-3 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Laporan Kelas:</span>
-          <select id="stmt-select-class" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold focus:outline-none"></select>
-          <select id="stmt-view-mode" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/90 text-white border border-emerald-600 text-xs font-semibold focus:outline-none">
+  <div id="modal-class-statement" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-1.5 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[96dvh] sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="no-print px-3 py-2 sm:px-5 sm:py-3 bg-emerald-800 text-white flex items-start sm:items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-100">Laporan Kelas:</span>
+          <select id="stmt-select-class" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold focus:outline-none"></select>
+          <select id="stmt-view-mode" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-white text-slate-900 border border-slate-200 text-xs font-semibold focus:outline-none max-w-full">
             <option value="matrix">Jadual Butiran Item &amp; Bulan (Matriks)</option>
             <option value="detail">Paparan Terperinci (Item &amp; Resit)</option>
             <option value="summary">Paparan Ringkasan Sahaja</option>
           </select>
-          <select id="stmt-status-filter" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/90 text-white border border-emerald-600 text-xs font-semibold focus:outline-none">
+          <select id="stmt-status-filter" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-white text-slate-900 border border-slate-200 text-xs font-semibold focus:outline-none">
             <option value="ALL">Semua Pelajar</option>
             <option value="UNPAID">Ada Tunggakan Sahaja</option>
             <option value="LUNAS">Sudah Lunas Sahaja</option>
           </select>
         </div>
-        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer" data-modal="modal-class-statement" title="Tutup">
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer shrink-0" data-modal="modal-class-statement" title="Tutup">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="statement-printable" class="p-6 bg-white overflow-y-auto flex-1">
-        <div class="text-center border-b-2 border-slate-200 pb-4">
-          <img id="stmt-school-logo" src="" alt="Logo SK Sungai Soi" class="w-14 h-14 mx-auto mb-2 object-contain" />
+      <div id="statement-printable" class="p-3 sm:p-6 bg-white overflow-y-auto overflow-x-auto flex-1 min-h-0">
+        <div class="text-center border-b-2 border-slate-200 pb-2.5 sm:pb-4">
+          <img id="stmt-school-logo" src="" alt="Logo SK Sungai Soi" class="w-10 h-10 sm:w-14 sm:h-14 mx-auto mb-1 sm:mb-2 object-contain" />
           <p id="stmt-doc-subtitle" class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Penyata &amp; Rekod Terperinci Bayaran Yuran KAFA Mengikut Kelas — Sesi 2027</p>
           <h3 class="text-lg font-extrabold text-slate-900 mt-1">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI</h3>
           <p class="text-xs text-slate-500">25150 Kuantan, Pahang Darul Makmur &bull; Akaun BIMB: 06019010116001</p>
@@ -4079,7 +4086,7 @@
               <td class="py-3.5 px-4 text-center">${badge}</td>
               <td class="py-3.5 px-4 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  ${lastPayment ? `<button type="button" data-view-receipt="${lastPayment.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Resit</button><button type="button" data-edit-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer" title="Kemaskini Bayaran Terakhir">Kemaskini</button><button type="button" data-delete-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer" title="Padam Bayaran Terakhir">Padam</button>` : ''}
+                  ${lastPayment ? `<button type="button" data-view-receipt="${lastPayment.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer" title="Lihat semua resit murid ini">${studentPayments.length > 1 ? `Resit (${studentPayments.length})` : 'Resit'}</button><button type="button" data-edit-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer" title="Kemaskini Bayaran Terakhir">Kemaskini</button><button type="button" data-delete-payment="${lastPayment.id}" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer" title="Padam Bayaran Terakhir">Padam</button>` : ''}
                   ${st.balance > 0.01 ? `<button type="button" data-remind-student="${s.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold cursor-pointer" title="Hantar Peringatan Tunggakan">Peringatan</button>` : ''}
                   ${st.balance > 0.01 ? `<button type="button" data-pay-student="${s.id}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Bayar</button>` : '<span class="text-xs text-emerald-700 font-semibold px-2">Lunas</span>'}
                 </div>
@@ -4735,6 +4742,32 @@
             recAnnRow.classList.remove('hidden');
           } else {
             recAnnRow.classList.add('hidden');
+          }
+        }
+        const histBar = document.getElementById('rec-history-bar');
+        const histCount = document.getElementById('rec-history-count');
+        const histList = document.getElementById('rec-history-list');
+        if (histBar && histCount && histList) {
+          const allStuPays = (state.payments || [])
+            .filter(p => student ? String(p.studentId) === String(student.id) : String(p.id) === String(payment.id))
+            .slice()
+            .sort((a, b) => {
+              const ta = Number(a.createdAt || 0) || (new Date(a.date || 0).getTime() || 0);
+              const tb = Number(b.createdAt || 0) || (new Date(b.date || 0).getTime() || 0);
+              return tb - ta;
+            });
+          if (allStuPays.length > 1) {
+            histCount.textContent = String(allStuPays.length);
+            histList.innerHTML = allStuPays.map((hp, hIdx) => {
+              const isAct = String(hp.id) === String(payment.id);
+              const hDate = formatReceiptDate(hp.date);
+              const tagLbl = hIdx === 0 ? ' • Terkini' : '';
+              return `<button type="button" data-view-receipt="${hp.id}" class="shrink-0 text-left px-2.5 py-1.5 rounded-lg border text-[11px] leading-tight cursor-pointer transition ${isAct ? 'bg-emerald-800 text-white border-emerald-800 font-bold shadow-xs' : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 font-medium'}"><span class="block">${hp.receiptNo || 'Resit'}${tagLbl}</span><span class="block text-[10px] ${isAct ? 'text-emerald-100' : 'text-slate-500'}">${hDate} &bull; ${formatRM(hp.amount)}</span></button>`;
+            }).join('');
+            histBar.classList.remove('hidden');
+          } else {
+            histBar.classList.add('hidden');
+            histList.innerHTML = '';
           }
         }
         const recPhoneEl = document.getElementById('rec-wa-phone');
