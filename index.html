@@ -505,7 +505,7 @@
         <div class="flex flex-col sm:flex-row items-stretch gap-2">
           <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="pay-search" type="text" placeholder="Cari nama murid, no. MyKid, kelas, atau nama waris..." class="w-full min-h-[48px] pl-11 pr-10 py-3 rounded-xl border-2 border-slate-300 bg-slate-50/50 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 shadow-2xs transition" />
+            <input id="pay-search" type="text" placeholder="Cari nama murid, no. MyKid, atau kelas..." class="w-full min-h-[48px] pl-11 pr-10 py-3 rounded-xl border-2 border-slate-300 bg-slate-50/50 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 shadow-2xs transition" />
             <button id="btn-pay-search-clear" type="button" title="Padam carian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -582,7 +582,7 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <th class="py-3.5 px-4">Murid &amp; Waris</th>
+                <th class="py-3.5 px-4">Murid</th>
                 <th class="py-3.5 px-4">Kelas &amp; Kategori</th>
                 <th class="py-3.5 px-4 text-right">Jumlah Yuran</th>
                 <th class="py-3.5 px-4 text-right">Telah Dibayar</th>
@@ -1172,16 +1172,12 @@
             <span id="rec-class" class="font-medium text-slate-800 text-right"></span>
           </div>
           <div class="flex justify-between gap-2">
-            <span class="text-slate-500 shrink-0">Nama Waris:</span>
-            <span id="rec-guardian" class="font-medium text-slate-800 text-right truncate"></span>
-          </div>
-          <div class="flex justify-between gap-2">
             <span class="text-slate-500 shrink-0">Kaedah Bayaran:</span>
             <span id="rec-method" class="font-medium text-slate-800 text-right"></span>
           </div>
           <div class="flex justify-between gap-2">
             <span class="text-slate-500 shrink-0">Direkodkan Oleh:</span>
-            <span id="rec-recorded-by" class="font-medium text-emerald-800 text-right truncate"></span>
+            <span id="rec-recorded-by" class="font-bold text-emerald-800 text-right"></span>
           </div>
         </div>
 
@@ -1321,10 +1317,7 @@
           <select id="ms-class" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="ms-guardian" class="block text-xs font-semibold text-slate-700 mb-1">Nama Waris</label>
-            <input id="ms-guardian" autocomplete="off" type="text" required placeholder="Cth: Razak bin Ali" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
-          </div>
+          <input id="ms-guardian" type="hidden" value="" />
           <div>
             <label for="ms-phone" class="block text-xs font-semibold text-slate-700 mb-1">No. Telefon Waris</label>
             <input id="ms-phone" autocomplete="off" type="tel" placeholder="Cth: 019-9123456" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
@@ -4492,7 +4485,7 @@
             <tr class="hover:bg-slate-50/70 transition">
               <td class="py-3.5 px-4">
                 <p class="font-semibold text-slate-900">${s.name}</p>
-                <p class="text-xs text-slate-500">${s.mykid} &bull; Waris: ${s.guardian} (${s.phone})</p>
+                <p class="text-xs text-slate-500">${s.mykid} &bull; Tel: ${s.phone || '-'}</p>
               </td>
               <td class="py-3.5 px-4">
                 <p class="font-medium text-slate-800">${s.className}</p>
@@ -4652,7 +4645,7 @@
                         ${s.depositPaid ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700">Depo -RM20</span>' : ''}
                         ${(Array.isArray(s.extraFees) && s.extraFees.length > 0) ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700">+${s.extraFees.length} Tambahan</span>` : ''}
                       </div>
-                      <p class="text-xs text-slate-500 mt-0.5">No. KP / MyKid: ${s.mykid || '-'} &bull; Waris: ${s.guardian || '-'} (${s.phone || '-'})</p>
+                      <p class="text-xs text-slate-500 mt-0.5">No. KP / MyKid: ${s.mykid || '-'} &bull; Tel: ${s.phone || '-'}</p>
                     </div>
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2 sm:gap-3 pl-7 sm:pl-9 lg:pl-0 pt-2 lg:pt-0 border-t border-slate-100 lg:border-t-0 shrink-0">
@@ -4903,7 +4896,7 @@
         });
         if (recDl) recDl.innerHTML = [...teacherSet].sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
         let lastRec = '';
-        try { lastRec = localStorage.getItem('kafa_last_recorder_name') || ''; } catch (e) {}
+        try { lastRec = localStorage.getItem('kafa_verified_teacher_name') || sessionStorage.getItem('kafa_logged_in_teacher') || localStorage.getItem('kafa_last_recorder_name') || ''; } catch (e) {}
         const fallbackTeacher = (state.teachers && state.teachers[student.className] && state.teachers[student.className] !== 'Belum Ditetapkan') ? state.teachers[student.className] : '';
         if (recByEl) recByEl.value = lastRec || fallbackTeacher;
         const customWrap = document.getElementById('pm-custom-items');
@@ -5161,10 +5154,10 @@
         document.getElementById('rec-date').textContent = formatReceiptDate(payment.date, payment.createdAt);
         document.getElementById('rec-student').textContent = student ? student.name : '-';
         document.getElementById('rec-class').textContent = student ? student.className : '-';
-        document.getElementById('rec-guardian').textContent = student ? student.guardian : '-';
+        const rgEl = document.getElementById('rec-guardian'); if (rgEl) rgEl.textContent = '';
         document.getElementById('rec-method').textContent = payment.method;
         const recBySpan = document.getElementById('rec-recorded-by');
-        if (recBySpan) recBySpan.textContent = (payment.recordedBy && payment.recordedBy !== '-') ? payment.recordedBy : '-';
+        if (recBySpan) recBySpan.textContent = (typeof getPaymentRecorderDisplay === 'function') ? getPaymentRecorderDisplay(payment) : ((payment.recordedBy && payment.recordedBy !== '-') ? payment.recordedBy : 'Belum Direkodkan');
         document.getElementById('rec-amount').textContent = formatRM(payment.amount);
         const creditInfoParts = [];
         if (st.autoCoveredMonthLabels && st.autoCoveredMonthLabels.length > 0) {
@@ -6305,13 +6298,18 @@
           createdAt: Date.now(),
           note: note || 'Bayaran Yuran KAFA 2027',
           recordedBy: (() => {
-            const rb = String((document.getElementById('pm-recorded-by') || {}).value || '').trim();
-            if (rb) { try { localStorage.setItem('kafa_last_recorder_name', rb); } catch (e) {} }
-            return rb || '-';
+            const inputRb = String((document.getElementById('pm-recorded-by') || {}).value || '').trim();
+            let autoRb = '';
+            try { autoRb = localStorage.getItem('kafa_verified_teacher_name') || sessionStorage.getItem('kafa_logged_in_teacher') || localStorage.getItem('kafa_last_recorder_name') || ''; } catch (e) {}
+            const clsRb = (state.teachers && student && state.teachers[student.className] && state.teachers[student.className] !== 'Belum Ditetapkan') ? state.teachers[student.className] : '';
+            const finalRb = inputRb || autoRb || clsRb || 'ADMIN';
+            try { localStorage.setItem('kafa_last_recorder_name', finalRb); } catch (e) {}
+            return finalRb;
           })(),
           items: checkedLabels.length ? checkedLabels : [note || 'Bayaran Yuran KAFA 2027']
         };
 
+        if (typeof savePaymentRecorder === 'function') savePaymentRecorder(newPayment, newPayment.recordedBy);
         state.payments.push(newPayment);
         sendAtomicOp('addPayment', newPayment);
         addAuditLog(`Bayaran ${formatRM(amount)} direkodkan (${newPayment.receiptNo})`);
@@ -6887,14 +6885,12 @@
           addRow('Tarikh:', payment.date, false);
           addRow('Nama Murid:', student ? student.name : '-', true);
           addRow('Kelas KAFA:', `${student ? student.className : '-'} (Guru: ${teacher})`, true);
-          if (!isCompact && size !== 'A4-2UP') addRow('Nama Waris:', student ? (student.guardian || '-') : '-', false);
+          
           if (!isCompact && size !== 'A4-2UP') {
             addRow('No. KP / MyKid:', student ? student.mykid : '-', false);
           }
           addRow('Kaedah Bayaran:', payment.method, false);
-          if (payment.recordedBy && payment.recordedBy !== '-') {
-            addRow('Direkodkan Oleh:', payment.recordedBy, false);
-          }
+          addRow('Direkodkan Oleh:', (typeof getPaymentRecorderDisplay === 'function') ? getPaymentRecorderDisplay(payment) : ((payment.recordedBy && payment.recordedBy !== '-') ? payment.recordedBy : 'Belum Direkodkan'), false);
 
           y += 1.5;
           doc.setDrawColor(203, 213, 225);
@@ -7496,7 +7492,7 @@
             </tr>
           `;
           if (filtered.length === 0) {
-            tbodyEl.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Tiada pelajar sepadan dengan penapis status ini.</td></tr>';
+            tbodyEl.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Tiada pelajar sepadan dengan penapis status ini.</td></tr>';
           } else {
             tbodyEl.innerHTML = filtered.map((row, idx) => {
               const { s, paidItems, unpaidItems, st, stuPayments } = row;
@@ -8248,6 +8244,7 @@
           items: allChosenLabels.length ? allChosenLabels : [`Bayaran Atas Talian (Ref: ${ref})`]
         };
 
+        if (typeof savePaymentRecorder === 'function') savePaymentRecorder(newPayment, newPayment.recordedBy);
         state.payments.push(newPayment);
         sendAtomicOp('addPayment', newPayment);
         addAuditLog(`Bayaran ${formatRM(amount)} direkodkan (${newPayment.receiptNo})`);
@@ -9355,7 +9352,7 @@
             date: document.getElementById('ep-date').value,
             method: document.getElementById('ep-method').value.trim(),
             note: noteVal || (rawLines.length ? rawLines.join(', ') : p.note),
-            recordedBy: String((document.getElementById('ep-recorded-by') || {}).value || '').trim() || p.recordedBy || '-',
+            recordedBy: (() => { const v = String((document.getElementById('ep-recorded-by') || {}).value || '').trim() || ((p.recordedBy && p.recordedBy !== '-') ? p.recordedBy : '') || (typeof getCurrentRecorderName === 'function' ? getCurrentRecorderName() : '') || 'ADMIN'; if (typeof savePaymentRecorder === 'function') savePaymentRecorder(p, v); return v; })(),
             items: rawLines.length ? rawLines : [noteVal || 'Bayaran Yuran KAFA']
           };
           return updatedPay;
@@ -9517,7 +9514,7 @@
                 <tbody class="divide-y divide-slate-100">${txRows}</tbody>
                 <tfoot>
                   <tr class="bg-emerald-50 border-t-2 border-emerald-300 font-bold text-emerald-950">
-                    <td colspan="6" class="py-2.5 px-2 text-right">JUMLAH KUTIPAN ${mName.toUpperCase()} ${sessionYr}:</td>
+                    <td colspan="5" class="py-2.5 px-2 text-right">JUMLAH KUTIPAN ${mName.toUpperCase()} ${sessionYr}:</td>
                     <td class="py-2.5 px-2 text-right text-emerald-800">${formatRM(totalMonthRM)}</td>
                   </tr>
                 </tfoot>
@@ -10467,7 +10464,7 @@
               <td class="py-2 px-3 whitespace-nowrap text-slate-600">${fmtArchiveDate(p.date)}</td>
               <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${sName}</span><span class="text-[10px] text-slate-500">${sCls}</span></td>
               <td class="py-2 px-3 text-slate-600 max-w-[240px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
-              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${p.recordedBy}</span>` : ''}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${(typeof getPaymentRecorderDisplay === 'function') ? getPaymentRecorderDisplay(p) : ((p.recordedBy && p.recordedBy !== '-') ? p.recordedBy : 'Belum Direkodkan')}</span></td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
                 <button type="button" data-ya-edit="${p.id}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold cursor-pointer">Sunting</button>
@@ -10510,15 +10507,15 @@
         const payRows = payments.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).map((p, i) => {
           const stObj = stuMap[String(p.studentId)] || {};
           const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
-          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${fmtArchiveDate(p.date)}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<br><small style="color:#047857">Oleh: ${p.recordedBy}</small>` : ''}</td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;">${formatRM(p.amount || 0)}</td></tr>`;
+          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${fmtArchiveDate(p.date)}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${p.method || '-'}<br><small style="color:#047857">Oleh: ${(typeof getPaymentRecorderDisplay === 'function') ? getPaymentRecorderDisplay(p) : ((p.recordedBy && p.recordedBy !== '-') ? p.recordedBy : 'Belum Direkodkan')}</small></td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;">${formatRM(p.amount || 0)}</td></tr>`;
         }).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod bayaran</td></tr>';
 
         const stuRows = students.map((s, i) => {
           const pAmt = paidByStu[String(s.id)] || 0;
-          return `<tr><td>${i + 1}</td><td>${s.name || '-'}</td><td>${s.className || '-'}</td><td>${s.guardian || '-'}</td><td>${s.phone || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(pAmt)}</td></tr>`;
-        }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tiada rekod murid</td></tr>';
+          return `<tr><td>${i + 1}</td><td>${s.name || '-'}</td><td>${s.className || '-'}</td><td>${s.phone || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(pAmt)}</td></tr>`;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">Tiada rekod murid</td></tr>';
 
-        const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${fmtArchiveDate(e.tarikh_bayaran || e.date)}</td><td>${e.kategori || '-'}</td><td>${e.penerima || '-'}</td><td>${e.catatan || e.note || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(e.jumlah || e.amount || 0)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tiada rekod perbelanjaan</td></tr>';
+        const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${fmtArchiveDate(e.tarikh_bayaran || e.date)}</td><td>${e.kategori || '-'}</td><td>${e.penerima || '-'}</td><td>${e.catatan || e.note || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(e.jumlah || e.amount || 0)}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">Tiada rekod perbelanjaan</td></tr>';
 
         const win = window.open('', '_blank');
         if (!win) { showToast('Sila benarkan pop-up untuk mencetak laporan tahun.'); return; }
@@ -10550,7 +10547,7 @@
           <h2>1. Senarai Lengkap Rekod Bayaran / Resit (${payments.length} rekod)</h2>
           <table><thead><tr><th>#</th><th>No. Resit</th><th>Tarikh</th><th>Nama Murid</th><th>Kelas</th><th>Kaedah</th><th>Butiran Item</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${payRows}</tbody></table>
           <h2>2. Ringkasan Bayaran Mengikut Murid (${students.length} murid)</h2>
-          <table><thead><tr><th>#</th><th>Nama Murid</th><th>Kelas</th><th>Nama Waris</th><th>No. Telefon</th><th style="text-align:right">Jumlah Dibayar</th></tr></thead><tbody>${stuRows}</tbody></table>
+          <table><thead><tr><th>#</th><th>Nama Murid</th><th>Kelas</th><th>No. Telefon</th><th style="text-align:right">Jumlah Dibayar</th></tr></thead><tbody>${stuRows}</tbody></table>
           <h2>3. Rekod Perbelanjaan (${expenses.length} rekod)</h2>
           <table><thead><tr><th>#</th><th>Tarikh</th><th>Kategori</th><th>Penerima</th><th>Catatan</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${expRows}</tbody></table>
           <div class="sign"><div>Disediakan oleh,<br><br><br>___________________________<br>Guru / Bendahari KAFA</div><div>Disahkan oleh,<br><br><br>___________________________<br>${cfg.headTeacher || 'Ketua Guru KAFA'}</div></div>
@@ -10859,7 +10856,7 @@
               <td class="py-2 px-3 whitespace-nowrap text-slate-600">${dIso ? fmtArchiveDate(dIso) : '-'}</td>
               <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${p.studentName || stObj.name || '-'}</span><span class="text-[10px] text-slate-500">${p.className || stObj.className || '-'}</span></td>
               <td class="py-2 px-3 whitespace-nowrap">${kindBadge}</td>
-              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}${(p.recordedBy && p.recordedBy !== '-') ? `<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${p.recordedBy}</span>` : ''}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}<span class="block text-[10px] text-emerald-700 font-semibold">Oleh: ${(typeof getPaymentRecorderDisplay === 'function') ? getPaymentRecorderDisplay(p) : ((p.recordedBy && p.recordedBy !== '-') ? p.recordedBy : 'Belum Direkodkan')}</span></td>
               <td class="py-2 px-3 text-slate-600 max-w-[220px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
             </tr>
@@ -11182,6 +11179,30 @@
 
 
       // === PENGESAHAN WAJIB KOD AKSES KHAS GURU (SELEPAS AKSES GLOBAL) ===
+      
+      // === HELPER SANDARAN GURU YANG MEREKOD BAYARAN ===
+      const PAYMENT_RECORDERS_KEY = 'kafa_payment_recorders';
+      function getPaymentRecordersMap() {
+        try { return JSON.parse(localStorage.getItem(PAYMENT_RECORDERS_KEY) || '{}') || {}; } catch (e) { return {}; }
+      }
+      function savePaymentRecorder(payment, name) {
+        const clean = String(name || '').trim();
+        if (!payment || !clean || clean === '-') return;
+        const map = getPaymentRecordersMap();
+        if (payment.id) map[String(payment.id)] = clean;
+        if (payment.receiptNo) map[String(payment.receiptNo)] = clean;
+        try { localStorage.setItem(PAYMENT_RECORDERS_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+      function getPaymentRecorderDisplay(payment) {
+        if (!payment) return 'Belum Direkodkan';
+        const direct = String(payment.recordedBy || '').trim();
+        if (direct && direct !== '-') return direct;
+        const map = getPaymentRecordersMap();
+        if (payment.id && map[String(payment.id)]) return map[String(payment.id)];
+        if (payment.receiptNo && map[String(payment.receiptNo)]) return map[String(payment.receiptNo)];
+        return 'Belum Direkodkan';
+      }
+
       const TEACHER_PIN_VERIFIED_KEY = 'kafa_teacher_pin_verified';
       const VERIFIED_TEACHER_NAME_KEY = 'kafa_verified_teacher_name';
       let isTeacherPinVerified = false;
