@@ -1078,8 +1078,9 @@
                 <div id="pm-overpay-preview" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-[10px] font-semibold text-teal-800 leading-snug"></div>
               </div>
               <div>
-                <label for="pm-method" class="block text-[11px] font-semibold text-slate-700 mb-1">Kaedah Bayaran</label>
-                <select id="pm-method" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+                <label for="pm-method" class="block text-[11px] font-semibold text-slate-700 mb-1">Kaedah Bayaran <span class="text-rose-600">*</span></label>
+                <select id="pm-method" required class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600">
+                  <option value="" selected>-- Sila Pilih Kaedah Bayaran --</option>
                   <option value="Pindahan Online (BIMB)">Pindahan Online (BIMB)</option>
                   <option value="DuitNow QR">DuitNow QR</option>
                   <option value="Tunai">Tunai (Kaunter)</option>
@@ -2767,7 +2768,46 @@
     <span id="toast-msg"></span>
   </div>
 
-  <script>
+  
+  <!-- MODAL: Pengesahan Kod Akses Khas Guru (Wajib selepas akses global) -->
+  <div id="modal-teacher-pin-verify" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold leading-tight">Pengesahan Kod Akses Khas Guru</h3>
+          <p id="tpv-action-label" class="text-[11px] text-amber-100 mt-0.5">Wajib untuk merekod bayaran atau membuat perubahan</p>
+        </div>
+        <button type="button" id="btn-tpv-close" class="p-1 rounded-lg hover:bg-white/15 cursor-pointer" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-teacher-pin-verify" autocomplete="off" class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          Anda masuk menggunakan <strong>kod akses global</strong>. Sila pilih nama anda dan masukkan <strong>kod akses khas peribadi</strong> guru untuk meneruskan tindakan ini.
+        </div>
+        <div>
+          <label for="tpv-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Guru</label>
+          <select id="tpv-teacher-name" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></select>
+        </div>
+        <div>
+          <label for="tpv-pin" class="block text-xs font-semibold text-slate-700 mb-1">Kod Akses Khas Guru (4-Digit)</label>
+          <div class="relative">
+            <input id="tpv-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Masukkan kod akses khas anda" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600" />
+            <button type="button" data-toggle-pass="tpv-pin" aria-label="Lihat kod akses" title="Lihat kod akses" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="tpv-error" class="hidden text-xs text-rose-600 font-medium mt-1.5"></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-tpv-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm cursor-pointer">Sahkan &amp; Teruskan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
     (function () {
       const STORAGE_KEY = 'kafa_sk_sungai_soi_2027_v19';
       const SYNC_URL_KEY = 'kafa_sk_sungai_soi_sync_url_v2';
@@ -4901,6 +4941,8 @@
         if (recByEl) recByEl.value = lastRec || fallbackTeacher;
         const customWrap = document.getElementById('pm-custom-items');
         if (customWrap) customWrap.innerHTML = '';
+        const pmMethodReset = document.getElementById('pm-method');
+        if (pmMethodReset) { pmMethodReset.value = ''; pmMethodReset.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200'); }
 
         const flagsEl = document.getElementById('pm-student-flags');
         const creditChips = [];
@@ -6288,12 +6330,24 @@
         }
         const note = document.getElementById('pm-ref').value.trim();
         const uniqCode = String(Date.now()).slice(-4) + Math.floor(10 + Math.random() * 89);
+        const pmMethodEl = document.getElementById('pm-method');
+        const selectedPayMethod = String(pmMethodEl ? pmMethodEl.value : '').trim();
+        if (!selectedPayMethod) {
+          if (pmMethodEl) {
+            pmMethodEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+            pmMethodEl.focus();
+          }
+          showToast('Sila pilih kaedah bayaran terlebih dahulu.', 'error');
+          return;
+        }
+        if (pmMethodEl) pmMethodEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
         const newPayment = {
           id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           receiptNo: `RES-${(state.settings || DEFAULT_SETTINGS).sessionYear}-${uniqCode}`,
           studentId,
           amount,
-          method: document.getElementById('pm-method').value,
+          method: selectedPayMethod,
           date: document.getElementById('pm-date').value || new Date().toISOString().split('T')[0],
           createdAt: Date.now(),
           note: note || 'Bayaran Yuran KAFA 2027',
@@ -6301,7 +6355,7 @@
             const inputRb = String((document.getElementById('pm-recorded-by') || {}).value || '').trim();
             let autoRb = '';
             try { autoRb = localStorage.getItem('kafa_verified_teacher_name') || sessionStorage.getItem('kafa_logged_in_teacher') || localStorage.getItem('kafa_last_recorder_name') || ''; } catch (e) {}
-            const clsRb = (state.teachers && student && state.teachers[student.className] && state.teachers[student.className] !== 'Belum Ditetapkan') ? state.teachers[student.className] : '';
+            const clsRb = (state.teachers && pmStuObj && state.teachers[pmStuObj.className] && state.teachers[pmStuObj.className] !== 'Belum Ditetapkan') ? state.teachers[pmStuObj.className] : '';
             const finalRb = inputRb || autoRb || clsRb || 'ADMIN';
             try { localStorage.setItem('kafa_last_recorder_name', finalRb); } catch (e) {}
             return finalRb;
@@ -8397,45 +8451,7 @@
               if (w) {
                 const schoolTitle = (typeof state !== 'undefined' && state.settings && state.settings.schoolName) ? state.settings.schoolName : 'Cetakan Sistem Yuran KAFA';
                 w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${schoolTitle}</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;} body{padding:0;}}</style></head><body><div class="no-print sticky top-0 z-10 mb-3 p-3 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 shadow-md"><span class="text-xs font-semibold">Paparan Sedia Dicetak (iOS &amp; Android)</span><div class="flex items-center gap-2"><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button><button type="button" onclick="window.close()" class="px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold">Tutup</button></div></div>${cleanHtml}
-  <!-- MODAL: Pengesahan Kod Akses Khas Guru (Wajib selepas akses global) -->
-  <div id="modal-teacher-pin-verify" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
-      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold leading-tight">Pengesahan Kod Akses Khas Guru</h3>
-          <p id="tpv-action-label" class="text-[11px] text-amber-100 mt-0.5">Wajib untuk merekod bayaran atau membuat perubahan</p>
-        </div>
-        <button type="button" id="btn-tpv-close" class="p-1 rounded-lg hover:bg-white/15 cursor-pointer" aria-label="Tutup">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="form-teacher-pin-verify" autocomplete="off" class="p-5 space-y-4">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-          Anda masuk menggunakan <strong>kod akses global</strong>. Sila pilih nama anda dan masukkan <strong>kod akses khas peribadi</strong> guru untuk meneruskan tindakan ini.
-        </div>
-        <div>
-          <label for="tpv-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Guru</label>
-          <select id="tpv-teacher-name" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></select>
-        </div>
-        <div>
-          <label for="tpv-pin" class="block text-xs font-semibold text-slate-700 mb-1">Kod Akses Khas Guru (4-Digit)</label>
-          <div class="relative">
-            <input id="tpv-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Masukkan kod akses khas anda" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600" />
-            <button type="button" data-toggle-pass="tpv-pin" aria-label="Lihat kod akses" title="Lihat kod akses" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <p id="tpv-error" class="hidden text-xs text-rose-600 font-medium mt-1.5"></p>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="btn-tpv-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm cursor-pointer">Sahkan &amp; Teruskan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-</body></html>`);
+  </body></html>`);
                 w.document.close();
                 return;
               }
@@ -11448,6 +11464,13 @@
       try { populateTeacherLoginSelect(); } catch (e) {}
 
             try { updateActiveTeacherChip(); } catch (e) {}
+
+            
+      // Clear error highlight when teacher selects payment method
+      const pmMethodWatch = document.getElementById('pm-method');
+      if (pmMethodWatch) pmMethodWatch.addEventListener('change', () => {
+        if (pmMethodWatch.value) pmMethodWatch.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200'); // pm-method-clear-err
+      });
 
             try { renderAll(); } catch (e) {}
     })();
