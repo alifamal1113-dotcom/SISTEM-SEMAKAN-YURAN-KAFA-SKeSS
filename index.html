@@ -253,6 +253,10 @@
           <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300"></i>
           Aliran Tunai
         </button>
+        <button id="btn-open-yearly-archive" type="button" class="teacher-only hidden flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition cursor-pointer text-emerald-100 hover:bg-white/10 border border-white/15">
+          <i data-lucide="calendar-range" class="w-4 h-4 text-amber-300"></i>
+          Arkib Tahun
+        </button>
       </nav>
     </div>
   </header>
@@ -2374,6 +2378,149 @@
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
         <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer" data-modal="modal-backup">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Arkib & Rekod Mengikut Tahun -->
+  <div id="modal-yearly-archives" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[96dvh] sm:max-h-[93vh] flex flex-col overflow-hidden">
+      <div class="no-print px-4 py-3 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+            <span>Arkib &amp; Rekod Bayaran Mengikut Tahun</span>
+          </h3>
+          <p class="text-[11px] text-emerald-100">Simpan, lihat, sunting rekod bayaran tahun sebelum / semasa / selepas &amp; cetak laporan lengkap</p>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/15 cursor-pointer" data-modal="modal-yearly-archives" title="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 sm:p-4 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/60">
+        <!-- Toolbar -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-end justify-between gap-2.5">
+          <div class="flex flex-wrap items-end gap-2">
+            <div>
+              <label for="ya-select-year" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pilih Tahun Rekod</label>
+              <select id="ya-select-year" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold min-w-[140px]"></select>
+            </div>
+            <div>
+              <label for="ya-new-year-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tambah Tahun Lain</label>
+              <div class="flex items-center gap-1.5">
+                <input id="ya-new-year-input" type="number" min="2020" max="2040" placeholder="Cth: 2026" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                <button id="btn-ya-create-year" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">+ Buka</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-ya-save-snapshot" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Simpan Snapshot Tahun Ini</button>
+            <button id="btn-ya-add-payment" type="button" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold cursor-pointer">+ Tambah Bayaran</button>
+            <button id="btn-ya-print" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">Cetak Lengkap</button>
+            <button id="btn-ya-export" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Eksport JSON</button>
+            <label class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+              Import JSON
+              <input id="ya-import-file" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="ya-meta-note" class="text-[11px] text-slate-600 px-1"></div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Bil. Murid</span>
+            <span id="ya-kpi-students" class="text-base font-extrabold text-slate-900">0</span>
+          </div>
+          <div class="bg-white border border-emerald-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-emerald-700">Jumlah Kutipan</span>
+            <span id="ya-kpi-collected" class="text-base font-extrabold text-emerald-700">RM 0.00</span>
+          </div>
+          <div class="bg-white border border-rose-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-rose-700">Jumlah Perbelanjaan</span>
+            <span id="ya-kpi-expenses" class="text-base font-extrabold text-rose-700">RM 0.00</span>
+          </div>
+          <div class="bg-white border border-sky-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-sky-700">Baki Bersih</span>
+            <span id="ya-kpi-net" class="text-base font-extrabold text-sky-800">RM 0.00</span>
+          </div>
+        </div>
+
+        <!-- Inline Add / Edit Form -->
+        <form id="form-ya-payment" autocomplete="off" class="hidden bg-white border-2 border-emerald-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 id="ya-form-title" class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Tambah / Sunting Rekod Bayaran</h4>
+            <button type="button" id="btn-ya-cancel-form" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Batal</button>
+          </div>
+          <input type="hidden" id="ya-pay-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div class="lg:col-span-2">
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Nama Murid</label>
+              <input id="ya-pay-student" type="text" required list="ya-student-datalist" placeholder="Nama penuh murid" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              <datalist id="ya-student-datalist"></datalist>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Kelas</label>
+              <input id="ya-pay-class" type="text" placeholder="Cth: 3 SYAFIE" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Tarikh</label>
+              <input id="ya-pay-date" type="date" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Jumlah (RM)</label>
+              <input id="ya-pay-amount" type="number" step="0.01" min="0.01" required class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-emerald-800" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Kaedah Bayaran</label>
+              <select id="ya-pay-method" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="Pindahan Online (BIMB)">Pindahan Online (BIMB)</option>
+                <option value="DuitNow QR">DuitNow QR</option>
+                <option value="Tunai">Tunai (Kaunter)</option>
+                <option value="Pindahan Bank">Pindahan Bank</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Butiran Item (pisahkan dengan koma)</label>
+              <input id="ya-pay-items" type="text" placeholder="Cth: Yuran Pendaftaran & Peperiksaan (RM 55.00), Yuran Bulanan Feb 2027 (RM 15.00)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Simpan Rekod Tahun Ini</button>
+          </div>
+        </form>
+
+        <!-- Search + Payments Table -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="px-3 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <span class="text-xs font-bold text-slate-800">Senarai Rekod Bayaran (<span id="ya-pay-count">0</span> resit)</span>
+            <input id="ya-search" type="text" placeholder="Cari murid, kelas atau no. resit..." class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs w-full sm:w-64" />
+          </div>
+          <div class="overflow-x-auto max-h-[42vh] overflow-y-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">No. Resit</th>
+                  <th class="py-2 px-3">Tarikh</th>
+                  <th class="py-2 px-3">Murid &amp; Kelas</th>
+                  <th class="py-2 px-3">Butiran Item</th>
+                  <th class="py-2 px-3">Kaedah</th>
+                  <th class="py-2 px-3 text-right">Jumlah</th>
+                  <th class="py-2 px-3 text-right">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="ya-payments-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer" data-modal="modal-yearly-archives">Tutup</button>
       </div>
     </div>
   </div>
@@ -9738,7 +9885,445 @@
         });
       }
 
-      try { renderAll(); } catch (e) {}
+      // === ARKIB & REKOD MENGIKUT TAHUN ===
+      function getActiveSessionYear() {
+        return String(((state.settings || DEFAULT_SETTINGS).sessionYear) || '2027').trim();
+      }
+
+      function ensureYearlyArchives() {
+        if (!state.yearlyArchives || typeof state.yearlyArchives !== 'object') {
+          state.yearlyArchives = {};
+        }
+        return state.yearlyArchives;
+      }
+
+      function fmtArchiveDate(val) {
+        const s = String(val || '').trim();
+        if (!s) return '-';
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+        return s;
+      }
+
+      function cloneDeepSafe(obj) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return obj; }
+      }
+
+      function saveCurrentYearSnapshot(targetYear) {
+        const yr = String(targetYear || getActiveSessionYear()).trim();
+        const arcs = ensureYearlyArchives();
+        arcs[yr] = {
+          year: yr,
+          savedAt: new Date().toISOString(),
+          schoolName: (state.settings && state.settings.schoolName) || DEFAULT_SETTINGS.schoolName,
+          students: cloneDeepSafe(state.students || []),
+          payments: cloneDeepSafe(state.payments || []),
+          fees: cloneDeepSafe(state.fees || []),
+          expenses: cloneDeepSafe(state.expenses || []),
+          teachers: cloneDeepSafe(state.teachers || {}),
+          teacherContacts: cloneDeepSafe(state.teacherContacts || {}),
+          classesByYear: cloneDeepSafe(state.classesByYear || CLASSES_BY_YEAR),
+          settings: cloneDeepSafe(state.settings || DEFAULT_SETTINGS)
+        };
+        saveLocalOnly();
+        return arcs[yr];
+      }
+
+      function ensureArchiveEntry(yr) {
+        const y = String(yr || getActiveSessionYear()).trim();
+        const arcs = ensureYearlyArchives();
+        if (!arcs[y]) {
+          if (y === getActiveSessionYear()) {
+            return saveCurrentYearSnapshot(y);
+          }
+          arcs[y] = {
+            year: y,
+            savedAt: new Date().toISOString(),
+            schoolName: (state.settings && state.settings.schoolName) || DEFAULT_SETTINGS.schoolName,
+            students: cloneDeepSafe(state.students || []),
+            payments: [],
+            fees: cloneDeepSafe(state.fees || []),
+            expenses: [],
+            teachers: cloneDeepSafe(state.teachers || {}),
+            teacherContacts: cloneDeepSafe(state.teacherContacts || {}),
+            classesByYear: cloneDeepSafe(state.classesByYear || CLASSES_BY_YEAR),
+            settings: { ...cloneDeepSafe(state.settings || DEFAULT_SETTINGS), sessionYear: y }
+          };
+          saveLocalOnly();
+        }
+        return arcs[y];
+      }
+
+      function getWorkingArchiveYear() {
+        const sel = document.getElementById('ya-select-year');
+        return (sel && sel.value) ? String(sel.value).trim() : getActiveSessionYear();
+      }
+
+      function renderYearlyArchiveModal(preferYear) {
+        const arcs = ensureYearlyArchives();
+        const activeYr = getActiveSessionYear();
+        if (!arcs[activeYr]) saveCurrentYearSnapshot(activeYr);
+
+        const sel = document.getElementById('ya-select-year');
+        if (!sel) return;
+        const years = [...new Set([activeYr, ...Object.keys(arcs)])].sort((a, b) => Number(b) - Number(a));
+        const chosenYr = (preferYear && years.includes(String(preferYear))) ? String(preferYear) : (years.includes(sel.value) ? sel.value : activeYr);
+        sel.innerHTML = years.map(y => `<option value="${y}">${y}${y === activeYr ? ' (Tahun Semasa)' : ' (Arkib)'}</option>`).join('');
+        sel.value = chosenYr;
+
+        const isCurrent = chosenYr === activeYr;
+        const arc = isCurrent
+          ? {
+              year: activeYr,
+              savedAt: (arcs[activeYr] && arcs[activeYr].savedAt) || '',
+              students: state.students || [],
+              payments: state.payments || [],
+              expenses: state.expenses || [],
+              fees: state.fees || [],
+              settings: state.settings || DEFAULT_SETTINGS
+            }
+          : ensureArchiveEntry(chosenYr);
+
+        const students = Array.isArray(arc.students) ? arc.students : [];
+        const payments = Array.isArray(arc.payments) ? arc.payments : [];
+        const expenses = Array.isArray(arc.expenses) ? arc.expenses : [];
+        const totalCollected = Math.round(payments.reduce((s, p) => s + Number(p.amount || 0), 0) * 100) / 100;
+        const totalExpenses = Math.round(expenses.reduce((s, e) => s + Number(e.jumlah || e.amount || 0), 0) * 100) / 100;
+        const netBal = Math.round((totalCollected - totalExpenses) * 100) / 100;
+
+        document.getElementById('ya-kpi-students').textContent = `${students.length} orang`;
+        document.getElementById('ya-kpi-collected').textContent = formatRM(totalCollected);
+        document.getElementById('ya-kpi-expenses').textContent = formatRM(totalExpenses);
+        document.getElementById('ya-kpi-net').textContent = formatRM(netBal);
+        const savedTxt = arc.savedAt ? fmtArchiveDate(arc.savedAt) : 'Belum disimpan';
+        document.getElementById('ya-meta-note').textContent = isCurrent
+          ? `Mod Tahun Semasa (${chosenYr}) • Sebarang suntingan turut mengemas kini rekod langsung & Google Sheets. Snapshot terakhir: ${savedTxt}.`
+          : `Mod Arkib (${chosenYr}) • Suntingan hanya dikemas kini pada rekod tahun ${chosenYr} tanpa mengganggu data tahun ${activeYr}. Kemas kini terakhir: ${savedTxt}.`;
+
+        const dl = document.getElementById('ya-student-datalist');
+        if (dl) dl.innerHTML = students.map(s => `<option value="${String(s.name || '').replace(/"/g, '&quot;')}"></option>`).join('');
+
+        const q = String((document.getElementById('ya-search') || {}).value || '').trim().toLowerCase();
+        const stuMap = {};
+        students.forEach(s => { stuMap[String(s.id)] = s; });
+        const filtered = payments.filter(p => {
+          if (!q) return true;
+          const stObj = stuMap[String(p.studentId)] || {};
+          const hay = [p.receiptNo, p.studentName || stObj.name, p.className || stObj.className, p.method, p.note, Array.isArray(p.items) ? p.items.join(' ') : p.items].join(' ').toLowerCase();
+          return hay.includes(q);
+        }).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        document.getElementById('ya-pay-count').textContent = String(filtered.length);
+        const tbody = document.getElementById('ya-payments-tbody');
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Tiada rekod bayaran untuk tahun ${chosenYr}. Klik "+ Tambah Bayaran" untuk merekod.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map(p => {
+          const stObj = stuMap[String(p.studentId)] || {};
+          const sName = p.studentName || stObj.name || '-';
+          const sCls = p.className || stObj.className || '-';
+          const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${p.receiptNo || '-'}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${fmtArchiveDate(p.date)}</td>
+              <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${sName}</span><span class="text-[10px] text-slate-500">${sCls}</span></td>
+              <td class="py-2 px-3 text-slate-600 max-w-[240px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}</td>
+              <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-ya-edit="${p.id}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold cursor-pointer">Sunting</button>
+                <button type="button" data-ya-del="${p.id}" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer">Padam</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function printYearlyArchiveReport(yr) {
+        const y = String(yr || getWorkingArchiveYear()).trim();
+        const activeYr = getActiveSessionYear();
+        const arc = (y === activeYr)
+          ? {
+              year: activeYr,
+              students: state.students || [],
+              payments: state.payments || [],
+              expenses: state.expenses || [],
+              fees: state.fees || [],
+              settings: state.settings || DEFAULT_SETTINGS
+            }
+          : ensureArchiveEntry(y);
+
+        const cfg = arc.settings || state.settings || DEFAULT_SETTINGS;
+        const students = Array.isArray(arc.students) ? arc.students : [];
+        const payments = Array.isArray(arc.payments) ? arc.payments : [];
+        const expenses = Array.isArray(arc.expenses) ? arc.expenses : [];
+        const totalCollected = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+        const totalExpenses = expenses.reduce((s, e) => s + Number(e.jumlah || e.amount || 0), 0);
+        const net = totalCollected - totalExpenses;
+        const stuMap = {};
+        const paidByStu = {};
+        students.forEach(s => { stuMap[String(s.id)] = s; });
+        payments.forEach(p => {
+          const k = String(p.studentId || p.studentName || '');
+          paidByStu[k] = (paidByStu[k] || 0) + Number(p.amount || 0);
+        });
+        const logoSrc = ((document.getElementById('hdr-school-logo') || {}).src) || '';
+        const payRows = payments.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).map((p, i) => {
+          const stObj = stuMap[String(p.studentId)] || {};
+          const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
+          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${fmtArchiveDate(p.date)}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${p.method || '-'}</td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;">${formatRM(p.amount || 0)}</td></tr>`;
+        }).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod bayaran</td></tr>';
+
+        const stuRows = students.map((s, i) => {
+          const pAmt = paidByStu[String(s.id)] || 0;
+          return `<tr><td>${i + 1}</td><td>${s.name || '-'}</td><td>${s.className || '-'}</td><td>${s.guardian || '-'}</td><td>${s.phone || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(pAmt)}</td></tr>`;
+        }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tiada rekod murid</td></tr>';
+
+        const expRows = expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${fmtArchiveDate(e.tarikh_bayaran || e.date)}</td><td>${e.kategori || '-'}</td><td>${e.penerima || '-'}</td><td>${e.catatan || e.note || '-'}</td><td style="text-align:right;font-weight:bold;">${formatRM(e.jumlah || e.amount || 0)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tiada rekod perbelanjaan</td></tr>';
+
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Sila benarkan pop-up untuk mencetak laporan tahun.'); return; }
+        win.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Lengkap Yuran ${y}</title><style>
+          body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:16px;font-size:11px}
+          .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;padding:8px;background:#f1f5f9;border-radius:8px}
+          .bar button{padding:8px 14px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+          .hdr{text-align:center;border-bottom:2px solid #0f254f;padding-bottom:10px;margin-bottom:12px}
+          .hdr img{width:54px;height:54px;object-fit:contain;margin-bottom:4px}
+          h1{margin:2px 0;font-size:16px;color:#0f254f}
+          h2{font-size:12px;color:#0f254f;margin:14px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:3px}
+          .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+          .kpi{border:1px solid #cbd5e1;border-radius:6px;padding:8px;text-align:center}
+          .kpi b{display:block;font-size:14px;margin-top:2px}
+          table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:10px}
+          th,td{border:1px solid #cbd5e1;padding:4px 5px;vertical-align:top}
+          th{background:#f1f5f9;text-align:left}
+          .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;font-size:11px}
+          @media print{.bar{display:none!important}body{padding:0}@page{size:A4 landscape;margin:10mm}}
+        </style></head><body>
+          <div class="bar"><button onclick="window.print()" style="background:#0f254f;color:#fff">Cetak Sekarang</button><button onclick="window.close()" style="background:#e2e8f0;color:#0f172a">Tutup</button></div>
+          <div class="hdr">${logoSrc ? `<img src="${logoSrc}" alt="Logo" />` : ''}<h1>${cfg.schoolName || 'SEKOLAH KAFA'}</h1><div>${cfg.schoolAddress || ''} &bull; Akaun: ${cfg.bankAccountNo || '-'}</div><div style="font-weight:bold;margin-top:4px">LAPORAN LENGKAP REKOD YURAN &amp; PERBELANJAAN — TAHUN ${y}</div><div>Tarikh Cetakan: ${fmtArchiveDate(new Date().toISOString())}</div></div>
+          <div class="kpis">
+            <div class="kpi">Bilangan Murid<b>${students.length} orang</b></div>
+            <div class="kpi">Jumlah Kutipan<b style="color:#047857">${formatRM(totalCollected)}</b></div>
+            <div class="kpi">Jumlah Perbelanjaan<b style="color:#be123c">${formatRM(totalExpenses)}</b></div>
+            <div class="kpi">Baki Bersih<b style="color:#0369a1">${formatRM(net)}</b></div>
+          </div>
+          <h2>1. Senarai Lengkap Rekod Bayaran / Resit (${payments.length} rekod)</h2>
+          <table><thead><tr><th>#</th><th>No. Resit</th><th>Tarikh</th><th>Nama Murid</th><th>Kelas</th><th>Kaedah</th><th>Butiran Item</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${payRows}</tbody></table>
+          <h2>2. Ringkasan Bayaran Mengikut Murid (${students.length} murid)</h2>
+          <table><thead><tr><th>#</th><th>Nama Murid</th><th>Kelas</th><th>Nama Waris</th><th>No. Telefon</th><th style="text-align:right">Jumlah Dibayar</th></tr></thead><tbody>${stuRows}</tbody></table>
+          <h2>3. Rekod Perbelanjaan (${expenses.length} rekod)</h2>
+          <table><thead><tr><th>#</th><th>Tarikh</th><th>Kategori</th><th>Penerima</th><th>Catatan</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${expRows}</tbody></table>
+          <div class="sign"><div>Disediakan oleh,<br><br><br>___________________________<br>Guru / Bendahari KAFA</div><div>Disahkan oleh,<br><br><br>___________________________<br>${cfg.headTeacher || 'Ketua Guru KAFA'}</div></div>
+        </body></html>`);
+        win.document.close();
+      }
+
+      const btnOpenYa = document.getElementById('btn-open-yearly-archive');
+      if (btnOpenYa) btnOpenYa.addEventListener('click', () => { renderYearlyArchiveModal(); openModal('modal-yearly-archives'); });
+
+      const yaSelect = document.getElementById('ya-select-year');
+      if (yaSelect) yaSelect.addEventListener('change', () => {
+        document.getElementById('form-ya-payment').classList.add('hidden');
+        renderYearlyArchiveModal(yaSelect.value);
+      });
+
+      const yaSearch = document.getElementById('ya-search');
+      if (yaSearch) yaSearch.addEventListener('input', () => renderYearlyArchiveModal(getWorkingArchiveYear()));
+
+      const btnYaCreate = document.getElementById('btn-ya-create-year');
+      if (btnYaCreate) btnYaCreate.addEventListener('click', () => {
+        const yVal = String((document.getElementById('ya-new-year-input') || {}).value || '').trim();
+        if (!/^\d{4}$/.test(yVal)) { showToast('Sila masukkan tahun yang sah (cth: 2026 atau 2028).'); return; }
+        ensureArchiveEntry(yVal);
+        document.getElementById('ya-new-year-input').value = '';
+        renderYearlyArchiveModal(yVal);
+        showToast(`Ruang rekod tahun ${yVal} sedia digunakan.`);
+      });
+
+      const btnYaSnap = document.getElementById('btn-ya-save-snapshot');
+      if (btnYaSnap) btnYaSnap.addEventListener('click', () => {
+        const yr = getWorkingArchiveYear();
+        if (yr === getActiveSessionYear()) {
+          saveCurrentYearSnapshot(yr);
+          showToast(`Snapshot lengkap tahun ${yr} berjaya disimpan.`);
+        } else {
+          const arc = ensureArchiveEntry(yr);
+          arc.savedAt = new Date().toISOString();
+          saveLocalOnly();
+          showToast(`Arkib tahun ${yr} berjaya dikemas kini.`);
+        }
+        renderYearlyArchiveModal(yr);
+      });
+
+      const btnYaAdd = document.getElementById('btn-ya-add-payment');
+      if (btnYaAdd) btnYaAdd.addEventListener('click', () => {
+        const form = document.getElementById('form-ya-payment');
+        document.getElementById('ya-form-title').textContent = `Tambah Rekod Bayaran — Tahun ${getWorkingArchiveYear()}`;
+        document.getElementById('ya-pay-id').value = '';
+        document.getElementById('ya-pay-student').value = '';
+        document.getElementById('ya-pay-class').value = '';
+        document.getElementById('ya-pay-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('ya-pay-amount').value = '';
+        document.getElementById('ya-pay-method').value = 'Pindahan Online (BIMB)';
+        document.getElementById('ya-pay-items').value = '';
+        form.classList.remove('hidden');
+      });
+
+      const btnYaCancel = document.getElementById('btn-ya-cancel-form');
+      if (btnYaCancel) btnYaCancel.addEventListener('click', () => document.getElementById('form-ya-payment').classList.add('hidden'));
+
+      const formYaPay = document.getElementById('form-ya-payment');
+      if (formYaPay) formYaPay.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const yr = getWorkingArchiveYear();
+        const isCurrent = yr === getActiveSessionYear();
+        const pid = document.getElementById('ya-pay-id').value.trim();
+        const sName = document.getElementById('ya-pay-student').value.trim();
+        const sCls = document.getElementById('ya-pay-class').value.trim();
+        const pDate = document.getElementById('ya-pay-date').value || `${yr}-01-01`;
+        const pAmt = parseFloat(document.getElementById('ya-pay-amount').value);
+        const pMethod = document.getElementById('ya-pay-method').value;
+        const pItemsRaw = document.getElementById('ya-pay-items').value.trim();
+        if (!sName || isNaN(pAmt) || pAmt <= 0) { showToast('Sila lengkapkan nama murid dan jumlah sah.'); return; }
+        const pItems = pItemsRaw ? pItemsRaw.split(',').map(x => x.trim()).filter(Boolean) : [`Bayaran Yuran ${yr}`];
+
+        const stuList = isCurrent ? (state.students || []) : (ensureArchiveEntry(yr).students || []);
+        const matchedStu = stuList.find(s => String(s.name || '').trim().toUpperCase() === sName.toUpperCase());
+
+        const payObj = {
+          id: pid || ('p_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+          receiptNo: pid ? undefined : `RES-${yr}-${String(Date.now()).slice(-4)}${Math.floor(10 + Math.random() * 89)}`,
+          studentId: matchedStu ? matchedStu.id : ('arc_' + Date.now()),
+          studentName: sName,
+          className: sCls || (matchedStu ? matchedStu.className : '-'),
+          year: matchedStu ? matchedStu.year : Number(yr),
+          date: pDate,
+          amount: pAmt,
+          method: pMethod,
+          note: pItems.join(', '),
+          items: pItems,
+          createdAt: Date.now()
+        };
+
+        if (isCurrent) {
+          if (pid) {
+            state.payments = (state.payments || []).map(p => String(p.id) === pid ? { ...p, ...payObj, receiptNo: p.receiptNo || payObj.receiptNo } : p);
+            const updated = state.payments.find(p => String(p.id) === pid);
+            if (updated) sendAtomicOp('updatePayment', updated);
+          } else {
+            state.payments.push(payObj);
+            sendAtomicOp('addPayment', payObj);
+          }
+          saveCurrentYearSnapshot(yr);
+          renderAll();
+        } else {
+          const arc = ensureArchiveEntry(yr);
+          if (pid) {
+            arc.payments = (arc.payments || []).map(p => String(p.id) === pid ? { ...p, ...payObj, receiptNo: p.receiptNo || payObj.receiptNo } : p);
+          } else {
+            arc.payments = arc.payments || [];
+            arc.payments.push(payObj);
+          }
+          arc.savedAt = new Date().toISOString();
+          saveLocalOnly();
+        }
+        formYaPay.classList.add('hidden');
+        renderYearlyArchiveModal(yr);
+        showToast(`Rekod bayaran tahun ${yr} berjaya disimpan.`);
+      });
+
+      const yaTbody = document.getElementById('ya-payments-tbody');
+      if (yaTbody) yaTbody.addEventListener('click', (e) => {
+        const yr = getWorkingArchiveYear();
+        const isCurrent = yr === getActiveSessionYear();
+        const editBtn = e.target.closest('[data-ya-edit]');
+        if (editBtn) {
+          const pid = editBtn.dataset.yaEdit;
+          const list = isCurrent ? (state.payments || []) : (ensureArchiveEntry(yr).payments || []);
+          const p = list.find(x => String(x.id) === String(pid));
+          if (!p) return;
+          const stuList = isCurrent ? (state.students || []) : (ensureArchiveEntry(yr).students || []);
+          const stObj = stuList.find(s => String(s.id) === String(p.studentId)) || {};
+          document.getElementById('ya-form-title').textContent = `Sunting Rekod Bayaran ${p.receiptNo || ''} — Tahun ${yr}`;
+          document.getElementById('ya-pay-id').value = p.id;
+          document.getElementById('ya-pay-student').value = p.studentName || stObj.name || '';
+          document.getElementById('ya-pay-class').value = p.className || stObj.className || '';
+          const dStr = String(p.date || '').match(/^(\d{4}-\d{2}-\d{2})/);
+          document.getElementById('ya-pay-date').value = dStr ? dStr[1] : `${yr}-01-01`;
+          document.getElementById('ya-pay-amount').value = Number(p.amount || 0).toFixed(2);
+          document.getElementById('ya-pay-method').value = p.method || 'Pindahan Online (BIMB)';
+          document.getElementById('ya-pay-items').value = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '');
+          document.getElementById('form-ya-payment').classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('[data-ya-del]');
+        if (delBtn) {
+          const pid = delBtn.dataset.yaDel;
+          askConfirm('Padam Rekod Arkib?', `Padam rekod bayaran ini daripada tahun ${yr}?`, () => {
+            if (isCurrent) {
+              state.payments = (state.payments || []).filter(p => String(p.id) !== String(pid));
+              sendAtomicOp('deletePayment', { id: pid });
+              saveCurrentYearSnapshot(yr);
+              renderAll();
+            } else {
+              const arc = ensureArchiveEntry(yr);
+              arc.payments = (arc.payments || []).filter(p => String(p.id) !== String(pid));
+              arc.savedAt = new Date().toISOString();
+              saveLocalOnly();
+            }
+            renderYearlyArchiveModal(yr);
+            showToast(`Rekod bayaran dipadam daripada tahun ${yr}.`);
+          });
+        }
+      });
+
+      const btnYaPrint = document.getElementById('btn-ya-print');
+      if (btnYaPrint) btnYaPrint.addEventListener('click', () => printYearlyArchiveReport(getWorkingArchiveYear()));
+
+      const btnYaExport = document.getElementById('btn-ya-export');
+      if (btnYaExport) btnYaExport.addEventListener('click', () => {
+        const yr = getWorkingArchiveYear();
+        const arc = yr === getActiveSessionYear() ? saveCurrentYearSnapshot(yr) : ensureArchiveEntry(yr);
+        const blob = new Blob([JSON.stringify(arc, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `arkib_yuran_kafa_${yr}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast(`Fail arkib_yuran_kafa_${yr}.json dimuat turun.`);
+      });
+
+      const yaImport = document.getElementById('ya-import-file');
+      if (yaImport) yaImport.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const yr = String(parsed.year || getWorkingArchiveYear()).trim();
+            if (!/^\d{4}$/.test(yr)) throw new Error('Tahun tidak sah');
+            const arcs = ensureYearlyArchives();
+            arcs[yr] = { ...parsed, year: yr, savedAt: new Date().toISOString() };
+            saveLocalOnly();
+            renderYearlyArchiveModal(yr);
+            showToast(`Arkib tahun ${yr} berjaya diimport.`);
+          } catch (err) {
+            showToast('Fail JSON arkib tidak sah.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+            try { renderAll(); } catch (e) {}
     })();
 </script>
 </body>
