@@ -3471,7 +3471,7 @@
             if (localOnlyExps.length > 0) {
               mergedExps.push(...localOnlyExps);
               localOnlyExps.forEach(le => {
-                sendAtomicOp('saveExpense', (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(le) : le);
+                sendAtomicOp('saveExpense', (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(le) : le, true, true);
               });
             }
             state.expenses = mergedExps;
@@ -3552,7 +3552,8 @@
               teacherContacts: state.teacherContacts,
               classesByYear: state.classesByYear,
               settings: state.settings,
-              auditLog: toMapById((state.auditLog || []).map((l, idx) => ({ id: l.id || ('log_' + Date.now() + '_' + idx), ...l })))
+              auditLog: toMapById((state.auditLog || []).map((l, idx) => ({ id: l.id || ('log_' + Date.now() + '_' + idx), ...l }))),
+              expenses: toMapById((state.expenses || []).map(prepareExpenseForCloud))
             };
             const res = await fetch(fbUrl, {
               method: 'PUT',
@@ -3565,7 +3566,7 @@
               method: 'POST',
               mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'syncAll', payload: state })
+              body: JSON.stringify({ action: 'syncAll', payload: { ...state, expenses: (state.expenses || []).map(ex => (typeof prepareExpenseForCloud === 'function') ? prepareExpenseForCloud(ex) : ex) } })
             });
           }
           updateSyncBadge(isFirebaseUrl(url) ? 'Segerak Langsung (Firebase)' : 'Segerak Langsung (Sheets)', true);
@@ -11487,8 +11488,8 @@
       ]);
       if (typeof sendAtomicOp === 'function') {
         const origSendAtomicOp_tpv = sendAtomicOp;
-        sendAtomicOp = async function(action, payload, isRetry) {
-          if (isTeacherLoggedIn && !hasVerifiedPersonalPin() && GUARDED_OPS.has(action)) {
+        sendAtomicOp = async function(action, payload, isRetry, bypassAuth) {
+          if (!bypassAuth && isTeacherLoggedIn && !hasVerifiedPersonalPin() && GUARDED_OPS.has(action)) {
             requireTeacherPinAuth('Menyimpan Perubahan Data', null);
             return false;
           }
