@@ -288,7 +288,59 @@
       </div>
 
       <!-- KPI Cards: Ringkasan Aliran Dana & Operasi -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Pecahan Berasingan: Yuran Pendaftaran vs Yuran Bulanan -->
+      <div id="split-fee-panel" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Pecahan Kutipan: Yuran Pendaftaran &amp; Yuran Bulanan (Berasingan)</h3>
+            <p class="text-[11px] text-slate-500">Lihat jumlah kutipan, jangkaan &amp; baki bagi pendaftaran sahaja atau bulanan sahaja.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1 self-start sm:self-auto" role="group">
+            <button type="button" data-split-filter="ALL" class="split-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700 text-white cursor-pointer">Semua</button>
+            <button type="button" data-split-filter="REG" class="split-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-white cursor-pointer">Pendaftaran Sahaja</button>
+            <button type="button" data-split-filter="MONTHLY" class="split-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-white cursor-pointer">Bulanan Sahaja</button>
+          </div>
+        </div>
+        <div id="split-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div id="split-card-reg" class="rounded-xl p-4 bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">Yuran Pendaftaran &amp; Buku</span>
+              <span id="split-reg-pct" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">0%</span>
+            </div>
+            <p id="split-reg-paid" class="text-xl font-extrabold text-emerald-800">RM 0.00</p>
+            <div class="text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
+              <span>Jangkaan: <strong id="split-reg-expected" class="text-slate-800">RM 0.00</strong></span>
+              <span>Baki: <strong id="split-reg-balance" class="text-rose-700">RM 0.00</strong></span>
+            </div>
+            <p id="split-reg-sub" class="text-[10px] font-semibold text-emerald-700">0 / 0 murid selesai</p>
+          </div>
+
+          <div id="split-card-monthly" class="rounded-xl p-4 bg-sky-50/70 border border-sky-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Yuran Bulanan (Feb–Nov)</span>
+              <span id="split-mon-pct" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">0%</span>
+            </div>
+            <p id="split-mon-paid" class="text-xl font-extrabold text-sky-800">RM 0.00</p>
+            <div class="text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
+              <span>Jangkaan: <strong id="split-mon-expected" class="text-slate-800">RM 0.00</strong></span>
+              <span>Baki: <strong id="split-mon-balance" class="text-rose-700">RM 0.00</strong></span>
+            </div>
+            <p id="split-mon-sub" class="text-[10px] font-semibold text-sky-700">Kredit lebihan: RM 0.00</p>
+          </div>
+
+          <div id="split-card-opt" class="rounded-xl p-4 bg-amber-50/70 border border-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Pilihan &amp; Tambahan</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Berasingan</span>
+            </div>
+            <p id="split-opt-paid" class="text-xl font-extrabold text-amber-800">RM 0.00</p>
+            <p class="text-[11px] text-slate-600">cth. Buku Tulis KAFA &amp; item pilihan</p>
+            <p id="split-opt-sub" class="text-[10px] font-semibold text-amber-800">0 murid membeli item pilihan</p>
+          </div>
+        </div>
+      </div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-emerald-200/90 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Jumlah Kutipan Yuran (Duit Masuk)</span>
@@ -3881,6 +3933,38 @@
 
         document.getElementById('kpi-collected').textContent = formatRM(totalCollected);
         document.getElementById('kpi-collected-sub').textContent = `${state.payments.length} transaksi direkodkan`;
+        // Kemas kini Pecahan Berasingan: Yuran Pendaftaran vs Yuran Bulanan vs Pilihan
+        let sRegExp = 0, sRegPaid = 0, sRegBal = 0, sRegDone = 0;
+        let sMonExp = 0, sMonPaid = 0, sMonBal = 0, sMonCredit = 0;
+        let sOptPaid = 0, sOptCount = 0;
+        (state.students || []).forEach(stu => {
+          const cst = getStudentStatus(stu);
+          sRegExp += Number(cst.regTotal || 0);
+          sRegPaid += Number(cst.regPaid || 0);
+          sRegBal += Number(cst.regBalance || 0);
+          if (Number(cst.regBalance || 0) <= 0.01) sRegDone++;
+          sMonExp += Number(cst.monthlyTotal || 0);
+          sMonPaid += Number(cst.monthlyPaid || 0);
+          sMonBal += Math.max(0, Number(cst.monthlyTotal || 0) - Number(cst.monthlyPaid || 0));
+          sMonCredit += Number(cst.extraMonthlyCredit || 0);
+          const optAmt = Number(cst.optionalPaid || 0);
+          if (optAmt > 0.01) { sOptPaid += optAmt; sOptCount++; }
+        });
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const regPct = sRegExp > 0 ? Math.min(100, Math.round((sRegPaid / sRegExp) * 100)) : 0;
+        const monPct = sMonExp > 0 ? Math.min(100, Math.round((sMonPaid / sMonExp) * 100)) : 0;
+        setTxt('split-reg-paid', formatRM(sRegPaid));
+        setTxt('split-reg-expected', formatRM(sRegExp));
+        setTxt('split-reg-balance', formatRM(sRegBal));
+        setTxt('split-reg-pct', `${regPct}%`);
+        setTxt('split-reg-sub', `${sRegDone} / ${(state.students || []).length} murid selesai pendaftaran`);
+        setTxt('split-mon-paid', formatRM(sMonPaid));
+        setTxt('split-mon-expected', formatRM(sMonExp));
+        setTxt('split-mon-balance', formatRM(sMonBal));
+        setTxt('split-mon-pct', `${monPct}%`);
+        setTxt('split-mon-sub', `Kredit lebihan dibawa ke depan: ${formatRM(sMonCredit)}`);
+        setTxt('split-opt-paid', formatRM(sOptPaid));
+        setTxt('split-opt-sub', `${sOptCount} murid membeli item pilihan`);
         const expEl = document.getElementById('kpi-expenses');
         const expSubEl = document.getElementById('kpi-expenses-sub');
         const netEl = document.getElementById('kpi-net-balance');
@@ -10686,6 +10770,27 @@
       });
       const btnCoPrint = document.getElementById('btn-co-print');
       if (btnCoPrint) btnCoPrint.addEventListener('click', printCashOnlineReport);
+
+            // Penapis paparan berasingan: Pendaftaran Sahaja / Bulanan Sahaja / Semua
+      document.querySelectorAll('.split-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.splitFilter || 'ALL';
+          document.querySelectorAll('.split-filter-btn').forEach(b => {
+            const active = b.dataset.splitFilter === mode;
+            b.className = active
+              ? 'split-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-700 text-white cursor-pointer'
+              : 'split-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-white cursor-pointer';
+          });
+          const cReg = document.getElementById('split-card-reg');
+          const cMon = document.getElementById('split-card-monthly');
+          const cOpt = document.getElementById('split-card-opt');
+          if (cReg) cReg.classList.toggle('hidden', mode === 'MONTHLY');
+          if (cMon) cMon.classList.toggle('hidden', mode === 'REG');
+          if (cOpt) cOpt.classList.toggle('hidden', mode !== 'ALL');
+          const grid = document.getElementById('split-cards-grid');
+          if (grid) grid.className = mode === 'ALL' ? 'grid grid-cols-1 md:grid-cols-3 gap-3' : 'grid grid-cols-1 gap-3';
+        });
+      });
 
             try { renderAll(); } catch (e) {}
     })();
