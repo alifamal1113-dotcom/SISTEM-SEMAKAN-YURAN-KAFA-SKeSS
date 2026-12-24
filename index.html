@@ -264,6 +264,10 @@
         <button id="btn-active-teacher-chip" type="button" class="teacher-only hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40" title="Klik untuk tukar nama guru aktif">
           <span id="active-teacher-chip-text">Guru: Belum Dipilih</span>
         </button>
+        <button id="btn-open-teacher-pins" type="button" class="teacher-only hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-emerald-100 hover:bg-white/10 border border-white/15" title="Akses khas: urus kod akses & nama guru">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i>
+          Urus Kod Guru
+        </button>
       </nav>
     </div>
   </header>
@@ -2007,9 +2011,9 @@
       <form id="form-teacher-login" onsubmit="if(event){event.preventDefault();} return window.__handleTeacherLogin ? window.__handleTeacherLogin(event) : false;" class="p-5 space-y-4">
         <p class="text-xs text-slate-600">Masukkan PIN Guru untuk membuka Papan Pemuka kutipan, senarai penuh pelajar, dan pengurusan guru kelas.</p>
         <div>
-          <label for="tl-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru (Auto Rekod Resit)</label>
-          <input id="tl-teacher-name" type="text" list="pm-recorder-list" autocomplete="off" placeholder="Pilih atau taip nama guru anda" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600" />
-          <p class="text-[10px] text-slate-500 mt-1">Sistem akan ingat nama anda dan auto-rekod pada setiap resit yang dibuat.</p>
+          <label for="tl-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Guru (Auto Rekod Resit)</label>
+          <select id="tl-teacher-name" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"></select>
+          <p class="text-[10px] text-slate-500 mt-1">Pilih nama anda dan masukkan kod akses khas masing-masing (atau kod akses khas admin).</p>
         </div>
         <div>
           <label for="tl-pin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Guru</label>
@@ -2721,6 +2725,45 @@
 
       <div class="no-print px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
         <button type="button" class="close-modal px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer" data-modal="modal-cash-online">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Akses Khas Urus Nama & Kod Akses Guru -->
+  <div id="modal-teacher-pins" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[94dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">Akses Khas: Urus Nama &amp; Kod Akses Guru</h3>
+          <p class="text-[11px] text-emerald-100">Tambah guru baharu, tukar nama atau kemas kini kod akses setiap guru</p>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/15 cursor-pointer" data-modal="modal-teacher-pins" title="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/60">
+        <form id="form-teacher-pin-acct" autocomplete="off" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+          <input type="hidden" id="tpa-edit-idx" value="" />
+          <p id="tpa-form-title" class="text-xs font-bold text-slate-800">Tambah Guru &amp; Kod Akses Baharu</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="tpa-name" type="text" required placeholder="Nama penuh guru (HURUF BESAR)" class="sm:col-span-7 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold uppercase" />
+            <input id="tpa-pin" type="text" required placeholder="Kod Akses (cth: 5398)" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono font-bold" />
+            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Simpan</button>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" id="btn-tpa-cancel-edit" class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Batal suntingan</button>
+          </div>
+        </form>
+
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Senarai Guru Berdaftar (<span id="tpa-count">0</span>)</span>
+          </div>
+          <div id="tpa-list" class="divide-y divide-slate-100 max-h-[48vh] overflow-y-auto"></div>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer" data-modal="modal-teacher-pins">Tutup</button>
       </div>
     </div>
   </div>
@@ -5308,21 +5351,42 @@
         if (e && e.preventDefault) e.preventDefault();
         const pinInput = document.getElementById('tl-pin');
         const entered = String(pinInput ? pinInput.value : '').trim();
-        if (entered && (entered === getTeacherPin() || entered === MASTER_ADMIN_PASS)) {
+        const selectedTeacher = String((document.getElementById('tl-teacher-name') || {}).value || '').trim();
+        const accts = (typeof getTeacherAccounts === 'function') ? getTeacherAccounts() : [];
+        const matchedAcct = selectedTeacher
+          ? accts.find(a => String(a.name || '').trim().toUpperCase() === selectedTeacher.toUpperCase() && String(a.pin || '').trim() === entered)
+          : accts.find(a => String(a.pin || '').trim() === entered);
+        const isValidMaster = entered && entered === MASTER_ADMIN_PASS;
+        const isValidGlobal = entered && entered === getTeacherPin();
+        if (entered && (matchedAcct || isValidMaster || isValidGlobal)) {
           isTeacherLoggedIn = true;
-          const tlName = String((document.getElementById('tl-teacher-name') || {}).value || '').trim();
+          const isPersonalOk = Boolean(matchedAcct);
+          const isMasterOk = Boolean(isValidMaster);
+          isTeacherPinVerified = (isPersonalOk || isMasterOk);
+          if (isMasterOk) isMasterUnlocked = true;
+          const tlName = (matchedAcct ? matchedAcct.name : selectedTeacher) || (isMasterOk ? 'ADMIN' : '');
           try {
             localStorage.setItem(TEACHER_SESSION_KEY, 'true');
             localStorage.setItem(ACTIVE_TAB_KEY, 'dashboard');
-            if (tlName) {
+            localStorage.setItem('kafa_teacher_pin_verified', isTeacherPinVerified ? 'true' : 'false');
+            if (isTeacherPinVerified && tlName) {
+              localStorage.setItem('kafa_verified_teacher_name', tlName);
               localStorage.setItem('kafa_last_recorder_name', tlName);
               sessionStorage.setItem('kafa_logged_in_teacher', tlName);
+            } else {
+              localStorage.removeItem('kafa_verified_teacher_name');
+              sessionStorage.removeItem('kafa_logged_in_teacher');
+              if (selectedTeacher) localStorage.setItem('kafa_last_recorder_name', selectedTeacher);
             }
           } catch (err) {}
           if (typeof updateActiveTeacherChip === 'function') updateActiveTeacherChip();
           closeModal('modal-teacher-login');
           try { applyAuthMode(); } catch (err) { console.error('applyAuthMode:', err); }
-          showToast('Log masuk mod guru berjaya.');
+          if (isTeacherPinVerified) {
+            showToast(matchedAcct ? `Log masuk berjaya: ${matchedAcct.name}` : 'Log masuk akses khas admin berjaya.');
+          } else {
+            showToast('Akses global diterima (mod paparan). Kod akses khas guru wajib dimasukkan untuk merekod bayaran atau membuat perubahan.');
+          }
         } else {
           const err = document.getElementById('tl-error');
           if (err) {
@@ -5387,6 +5451,12 @@
           updateMasterBadge();
           try {
             localStorage.removeItem(TEACHER_SESSION_KEY);
+            isTeacherPinVerified = false;
+            try {
+              localStorage.removeItem('kafa_teacher_pin_verified');
+              localStorage.removeItem('kafa_verified_teacher_name');
+              sessionStorage.removeItem('kafa_logged_in_teacher');
+            } catch (err) {}
             localStorage.setItem(ACTIVE_TAB_KEY, 'parent');
           } catch (err) {}
           applyAuthMode();
@@ -8329,7 +8399,46 @@
               const w = window.open('', '_blank');
               if (w) {
                 const schoolTitle = (typeof state !== 'undefined' && state.settings && state.settings.schoolName) ? state.settings.schoolName : 'Cetakan Sistem Yuran KAFA';
-                w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${schoolTitle}</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;} body{padding:0;}}</style></head><body><div class="no-print sticky top-0 z-10 mb-3 p-3 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 shadow-md"><span class="text-xs font-semibold">Paparan Sedia Dicetak (iOS &amp; Android)</span><div class="flex items-center gap-2"><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button><button type="button" onclick="window.close()" class="px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold">Tutup</button></div></div>${cleanHtml}</body></html>`);
+                w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${schoolTitle}</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>${dynRule} body{background:#fff;padding:12px;font-family:Inter,system-ui,sans-serif;} @media print{.no-print{display:none!important;} body{padding:0;}}</style></head><body><div class="no-print sticky top-0 z-10 mb-3 p-3 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 shadow-md"><span class="text-xs font-semibold">Paparan Sedia Dicetak (iOS &amp; Android)</span><div class="flex items-center gap-2"><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold">Cetak Sekarang</button><button type="button" onclick="window.close()" class="px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold">Tutup</button></div></div>${cleanHtml}
+  <!-- MODAL: Pengesahan Kod Akses Khas Guru (Wajib selepas akses global) -->
+  <div id="modal-teacher-pin-verify" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold leading-tight">Pengesahan Kod Akses Khas Guru</h3>
+          <p id="tpv-action-label" class="text-[11px] text-amber-100 mt-0.5">Wajib untuk merekod bayaran atau membuat perubahan</p>
+        </div>
+        <button type="button" id="btn-tpv-close" class="p-1 rounded-lg hover:bg-white/15 cursor-pointer" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-teacher-pin-verify" autocomplete="off" class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          Anda masuk menggunakan <strong>kod akses global</strong>. Sila pilih nama anda dan masukkan <strong>kod akses khas peribadi</strong> guru untuk meneruskan tindakan ini.
+        </div>
+        <div>
+          <label for="tpv-teacher-name" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Guru</label>
+          <select id="tpv-teacher-name" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></select>
+        </div>
+        <div>
+          <label for="tpv-pin" class="block text-xs font-semibold text-slate-700 mb-1">Kod Akses Khas Guru (4-Digit)</label>
+          <div class="relative">
+            <input id="tpv-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Masukkan kod akses khas anda" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600" />
+            <button type="button" data-toggle-pass="tpv-pin" aria-label="Lihat kod akses" title="Lihat kod akses" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="tpv-error" class="hidden text-xs text-rose-600 font-medium mt-1.5"></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-tpv-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm cursor-pointer">Sahkan &amp; Teruskan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body></html>`);
                 w.document.close();
                 return;
               }
@@ -10850,6 +10959,7 @@
         const dl = document.getElementById('pm-recorder-list');
         if (!dl) return;
         const tSet = new Set();
+        try { getTeacherAccounts().forEach(a => { if (a && a.name) tSet.add(String(a.name).trim()); }); } catch (e) {}
         Object.values(state.teacherContacts || {}).forEach(arr => (arr || []).forEach(t => { if (t && t.name) tSet.add(String(t.name).trim()); }));
         Object.values(state.teachers || {}).forEach(n => {
           String(n || '').split('&').map(x => x.trim()).filter(x => x && x !== 'Belum Ditetapkan').forEach(x => tSet.add(x));
@@ -10915,7 +11025,408 @@
         showToast(clean ? `Guru aktif ditetapkan: ${clean}` : 'Nama guru aktif dikosongkan.');
       });
 
-      try { updateActiveTeacherChip(); } catch (e) {}
+      // === SENARAI AKAUN & KOD AKSES KHAS SETIAP GURU ===
+      const DEFAULT_TEACHER_ACCOUNTS = [
+        { name: "ASMAA BINTI SHAFIE", pin: "5398" },
+        { name: "AIN NADHIRAH BINTI ROSDI", pin: "0286" },
+        { name: "NOR IDAYU BINTI MUSA", pin: "5812" },
+        { name: "HALIAH UMIRAH BT HAMILUDIN", pin: "0284" },
+        { name: "ROHAIZAN BINT ZAINUDDIN", pin: "5204" },
+        { name: "NURUL NAJIHAH BINTI MT AZIZI", pin: "5590" },
+        { name: "MAZZAITUL 'AMIRAH BINTI MOHD NAZRI", pin: "5956" },
+        { name: "NORIDA BINTI ISMAIL", pin: "5278" },
+        { name: "FARAH WAHIDAH BINTI ABDUL RAZAK", pin: "5510" },
+        { name: "NUR AIN AQILA BINTI MOHD JIZAT", pin: "0628" },
+        { name: "NURULHUSNA FARHANA BINTI MOHD AMZAN", pin: "5420" }
+      ];
+
+      function getTeacherAccounts() {
+        if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+        if (Array.isArray(state.settings.teacherAccounts) && state.settings.teacherAccounts.length > 0) {
+          return state.settings.teacherAccounts;
+        }
+        if (DEFAULT_TEACHER_ACCOUNTS.length > 0) {
+          state.settings.teacherAccounts = JSON.parse(JSON.stringify(DEFAULT_TEACHER_ACCOUNTS));
+          return state.settings.teacherAccounts;
+        }
+        return [];
+      }
+
+      function saveTeacherAccounts(list) {
+        if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+        state.settings.teacherAccounts = list;
+        saveLocalOnly();
+        sendAtomicOp('saveMeta', {});
+      }
+
+      function populateTeacherLoginSelect() {
+        const sel = document.getElementById('tl-teacher-name');
+        if (!sel || sel.tagName !== 'SELECT') return;
+        const accts = getTeacherAccounts();
+        const cur = getCurrentRecorderName();
+        const opts = ['<option value="">-- Pilih Nama Guru --</option>'];
+        accts.forEach(a => {
+          const n = String(a.name || '').trim();
+          if (n) opts.push(`<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`);
+        });
+        sel.innerHTML = opts.join('');
+        if (cur && accts.some(a => String(a.name || '').trim().toUpperCase() === cur.toUpperCase())) {
+          const matched = accts.find(a => String(a.name || '').trim().toUpperCase() === cur.toUpperCase());
+          sel.value = matched.name;
+        }
+      }
+
+      function renderTeacherPinAccountsModal() {
+        const accts = getTeacherAccounts();
+        const cntEl = document.getElementById('tpa-count');
+        const listEl = document.getElementById('tpa-list');
+        if (cntEl) cntEl.textContent = String(accts.length);
+        if (!listEl) return;
+        if (!accts.length) {
+          listEl.innerHTML = '<p class="p-4 text-center text-xs text-slate-400">Tiada akaun guru lagi. Tambah nama guru &amp; kod akses di atas.</p>';
+          return;
+        }
+        listEl.innerHTML = accts.map((a, idx) => `
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+            <div class="min-w-0">
+              <span class="font-bold text-slate-900 block truncate">${idx + 1}. ${a.name}</span>
+              <span class="text-[11px] font-mono text-emerald-700 font-semibold">Kod Akses: ${a.pin}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-tpa-edit="${idx}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold cursor-pointer">Sunting</button>
+              <button type="button" data-tpa-del="${idx}" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer">Padam</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const oldOpenTL2 = window.__openTeacherLogin;
+      window.__openTeacherLogin = function() {
+        populateTeacherLoginSelect();
+        if (typeof oldOpenTL2 === 'function') oldOpenTL2();
+        populateTeacherLoginSelect();
+      };
+
+      const btnOpenTpa = document.getElementById('btn-open-teacher-pins');
+      if (btnOpenTpa) btnOpenTpa.addEventListener('click', () => {
+        requireMasterAuth('Urus Kod Akses Guru', 'Masukkan kata laluan akses khas untuk mengedit kod akses atau menambah guru.', () => {
+          renderTeacherPinAccountsModal();
+          openModal('modal-teacher-pins');
+        });
+      });
+
+      const formTpa = document.getElementById('form-teacher-pin-acct');
+      if (formTpa) formTpa.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editIdxRaw = document.getElementById('tpa-edit-idx').value;
+        const name = String(document.getElementById('tpa-name').value || '').trim().toUpperCase();
+        const pin = String(document.getElementById('tpa-pin').value || '').trim();
+        if (!name || !pin) return;
+        const accts = [...getTeacherAccounts()];
+        if (editIdxRaw !== '' && accts[Number(editIdxRaw)]) {
+          accts[Number(editIdxRaw)] = { name, pin };
+          showToast(`Maklumat ${name} dikemas kini.`);
+        } else {
+          accts.push({ name, pin });
+          showToast(`Guru ${name} ditambah.`);
+        }
+        saveTeacherAccounts(accts);
+        document.getElementById('tpa-edit-idx').value = '';
+        document.getElementById('tpa-name').value = '';
+        document.getElementById('tpa-pin').value = '';
+        document.getElementById('tpa-form-title').textContent = 'Tambah Guru & Kod Akses Baharu';
+        document.getElementById('btn-tpa-cancel-edit').classList.add('hidden');
+        renderTeacherPinAccountsModal();
+        populateTeacherLoginSelect();
+        populateTeacherDatalistGlobal();
+      });
+
+      const btnTpaCancel = document.getElementById('btn-tpa-cancel-edit');
+      if (btnTpaCancel) btnTpaCancel.addEventListener('click', () => {
+        document.getElementById('tpa-edit-idx').value = '';
+        document.getElementById('tpa-name').value = '';
+        document.getElementById('tpa-pin').value = '';
+        document.getElementById('tpa-form-title').textContent = 'Tambah Guru & Kod Akses Baharu';
+        btnTpaCancel.classList.add('hidden');
+      });
+
+      const tpaListEl = document.getElementById('tpa-list');
+      if (tpaListEl) tpaListEl.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-tpa-edit]');
+        if (editBtn) {
+          const idx = Number(editBtn.dataset.tpaEdit);
+          const a = getTeacherAccounts()[idx];
+          if (!a) return;
+          document.getElementById('tpa-edit-idx').value = String(idx);
+          document.getElementById('tpa-name').value = a.name || '';
+          document.getElementById('tpa-pin').value = a.pin || '';
+          document.getElementById('tpa-form-title').textContent = `Sunting Guru: ${a.name}`;
+          document.getElementById('btn-tpa-cancel-edit').classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('[data-tpa-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.tpaDel);
+          const accts = [...getTeacherAccounts()];
+          const target = accts[idx];
+          if (!target) return;
+          askConfirm('Padam Akaun Guru?', `Padam ${target.name} daripada senarai kod akses guru?`, () => {
+            accts.splice(idx, 1);
+            saveTeacherAccounts(accts);
+            renderTeacherPinAccountsModal();
+            populateTeacherLoginSelect();
+            showToast(`${target.name} dipadam.`);
+          });
+        }
+      });
+
+
+      // === PENGESAHAN WAJIB KOD AKSES KHAS GURU (SELEPAS AKSES GLOBAL) ===
+      const TEACHER_PIN_VERIFIED_KEY = 'kafa_teacher_pin_verified';
+      const VERIFIED_TEACHER_NAME_KEY = 'kafa_verified_teacher_name';
+      let isTeacherPinVerified = false;
+      try {
+        isTeacherPinVerified = localStorage.getItem(TEACHER_PIN_VERIFIED_KEY) === 'true';
+      } catch (e) {}
+      let teacherPinVerifyCallback = null;
+
+      function hasVerifiedPersonalPin() {
+        return Boolean(isTeacherPinVerified || isMasterUnlocked);
+      }
+
+      function populateTeacherPinVerifySelect() {
+        const sel = document.getElementById('tpv-teacher-name');
+        if (!sel) return;
+        const accts = (typeof getTeacherAccounts === 'function') ? getTeacherAccounts() : [];
+        const cur = getCurrentRecorderName();
+        const opts = ['<option value="">-- Pilih Nama Guru --</option>'];
+        accts.forEach(a => {
+          const n = String(a.name || '').trim();
+          if (n) opts.push(`<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`);
+        });
+        sel.innerHTML = opts.join('');
+        if (cur && accts.some(a => String(a.name || '').trim().toUpperCase() === cur.toUpperCase())) {
+          const matched = accts.find(a => String(a.name || '').trim().toUpperCase() === cur.toUpperCase());
+          sel.value = matched.name;
+        }
+      }
+
+      function requireTeacherPinAuth(actionLabel, onAuthorized) {
+        if (hasVerifiedPersonalPin()) {
+          if (typeof onAuthorized === 'function') onAuthorized();
+          return true;
+        }
+        if (!isTeacherLoggedIn) {
+          if (typeof window.__openTeacherLogin === 'function') window.__openTeacherLogin();
+          return false;
+        }
+        const lbl = document.getElementById('tpv-action-label');
+        if (lbl) lbl.textContent = actionLabel ? `Tindakan: ${actionLabel}` : 'Wajib untuk merekod bayaran atau membuat perubahan';
+        populateTeacherPinVerifySelect();
+        const pinEl = document.getElementById('tpv-pin');
+        if (pinEl) pinEl.value = '';
+        const errEl = document.getElementById('tpv-error');
+        if (errEl) {
+          const accts = (typeof getTeacherAccounts === 'function') ? getTeacherAccounts() : [];
+          if (!accts.length) {
+            errEl.textContent = 'Tiada senarai guru didaftarkan lagi. Sila masukkan kata laluan akses khas admin.';
+            errEl.classList.remove('hidden');
+          } else {
+            errEl.classList.add('hidden');
+          }
+        }
+        teacherPinVerifyCallback = (typeof onAuthorized === 'function') ? onAuthorized : null;
+        openModal('modal-teacher-pin-verify');
+        setTimeout(() => {
+          const sel = document.getElementById('tpv-teacher-name');
+          const p = document.getElementById('tpv-pin');
+          if (sel && !sel.value && sel.options.length > 1) sel.focus();
+          else if (p) p.focus();
+        }, 100);
+        return false;
+      }
+
+      // Override updateActiveTeacherChip to show verification status clearly
+      const origUpdateActiveTeacherChip_tpv = updateActiveTeacherChip;
+      updateActiveTeacherChip = function() {
+        try { populateTeacherDatalistGlobal(); } catch (e) {}
+        const cur = getCurrentRecorderName();
+        const txt = document.getElementById('active-teacher-chip-text');
+        const chip = document.getElementById('btn-active-teacher-chip');
+        if (isTeacherLoggedIn && !hasVerifiedPersonalPin()) {
+          if (txt) txt.textContent = 'Sahkan Kod Guru';
+          if (chip) {
+            chip.classList.add('ring-2', 'ring-amber-400', 'bg-amber-50', 'text-amber-800');
+            chip.title = 'Anda guna akses global. Klik untuk sahkan kod akses khas guru.';
+          }
+        } else {
+          if (chip) {
+            chip.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50', 'text-amber-800');
+            chip.title = 'Guru aktif (klik untuk tukar / sahkan identiti)';
+          }
+          if (txt) txt.textContent = cur ? `Guru: ${cur}` : 'Guru: Set Nama';
+        }
+        const tlInp = document.getElementById('tl-teacher-name');
+        if (tlInp && !tlInp.value && cur) tlInp.value = cur;
+      };
+
+      // Update chip button click: require personal PIN verification if unverified
+      const chipBtnNew = document.getElementById('btn-active-teacher-chip');
+      if (chipBtnNew) {
+        chipBtnNew.addEventListener('click', (e) => {
+          if (isTeacherLoggedIn && !hasVerifiedPersonalPin()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            requireTeacherPinAuth('Sahkan Identiti Guru', () => {
+              showToast(`Identiti disahkan: ${getCurrentRecorderName() || 'Admin'}`);
+            });
+          }
+        }, true);
+      }
+
+      // Close / Cancel buttons for modal-teacher-pin-verify
+      const closeTpvModal = () => {
+        teacherPinVerifyCallback = null;
+        closeModal('modal-teacher-pin-verify');
+      };
+      const btnTpvClose = document.getElementById('btn-tpv-close');
+      if (btnTpvClose) btnTpvClose.addEventListener('click', closeTpvModal);
+      const btnTpvCancel = document.getElementById('btn-tpv-cancel');
+      if (btnTpvCancel) btnTpvCancel.addEventListener('click', closeTpvModal);
+
+      // Submit handler for personal PIN verification
+      const formTpv = document.getElementById('form-teacher-pin-verify');
+      if (formTpv) {
+        formTpv.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const selectedName = String((document.getElementById('tpv-teacher-name') || {}).value || '').trim();
+          const enteredPin = String((document.getElementById('tpv-pin') || {}).value || '').trim();
+          const errEl = document.getElementById('tpv-error');
+          const accts = (typeof getTeacherAccounts === 'function') ? getTeacherAccounts() : [];
+          const isValidMaster = enteredPin && enteredPin === MASTER_ADMIN_PASS;
+          const matchedAcct = selectedName
+            ? accts.find(a => String(a.name || '').trim().toUpperCase() === selectedName.toUpperCase() && String(a.pin || '').trim() === enteredPin)
+            : accts.find(a => String(a.pin || '').trim() === enteredPin);
+
+          if (!enteredPin || (!matchedAcct && !isValidMaster)) {
+            if (errEl) {
+              errEl.textContent = (!selectedName && accts.length)
+                ? 'Sila pilih nama guru dan masukkan kod akses khas 4-digit yang betul.'
+                : 'Kod akses khas guru tidak sepadan. Sila semak semula.';
+              errEl.classList.remove('hidden');
+            }
+            const pinEl = document.getElementById('tpv-pin');
+            if (pinEl) pinEl.focus();
+            return;
+          }
+
+          const verifiedName = matchedAcct ? matchedAcct.name : (selectedName || 'ADMIN');
+          isTeacherPinVerified = true;
+          if (isValidMaster) isMasterUnlocked = true;
+          try {
+            localStorage.setItem(TEACHER_PIN_VERIFIED_KEY, 'true');
+            localStorage.setItem(VERIFIED_TEACHER_NAME_KEY, verifiedName);
+            localStorage.setItem('kafa_last_recorder_name', verifiedName);
+            sessionStorage.setItem('kafa_logged_in_teacher', verifiedName);
+          } catch (err) {}
+          const cb = teacherPinVerifyCallback;
+          teacherPinVerifyCallback = null;
+          closeModal('modal-teacher-pin-verify');
+          updateActiveTeacherChip();
+          showToast(`Kod akses khas disahkan: ${verifiedName}`);
+          if (typeof cb === 'function') {
+            setTimeout(() => cb(), 50);
+          }
+        });
+      }
+
+      // Wrap openPaymentModal so teachers must verify personal PIN before opening payment form
+      if (typeof openPaymentModal === 'function') {
+        const origOpenPaymentModal_tpv = openPaymentModal;
+        openPaymentModal = function(studentId) {
+          if (isTeacherLoggedIn && !hasVerifiedPersonalPin()) {
+            requireTeacherPinAuth('Merekod Bayaran Murid', () => {
+              origOpenPaymentModal_tpv(studentId);
+            });
+            return;
+          }
+          return origOpenPaymentModal_tpv(studentId);
+        };
+      }
+
+      // Safety net 1: Capture-phase intercept on mutating forms
+      const GUARDED_FORMS = {
+        'form-payment': 'Merekod Bayaran',
+        'form-edit-payment': 'Menyunting Resit Bayaran',
+        'form-student': 'Menyimpan Rekod Murid',
+        'form-transfer-class': 'Menukar Kelas Murid',
+        'form-fee': 'Menyimpan Tetapan Yuran',
+        'form-add-teacher': 'Menyimpan Maklumat Guru Kelas',
+        'form-bulk-import': 'Import Pukal Murid',
+        'form-change-pin': 'Menukar PIN Akses',
+        'form-recurring-preset': 'Menyimpan Yuran Berulang',
+        'form-expense': 'Merekod Perbelanjaan',
+        'form-settings': 'Menyimpan Tetapan Sistem',
+        'form-add-class': 'Menambah Kelas Baharu',
+        'form-ya-payment': 'Merekod Bayaran Arkib Tahun',
+        'form-teacher-pin-acct': 'Mengemaskini Kod Akses Guru'
+      };
+      document.addEventListener('submit', (e) => {
+        const f = e.target;
+        if (!f || !f.id || !GUARDED_FORMS[f.id]) return;
+        if (isTeacherLoggedIn && !hasVerifiedPersonalPin()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          requireTeacherPinAuth(GUARDED_FORMS[f.id], () => {
+            if (typeof f.requestSubmit === 'function') f.requestSubmit();
+            else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          });
+        }
+      }, true);
+
+      // Safety net 2: Capture-phase intercept on mutating action buttons
+      const GUARDED_BTN_SELECTOR = [
+        '[data-del-pay]', '[data-edit-pay]', '[data-rec-edit]', '#btn-rec-edit',
+        '[data-del-stu]', '[data-edit-stu]', '[data-transfer-stu]',
+        '[data-del-fee]', '[data-edit-fee]',
+        '[data-del-exp]', '[data-edit-exp]',
+        '[data-del-teacher]', '[data-edit-teacher]',
+        '[data-del-class]', '[data-ya-edit-pay]', '[data-ya-del-pay]',
+        '#btn-add-student', '#btn-open-import', '#btn-add-fee', '#btn-add-expense',
+        '#btn-open-settings', '#btn-ya-add-pay'
+      ].join(',');
+      document.addEventListener('click', (e) => {
+        if (!isTeacherLoggedIn || hasVerifiedPersonalPin()) return;
+        const target = e.target && e.target.closest ? e.target.closest(GUARDED_BTN_SELECTOR) : null;
+        if (!target) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        requireTeacherPinAuth('Membuat Perubahan Data Sistem', () => {
+          target.click();
+        });
+      }, true);
+
+      // Safety net 3: Block atomic cloud writes if global-only session not yet verified
+      const GUARDED_OPS = new Set([
+        'addPayment', 'updatePayment', 'deletePayment',
+        'saveStudent', 'deleteStudent', 'saveFee', 'deleteFee',
+        'saveExpense', 'deleteExpense', 'saveMeta'
+      ]);
+      if (typeof sendAtomicOp === 'function') {
+        const origSendAtomicOp_tpv = sendAtomicOp;
+        sendAtomicOp = async function(action, payload, isRetry) {
+          if (isTeacherLoggedIn && !hasVerifiedPersonalPin() && GUARDED_OPS.has(action)) {
+            requireTeacherPinAuth('Menyimpan Perubahan Data', null);
+            return false;
+          }
+          return origSendAtomicOp_tpv(action, payload, isRetry);
+        };
+      }
+
+
+      try { populateTeacherLoginSelect(); } catch (e) {}
+
+            try { updateActiveTeacherChip(); } catch (e) {}
 
             try { renderAll(); } catch (e) {}
     })();
