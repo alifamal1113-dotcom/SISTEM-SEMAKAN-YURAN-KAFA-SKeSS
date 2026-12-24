@@ -257,6 +257,10 @@
           <i data-lucide="calendar-range" class="w-4 h-4 text-amber-300"></i>
           Arkib Tahun
         </button>
+        <button id="btn-open-cash-online" type="button" class="teacher-only hidden flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition cursor-pointer text-emerald-100 hover:bg-white/10 border border-white/15">
+          <i data-lucide="wallet" class="w-4 h-4 text-emerald-300"></i>
+          Tunai &amp; Online
+        </button>
       </nav>
     </div>
   </header>
@@ -1128,19 +1132,19 @@
             <div class="pt-1.5 border-t border-emerald-200/70 space-y-1 text-xs">
               <div class="flex justify-between items-center gap-2">
                 <span class="text-slate-600">Jumlah Yuran Keseluruhan:</span>
-                <span id="rec-total-fee" class="font-semibold text-slate-800"></span>
+                <span id="rec-total-fee" class="font-semibold text-slate-800 whitespace-nowrap shrink-0"></span>
               </div>
               <div class="flex justify-between items-center gap-2">
                 <span class="text-slate-600">Jumlah Terkumpul Dibayar:</span>
-                <span id="rec-total-paid" class="font-semibold text-emerald-700"></span>
+                <span id="rec-total-paid" class="font-semibold text-emerald-700 whitespace-nowrap shrink-0"></span>
               </div>
               <div class="flex justify-between items-center gap-2">
                 <span class="text-slate-600">Baki Semasa:</span>
-                <span id="rec-balance" class="font-bold text-slate-800 text-right"></span>
+                <span id="rec-balance" class="font-bold text-slate-800 text-right whitespace-nowrap shrink-0"></span>
               </div>
               <div id="rec-annual-bal-row" class="hidden flex justify-between items-center gap-2">
                 <span class="text-slate-500">Baki Keseluruhan (Tahunan):</span>
-                <span id="rec-annual-balance" class="font-semibold text-sky-700"></span>
+                <span id="rec-annual-balance" class="font-semibold text-sky-700 whitespace-nowrap shrink-0"></span>
               </div>
             </div>
           </div>
@@ -2309,36 +2313,57 @@
 
   <!-- MODAL: Sunting Transaksi Bayaran -->
   <div id="modal-edit-payment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-2 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md lg:max-w-2xl w-full max-h-[94vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-600 text-white">
-        <h3 class="text-base font-bold">Sunting Rekod Bayaran</h3>
+    <div class="bg-white rounded-2xl shadow-xl max-w-md lg:max-w-2xl w-full max-h-[95dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-amber-600 text-white shrink-0">
+        <div>
+          <h3 class="text-base font-bold">Sunting Resit &amp; Rekod Bayaran</h3>
+          <p id="ep-receipt-no-label" class="text-[11px] text-amber-100 font-medium">Nombor resit kekal sama tanpa perlu padam</p>
+        </div>
         <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/10 cursor-pointer" data-modal="modal-edit-payment">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-edit-payment" autocomplete="off" class="p-5 space-y-3.5">
+      <form id="form-edit-payment" autocomplete="off" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 min-h-0">
         <input type="hidden" id="ep-id" />
+        <div>
+          <label for="ep-student" class="block text-xs font-semibold text-slate-700 mb-1">Murid (tukar jika tersilap pilih)</label>
+          <select id="ep-student" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold"></select>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="ep-amount" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah (RM)</label>
-            <input id="ep-amount" type="number" step="0.01" min="0.50" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            <input id="ep-amount" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-800" />
           </div>
           <div>
-            <label for="ep-date" class="block text-xs font-semibold text-slate-700 mb-1">Tarikh</label>
+            <label for="ep-date" class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Bayaran</label>
             <input id="ep-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
         <div>
           <label for="ep-method" class="block text-xs font-semibold text-slate-700 mb-1">Kaedah Bayaran</label>
-          <input id="ep-method" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="ep-method" list="ep-method-list" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          <datalist id="ep-method-list">
+            <option value="Pindahan Online (BIMB)"></option>
+            <option value="DuitNow QR"></option>
+            <option value="Tunai"></option>
+            <option value="Pindahan Bank"></option>
+          </datalist>
         </div>
         <div>
-          <label for="ep-note" class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="ep-items" class="block text-xs font-semibold text-slate-700">Butiran Item Resit (satu item setiap baris)</label>
+            <button type="button" id="btn-ep-recalc" class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 cursor-pointer">Kira Semula Jumlah</button>
+          </div>
+          <textarea id="ep-items" rows="5" placeholder="Cth:&#10;Yuran Bulanan Februari 2027 (RM 15.00)&#10;Buku Tulis KAFA (2 biji x RM1.00 = RM 2.00)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono leading-relaxed"></textarea>
+          <p class="text-[10px] text-slate-500 mt-1">Boleh ubah, buang atau tambah item terus. Klik <strong>Kira Semula Jumlah</strong> jika mahu sistem jumlahkan harga setiap baris secara automatik.</p>
+        </div>
+        <div>
+          <label for="ep-note" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / No. Rujukan</label>
           <input id="ep-note" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
           <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer" data-modal="modal-edit-payment">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Simpan Perubahan</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer">Simpan &amp; Buka Resit</button>
         </div>
       </form>
     </div>
@@ -2521,6 +2546,107 @@
 
       <div class="no-print px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
         <button type="button" class="close-modal px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer" data-modal="modal-yearly-archives">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Laporan Bayaran Tunai & Online (Harian / Bulanan / Tahunan) -->
+  <div id="modal-cash-online" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[96dvh] sm:max-h-[93vh] flex flex-col overflow-hidden">
+      <div class="no-print px-4 py-3 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">Penyata Bayaran Tunai &amp; Online</h3>
+          <p class="text-[11px] text-emerald-100">Semak dan cetak rekod bayaran Tunai (Cash) &amp; Online mengikut Hari, Bulan atau Tahun</p>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg hover:bg-white/15 cursor-pointer" data-modal="modal-cash-online" title="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 sm:p-4 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/60">
+        <!-- Filters -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-end justify-between gap-2.5">
+          <div class="flex flex-wrap items-end gap-2">
+            <div>
+              <label for="co-mode" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tempoh</label>
+              <select id="co-mode" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold">
+                <option value="day">Harian</option>
+                <option value="month" selected>Bulanan</option>
+                <option value="year">Tahunan</option>
+              </select>
+            </div>
+            <div id="co-wrap-day" class="hidden">
+              <label for="co-date" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pilih Tarikh</label>
+              <input id="co-date" type="date" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            </div>
+            <div id="co-wrap-month">
+              <label for="co-month" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pilih Bulan</label>
+              <input id="co-month" type="month" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            </div>
+            <div id="co-wrap-year" class="hidden">
+              <label for="co-year" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pilih Tahun</label>
+              <input id="co-year" type="number" min="2020" max="2040" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="co-method-filter" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kaedah</label>
+              <select id="co-method-filter" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-semibold">
+                <option value="ALL">Semua (Tunai + Online)</option>
+                <option value="CASH">Tunai (Cash) Sahaja</option>
+                <option value="ONLINE">Online Sahaja</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-co-print" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">Cetak Penyata</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-white border border-amber-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-amber-700">Jumlah Tunai (Cash)</span>
+            <span id="co-kpi-cash" class="text-base font-extrabold text-amber-800">RM 0.00</span>
+            <span id="co-kpi-cash-cnt" class="block text-[10px] text-slate-500">0 resit</span>
+          </div>
+          <div class="bg-white border border-sky-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-sky-700">Jumlah Online</span>
+            <span id="co-kpi-online" class="text-base font-extrabold text-sky-800">RM 0.00</span>
+            <span id="co-kpi-online-cnt" class="block text-[10px] text-slate-500">0 resit</span>
+          </div>
+          <div class="bg-white border border-emerald-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-emerald-700">Jumlah Keseluruhan</span>
+            <span id="co-kpi-total" class="text-base font-extrabold text-emerald-800">RM 0.00</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Jumlah Resit</span>
+            <span id="co-kpi-count" class="text-base font-extrabold text-slate-900">0 resit</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <span id="co-period-label" class="text-xs font-bold text-slate-800">Senarai Transaksi</span>
+          </div>
+          <div class="overflow-x-auto max-h-[45vh] overflow-y-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">No. Resit</th>
+                  <th class="py-2 px-3">Tarikh</th>
+                  <th class="py-2 px-3">Murid &amp; Kelas</th>
+                  <th class="py-2 px-3">Jenis</th>
+                  <th class="py-2 px-3">Kaedah</th>
+                  <th class="py-2 px-3">Butiran</th>
+                  <th class="py-2 px-3 text-right">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody id="co-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" class="close-modal px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer" data-modal="modal-cash-online">Tutup</button>
       </div>
     </div>
   </div>
@@ -4845,19 +4971,33 @@
         const student = (state.students || []).find(s => String(s.id) === String(payment.studentId));
         const st = student ? getStudentStatus(student) : { balance: 0 };
 
-        const formatReceiptDate = (val) => {
+        const formatReceiptDate = (val, createdAtFallback) => {
           const s = String(val || '').trim();
           if (!s) return '-';
           const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
           if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+          const dmy = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+          if (dmy) return `${String(dmy[1]).padStart(2, '0')}/${String(dmy[2]).padStart(2, '0')}/${dmy[3]}`;
+          // Fix truncated Google Sheets string like "Fri Dec 18" or "Tue Dec 22" (without year -> JS defaults to 2001!)
+          const truncM = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})$/);
+          if (truncM) {
+            const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+            const mm = months[truncM[1].toLowerCase()];
+            if (mm) {
+              const fbDate = createdAtFallback ? new Date(Number(createdAtFallback)) : new Date();
+              const yr = (!isNaN(fbDate.getTime()) && fbDate.getFullYear() >= 2020) ? fbDate.getFullYear() : new Date().getFullYear();
+              return `${String(truncM[2]).padStart(2, '0')}/${mm}/${yr}`;
+            }
+          }
           const d = new Date(s);
           if (!isNaN(d.getTime())) {
-            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+            const yr = d.getFullYear() === 2001 ? new Date().getFullYear() : d.getFullYear();
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${yr}`;
           }
           return s;
         };
         document.getElementById('rec-no').textContent = payment.receiptNo;
-        document.getElementById('rec-date').textContent = formatReceiptDate(payment.date);
+        document.getElementById('rec-date').textContent = formatReceiptDate(payment.date, payment.createdAt);
         document.getElementById('rec-student').textContent = student ? student.name : '-';
         document.getElementById('rec-class').textContent = student ? student.className : '-';
         document.getElementById('rec-guardian').textContent = student ? student.guardian : '-';
@@ -8882,9 +9022,25 @@
           const p = (state.payments || []).find(x => String(x.id) === String(paymentId));
           if (!p) return;
           document.getElementById('ep-id').value = p.id;
+          const lbl = document.getElementById('ep-receipt-no-label');
+          if (lbl) lbl.textContent = `No. Resit: ${p.receiptNo || '-'} (kekal sama, tidak perlu padam)`;
+          const stuSel = document.getElementById('ep-student');
+          if (stuSel) {
+            const sortedStus = [...(state.students || [])].sort((a, b) => String(a.className || '').localeCompare(String(b.className || '')) || String(a.name || '').localeCompare(String(b.name || '')));
+            stuSel.innerHTML = sortedStus.map(s => `<option value="${s.id}">${s.className || '-'} — ${s.name || '-'}</option>`).join('');
+            stuSel.value = String(p.studentId || '');
+          }
           document.getElementById('ep-amount').value = Number(p.amount).toFixed(2);
-          document.getElementById('ep-date').value = p.date || '';
+          const isoDate = (typeof normalizeAnyPayDateISO === 'function')
+            ? normalizeAnyPayDateISO(p.date, p.createdAt)
+            : String(p.date || '').slice(0, 10);
+          document.getElementById('ep-date').value = isoDate || new Date().toISOString().slice(0, 10);
           document.getElementById('ep-method').value = p.method || 'Tunai';
+          const itemsArr = Array.isArray(p.items)
+            ? p.items
+            : (typeof p.items === 'string' && p.items.trim() ? p.items.split(',').map(x => x.trim()).filter(Boolean) : (p.note ? [p.note] : []));
+          const itemsEl = document.getElementById('ep-items');
+          if (itemsEl) itemsEl.value = itemsArr.join('\n');
           document.getElementById('ep-note').value = p.note || '';
           closeModal('modal-receipt');
           openModal('modal-edit-payment');
@@ -8911,29 +9067,60 @@
         editPaymentById(activeReceiptPaymentId);
       });
 
+      const btnEpRecalc = document.getElementById('btn-ep-recalc');
+      if (btnEpRecalc) btnEpRecalc.addEventListener('click', () => {
+        const lines = String((document.getElementById('ep-items') || {}).value || '').split('\n').map(x => x.trim()).filter(Boolean);
+        let total = 0;
+        lines.forEach(line => {
+          const eqM = line.match(/=\s*RM\s*(\d+(?:\.\d{1,2})?)/i);
+          const negM = line.match(/\(-\s*(?:RM\s*)?(\d+(?:\.\d{1,2})?)\)\s*$/i);
+          const posM = line.match(/\((?:RM\s*)?(\d+(?:\.\d{1,2})?)\)\s*$/i);
+          if (eqM) total += parseFloat(eqM[1]);
+          else if (negM) total -= parseFloat(negM[1]);
+          else if (posM) total += parseFloat(posM[1]);
+        });
+        total = Math.max(0, Math.round(total * 100) / 100);
+        if (total > 0) {
+          document.getElementById('ep-amount').value = total.toFixed(2);
+          showToast(`Jumlah dikira semula: ${formatRM(total)}`);
+        } else {
+          showToast('Tiada harga (RM X.XX) ditemui pada baris item.');
+        }
+      });
+
       document.getElementById('form-edit-payment').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('ep-id').value;
         const amt = parseFloat(document.getElementById('ep-amount').value);
         if (!id || isNaN(amt) || amt <= 0) return;
+        const selStuId = (document.getElementById('ep-student') || {}).value || '';
+        const stuObj = selStuId ? (state.students || []).find(s => String(s.id) === String(selStuId)) : null;
+        const rawLines = String((document.getElementById('ep-items') || {}).value || '').split('\n').map(x => x.trim()).filter(Boolean);
+        const noteVal = document.getElementById('ep-note').value.trim();
         let updatedPay = null;
         state.payments = (state.payments || []).map(p => {
           if (String(p.id) !== String(id)) return p;
           updatedPay = {
             ...p,
+            studentId: stuObj ? stuObj.id : p.studentId,
+            studentName: stuObj ? stuObj.name : p.studentName,
+            className: stuObj ? stuObj.className : p.className,
+            year: stuObj ? stuObj.year : p.year,
             amount: amt,
             date: document.getElementById('ep-date').value,
             method: document.getElementById('ep-method').value.trim(),
-            note: document.getElementById('ep-note').value.trim()
+            note: noteVal || (rawLines.length ? rawLines.join(', ') : p.note),
+            items: rawLines.length ? rawLines : [noteVal || 'Bayaran Yuran KAFA']
           };
           return updatedPay;
         });
         if (updatedPay) sendAtomicOp('updatePayment', updatedPay);
-        addAuditLog(`Bayaran disunting (${updatedPay ? updatedPay.receiptNo : id})`);
+        addAuditLog(`Resit disunting tanpa dipadam (${updatedPay ? updatedPay.receiptNo : id})`);
         saveLocalOnly();
         closeModal('modal-edit-payment');
         renderAll();
-        showToast('Rekod bayaran berjaya dikemas kini.');
+        openReceiptModal(id);
+        showToast('Resit berjaya disunting dan dikemas kini.');
       });
 
       document.getElementById('btn-delete-receipt').addEventListener('click', () => {
@@ -10322,6 +10509,183 @@
         };
         reader.readAsText(file);
       });
+
+            // === PENYATA TUNAI (CASH) & ONLINE (HARIAN / BULANAN / TAHUNAN) ===
+      function normalizeAnyPayDateISO(val, createdAtFallback) {
+        const s = String(val || '').trim();
+        if (!s) return '';
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+        const dmy = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+        if (dmy) return `${dmy[3]}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+        const truncM = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})$/);
+        if (truncM) {
+          const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+          const mm = months[truncM[1].toLowerCase()];
+          if (mm) {
+            const fbDate = createdAtFallback ? new Date(Number(createdAtFallback)) : new Date();
+            const yr = (!isNaN(fbDate.getTime()) && fbDate.getFullYear() >= 2020) ? fbDate.getFullYear() : new Date().getFullYear();
+            return `${yr}-${mm}-${String(truncM[2]).padStart(2, '0')}`;
+          }
+        }
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          const yr = d.getFullYear() === 2001 ? new Date().getFullYear() : d.getFullYear();
+          return `${yr}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        return '';
+      }
+
+      function classifyPaymentMethod(method) {
+        const m = String(method || '').toLowerCase();
+        if (m.includes('tunai') || m.includes('cash') || m.includes('kaunter')) return 'CASH';
+        return 'ONLINE';
+      }
+
+      function getCashOnlineFilteredData() {
+        const mode = (document.getElementById('co-mode') || {}).value || 'month';
+        const dVal = (document.getElementById('co-date') || {}).value || new Date().toISOString().slice(0, 10);
+        const mVal = (document.getElementById('co-month') || {}).value || new Date().toISOString().slice(0, 7);
+        const yVal = String((document.getElementById('co-year') || {}).value || new Date().getFullYear()).trim();
+        const mf = (document.getElementById('co-method-filter') || {}).value || 'ALL';
+
+        const periodPays = (state.payments || []).filter(p => {
+          const iso = normalizeAnyPayDateISO(p.date, p.createdAt);
+          if (!iso) return false;
+          if (mode === 'day') return iso === dVal;
+          if (mode === 'month') return iso.startsWith(mVal);
+          return iso.startsWith(yVal);
+        });
+
+        let cashTotal = 0, cashCnt = 0, onlineTotal = 0, onlineCnt = 0;
+        periodPays.forEach(p => {
+          const kind = classifyPaymentMethod(p.method);
+          const amt = Number(p.amount || 0);
+          if (kind === 'CASH') { cashTotal += amt; cashCnt++; }
+          else { onlineTotal += amt; onlineCnt++; }
+        });
+
+        const rows = periodPays.filter(p => {
+          if (mf === 'ALL') return true;
+          return classifyPaymentMethod(p.method) === mf;
+        }).slice().sort((a, b) => normalizeAnyPayDateISO(b.date, b.createdAt).localeCompare(normalizeAnyPayDateISO(a.date, a.createdAt)));
+
+        const label = mode === 'day'
+          ? `Harian: ${fmtArchiveDate(dVal)}`
+          : (mode === 'month' ? `Bulanan: ${mVal}` : `Tahunan: ${yVal}`);
+
+        return { mode, label, rows, cashTotal, cashCnt, onlineTotal, onlineCnt, grandTotal: cashTotal + onlineTotal, totalCnt: periodPays.length };
+      }
+
+      function renderCashOnlineModal() {
+        const mode = (document.getElementById('co-mode') || {}).value || 'month';
+        document.getElementById('co-wrap-day').classList.toggle('hidden', mode !== 'day');
+        document.getElementById('co-wrap-month').classList.toggle('hidden', mode !== 'month');
+        document.getElementById('co-wrap-year').classList.toggle('hidden', mode !== 'year');
+
+        const data = getCashOnlineFilteredData();
+        document.getElementById('co-kpi-cash').textContent = formatRM(data.cashTotal);
+        document.getElementById('co-kpi-cash-cnt').textContent = `${data.cashCnt} resit`;
+        document.getElementById('co-kpi-online').textContent = formatRM(data.onlineTotal);
+        document.getElementById('co-kpi-online-cnt').textContent = `${data.onlineCnt} resit`;
+        document.getElementById('co-kpi-total').textContent = formatRM(data.grandTotal);
+        document.getElementById('co-kpi-count').textContent = `${data.totalCnt} resit`;
+        document.getElementById('co-period-label').textContent = `Senarai Transaksi — ${data.label} (${data.rows.length} dipaparkan)`;
+
+        const stuMap = {};
+        (state.students || []).forEach(s => { stuMap[String(s.id)] = s; });
+        const tbody = document.getElementById('co-tbody');
+        if (!data.rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Tiada transaksi untuk tempoh dan tapisan ini.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.rows.map(p => {
+          const stObj = stuMap[String(p.studentId)] || {};
+          const kind = classifyPaymentMethod(p.method);
+          const kindBadge = kind === 'CASH'
+            ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">TUNAI</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-bold text-[10px]">ONLINE</span>';
+          const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
+          const dIso = normalizeAnyPayDateISO(p.date, p.createdAt);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${p.receiptNo || '-'}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${dIso ? fmtArchiveDate(dIso) : '-'}</td>
+              <td class="py-2 px-3"><span class="font-semibold text-slate-900 block">${p.studentName || stObj.name || '-'}</span><span class="text-[10px] text-slate-500">${p.className || stObj.className || '-'}</span></td>
+              <td class="py-2 px-3 whitespace-nowrap">${kindBadge}</td>
+              <td class="py-2 px-3 whitespace-nowrap text-slate-600">${p.method || '-'}</td>
+              <td class="py-2 px-3 text-slate-600 max-w-[220px] truncate" title="${String(itemsStr).replace(/"/g, '&quot;')}">${itemsStr}</td>
+              <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRM(p.amount || 0)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function printCashOnlineReport() {
+        const data = getCashOnlineFilteredData();
+        const cfg = state.settings || DEFAULT_SETTINGS;
+        const logoSrc = ((document.getElementById('hdr-school-logo') || {}).src) || '';
+        const stuMap = {};
+        (state.students || []).forEach(s => { stuMap[String(s.id)] = s; });
+        const rowsHtml = data.rows.map((p, i) => {
+          const stObj = stuMap[String(p.studentId)] || {};
+          const kind = classifyPaymentMethod(p.method);
+          const itemsStr = Array.isArray(p.items) ? p.items.join(', ') : (p.items || p.note || '-');
+          const dIso = normalizeAnyPayDateISO(p.date, p.createdAt);
+          return `<tr><td>${i + 1}</td><td>${p.receiptNo || '-'}</td><td>${dIso ? fmtArchiveDate(dIso) : '-'}</td><td>${p.studentName || stObj.name || '-'}</td><td>${p.className || stObj.className || '-'}</td><td>${kind === 'CASH' ? 'TUNAI' : 'ONLINE'}</td><td>${p.method || '-'}</td><td>${itemsStr}</td><td style="text-align:right;font-weight:bold;white-space:nowrap">${formatRM(p.amount || 0)}</td></tr>`;
+        }).join('') || '<tr><td colspan="9" style="text-align:center;color:#64748b">Tiada transaksi</td></tr>';
+
+        const shownTotal = data.rows.reduce((s, p) => s + Number(p.amount || 0), 0);
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Sila benarkan pop-up untuk mencetak penyata.'); return; }
+        win.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penyata Tunai & Online — ${data.label}</title><style>
+          body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:16px;font-size:11px}
+          .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;padding:8px;background:#f1f5f9;border-radius:8px}
+          .bar button{padding:8px 14px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+          .hdr{text-align:center;border-bottom:2px solid #0f254f;padding-bottom:10px;margin-bottom:12px}
+          .hdr img{width:50px;height:50px;object-fit:contain;margin-bottom:4px}
+          h1{margin:2px 0;font-size:15px;color:#0f254f}
+          .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+          .kpi{border:1px solid #cbd5e1;border-radius:6px;padding:8px;text-align:center}
+          .kpi b{display:block;font-size:13px;margin-top:2px}
+          table{width:100%;border-collapse:collapse;font-size:10px}
+          th,td{border:1px solid #cbd5e1;padding:4px 5px;vertical-align:top}
+          th{background:#f1f5f9;text-align:left}
+          .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;font-size:11px}
+          @media print{.bar{display:none!important}body{padding:0}@page{size:A4 landscape;margin:10mm}}
+        </style></head><body>
+          <div class="bar"><button onclick="window.print()" style="background:#0f254f;color:#fff">Cetak Sekarang</button><button onclick="window.close()" style="background:#e2e8f0;color:#0f172a">Tutup</button></div>
+          <div class="hdr">${logoSrc ? `<img src="${logoSrc}" alt="Logo" />` : ''}<h1>${cfg.schoolName || 'SEKOLAH KAFA'}</h1><div>${cfg.schoolAddress || ''} &bull; Akaun: ${cfg.bankAccountNo || '-'}</div><div style="font-weight:bold;margin-top:4px">PENYATA BAYARAN TUNAI (CASH) &amp; ONLINE — ${data.label}</div><div>Tarikh Cetakan: ${fmtArchiveDate(new Date().toISOString())}</div></div>
+          <div class="kpis">
+            <div class="kpi">Jumlah Tunai (${data.cashCnt} resit)<b style="color:#b45309">${formatRM(data.cashTotal)}</b></div>
+            <div class="kpi">Jumlah Online (${data.onlineCnt} resit)<b style="color:#0369a1">${formatRM(data.onlineTotal)}</b></div>
+            <div class="kpi">Jumlah Tempoh (${data.totalCnt} resit)<b style="color:#047857">${formatRM(data.grandTotal)}</b></div>
+            <div class="kpi">Jumlah Dipaparkan (${data.rows.length} resit)<b>${formatRM(shownTotal)}</b></div>
+          </div>
+          <table><thead><tr><th>#</th><th>No. Resit</th><th>Tarikh</th><th>Nama Murid</th><th>Kelas</th><th>Jenis</th><th>Kaedah</th><th>Butiran</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+          <div class="sign"><div>Disediakan oleh,<br><br><br>___________________________<br>Guru / Bendahari KAFA</div><div>Disahkan oleh,<br><br><br>___________________________<br>${cfg.headTeacher || 'Ketua Guru KAFA'}</div></div>
+        </body></html>`);
+        win.document.close();
+      }
+
+      const btnOpenCo = document.getElementById('btn-open-cash-online');
+      if (btnOpenCo) btnOpenCo.addEventListener('click', () => {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const dEl = document.getElementById('co-date');
+        const mEl = document.getElementById('co-month');
+        const yEl = document.getElementById('co-year');
+        if (dEl && !dEl.value) dEl.value = todayIso;
+        if (mEl && !mEl.value) mEl.value = todayIso.slice(0, 7);
+        if (yEl && !yEl.value) yEl.value = todayIso.slice(0, 4);
+        renderCashOnlineModal();
+        openModal('modal-cash-online');
+      });
+      ['co-mode', 'co-date', 'co-month', 'co-year', 'co-method-filter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderCashOnlineModal);
+      });
+      const btnCoPrint = document.getElementById('btn-co-print');
+      if (btnCoPrint) btnCoPrint.addEventListener('click', printCashOnlineReport);
 
             try { renderAll(); } catch (e) {}
     })();
